@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <!-- Define os caracteres usados na página -->
+
+    <meta charset="UTF-8">
+
+
+    <!-- Faz a página se adaptar ao tamanho da tela -->
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+
+    <!-- Nome da página -->
+
+    <title>Linha do Tempo: Antigo vs. Moderno</title>
+
+
+    <!-- Importa o arquivo de estilos -->
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+  <link rel="stylesheet" href="../../../mobile.css">
+</head>
+
+<body>
+
+
+    <!-- Área principal do jogo -->
+
+    <main class="jogo">
+
+
+        <!-- Barra superior com os controles -->
+
+        <header class="topo">
+
+
+            <!-- Botão para voltar à página inicial -->
+
+            <button
+                class="botao-icone"
+                id="homeBtn"
+                aria-label="Voltar para o início"
+            >
+
+                <img
+                    src="img/home.png"
+                    alt="Home"
+                >
+
+            </button>
+
+
+            <!-- Botão para repetir a orientação falada -->
+
+            <button
+                class="botao-icone"
+                id="somBtn"
+                aria-label="Repetir orientação"
+            >
+
+                <img
+                    src="img/somicone.png"
+                    alt="Som"
+                >
+
+            </button>
+
+
+        </header>
+
+
+        <!-- Área que mostra as vidas do jogador -->
+
+        <div class="vidas">
+
+
+            <!-- Primeira vida -->
+
+            <img
+                src="img/vida.png"
+                id="vida1"
+                alt="Vida"
+            >
+
+
+            <!-- Segunda vida -->
+
+            <img
+                src="img/vida.png"
+                id="vida2"
+                alt="Vida"
+            >
+
+
+            <!-- Terceira vida -->
+
+            <img
+                src="img/vida.png"
+                id="vida3"
+                alt="Vida"
+            >
+
+
+        </div>
+
+
+        <!-- Conteúdo principal do jogo -->
+
+        <section class="conteudo">
+
+
+            <!-- Pergunta principal da rodada -->
+
+            <div class="pergunta-principal">
+
+                <p>
+                    Qual é o parente moderno deste item?
+                </p>
+
+            </div>
+
+
+            <!-- Área que compara o objeto antigo com as opções modernas -->
+
+            <div class="area-comparacao">
+
+
+                <!-- Área do objeto antigo -->
+
+                <section class="area-antigo">
+
+
+                    <!-- Título da área do passado -->
+
+                    <div class="titulo-antigo">
+                        NO PASSADO
+                    </div>
+
+
+                    <!-- Cartão que mostra o objeto antigo -->
+
+                    <div class="cartao-antigo">
+
+
+                        <!-- Imagem alterada pelo JavaScript a cada rodada -->
+
+                        <img
+                            id="imagemAntiga"
+                            src="img/maqescrever.png"
+                            alt="Máquina de escrever"
+                        >
+
+
+                        <!-- Nome do objeto antigo -->
+
+                        <div
+                            class="nome-antigo"
+                            id="nomeAntigo"
+                        >
+                            MÁQUINA DE ESCREVER
+                        </div>
+
+
+                    </div>
+
+
+                </section>
+
+
+                <!-- Área usada para mostrar a conexão entre os objetos -->
+
+                <div
+                    class="conexao"
+                    id="conexao"
+                >
+
+
+                    <!-- Partes do efeito visual de raio -->
+
+                    <div class="raio raio1"></div>
+
+                    <div class="raio raio2"></div>
+
+                    <div class="raio raio3"></div>
+
+
+                </div>
+
+
+                <!-- Área com as opções de objetos modernos -->
+
+                <section class="area-moderno">
+
+
+                    <!-- Título das opções modernas -->
+
+                    <div class="titulo-moderno">
+                        ESCOLHA O PAR MODERNO
+                    </div>
+
+
+                    <!--
+                    Área onde o JavaScript cria
+                    os botões das opções
+                    -->
+
+                    <div
+                        class="opcoes"
+                        id="opcoes"
+                    >
+                    </div>
+
+
+                </section>
+
+
+            </div>
+
+
+            <!-- Área da dica -->
+
+            <div class="dica">
+
+
+                <!-- Ícone da dica -->
+
+                <span class="estrela">
+                    ★
+                </span>
+
+
+                <!-- Texto da dica -->
+
+                <span>
+                    Pense bem e clique no parente moderno correto!
+                </span>
+
+
+            </div>
+
+
+        </section>
+
+
+        <!-- Janela mostrada quando o jogador ganha ou perde -->
+
+        <div
+            class="mensagem"
+            id="mensagem"
+        >
+
+
+            <!-- Caixa da mensagem final -->
+
+            <div class="caixa-mensagem">
+
+
+                <!-- Título alterado pelo JavaScript -->
+
+                <h2 id="tituloMensagem">
+                    Parabéns!
+                </h2>
+
+
+                <!-- Texto alterado pelo JavaScript -->
+
+                <p id="textoMensagem">
+                    Você completou a linha do tempo!
+                </p>
+
+
+                <!-- Botão para reiniciar o jogo -->
+
+                <button id="proximoBtn">
+                    Jogar novamente
+                </button>
+
+
+            </div>
+
+
+        </div>
+
+
+    </main>
+
+
+    <!-- Importa o JavaScript do jogo -->
+
+    <script src="../../../game-runtime.js"></script>
+<script src="../../../game-session.js"></script>
+<script src="g3.js"></script>
+
+
+</body>
+
+</html>

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <!-- Define os caracteres usados na página -->
+
+    <meta charset="UTF-8">
+
+
+    <!-- Faz a página se adaptar ao tamanho da tela -->
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+
+    <!-- Nome da página -->
+
+    <title>Jardim das Formas e Geometria</title>
+
+
+    <!-- Importa o arquivo de estilos -->
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+  <link rel="stylesheet" href="../../../mobile.css">
+</head>
+
+<body>
+
+
+    <!-- Área principal do jogo -->
+
+    <main class="jogo">
+
+
+        <!-- Barra superior com os controles -->
+
+        <header class="topo">
+
+
+            <!-- Botão para voltar à página inicial -->
+
+            <button
+                class="botao-icone"
+                id="homeBtn"
+                aria-label="Voltar para o início"
+            >
+
+                <img
+                    src="img/home.png"
+                    alt="Home"
+                >
+
+            </button>
+
+
+            <!-- Botão para repetir a orientação falada -->
+
+            <button
+                class="botao-icone"
+                id="somBtn"
+                aria-label="Repetir orientação"
+            >
+
+                <img
+                    src="img/somicone.png"
+                    alt="Som"
+                >
+
+            </button>
+
+
+            <!-- Área que mostra a pontuação -->
+
+            <div class="pontuacao">
+
+
+                <!-- Ícone da pontuação -->
+
+                <img
+                    src="img/estrela.png"
+                    alt="Estrela"
+                >
+
+
+                <!-- Quantidade de pontos alterada pelo JavaScript -->
+
+                <span id="pontos">
+                    0 pts
+                </span>
+
+
+            </div>
+
+
+        </header>
+
+
+        <!-- Área que mostra as vidas do jogador -->
+
+        <div class="vidas">
+
+
+            <!-- Primeira vida -->
+
+            <img
+                src="img/vida.png"
+                id="vida1"
+                alt="Vida"
+            >
+
+
+            <!-- Segunda vida -->
+
+            <img
+                src="img/vida.png"
+                id="vida2"
+                alt="Vida"
+            >
+
+
+            <!-- Terceira vida -->
+
+            <img
+                src="img/vida.png"
+                id="vida3"
+                alt="Vida"
+            >
+
+
+        </div>
+
+
+        <!-- Conteúdo principal do jogo -->
+
+        <section class="conteudo">
+
+
+            <!-- Painel que mostra o desafio atual -->
+
+            <div class="painel-desafio">
+
+
+                <!-- Sequência numérica do desafio -->
+
+                <div
+                    class="sequencia"
+                    id="sequencia"
+                >
+
+                    2 - 4 - 6 -
+
+                    <!-- Número que o jogador precisa descobrir -->
+
+                    <span class="interrogacao">
+                        ?
+                    </span>
+
+                    - 10
+
+                </div>
+
+
+                <!-- Pergunta da rodada -->
+
+                <p>
+                    Qual número completa a sequência?
+                </p>
+
+
+            </div>
+
+
+            <!-- Área da pista por onde a Lumi avança -->
+
+            <div class="area-pista">
+
+
+                <!-- Personagem Lumi -->
+
+                <div
+                    class="lumi-container"
+                    id="lumi"
+                >
+
+                    <img
+                        src="img/lumi.png"
+                        alt="Lumi"
+                    >
+
+                </div>
+
+
+                <!-- Linha principal da pista -->
+
+                <div class="linha-pista"></div>
+
+
+                <!-- Passos que indicam o progresso -->
+
+                <div class="passos">
+
+
+                    <!-- Primeiro passo começa ativo -->
+
+                    <div class="passo ativo">
+                        1
+                    </div>
+
+
+                    <div class="passo">
+                        2
+                    </div>
+
+
+                    <div class="passo">
+                        3
+                    </div>
+
+
+                    <div class="passo">
+                        4
+                    </div>
+
+
+                    <div class="passo">
+                        5
+                    </div>
+
+
+                </div>
+
+
+                <!-- Área que representa o final da pista -->
+
+                <div class="chegada">
+
+
+                    <!-- Mastro da bandeira -->
+
+                    <div class="mastro"></div>
+
+
+                    <!-- Bandeira da chegada -->
+
+                    <div class="bandeira">
+                        CHEGADA!
+                    </div>
+
+
+                    <!-- Parte decorativa da chegada -->
+
+                    <div class="grama-chegada">
+
+
+                        <!-- Flores decorativas -->
+
+                        <span class="flor">
+                            ✿
+                        </span>
+
+
+                        <span class="flor">
+                            ✿
+                        </span>
+
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+            <!-- Área onde o JavaScript cria as opções de resposta -->
+
+            <div
+                class="opcoes"
+                id="opcoes"
+            >
+            </div>
+
+
+        </section>
+
+
+        <!-- Janela mostrada quando o jogador ganha ou perde -->
+
+        <div
+            class="mensagem"
+            id="mensagem"
+        >
+
+
+            <!-- Caixa da mensagem final -->
+
+            <div class="caixa-mensagem">
+
+
+                <!-- Título alterado pelo JavaScript -->
+
+                <h2 id="tituloMensagem">
+                    Parabéns!
+                </h2>
+
+
+                <!-- Texto alterado pelo JavaScript -->
+
+                <p id="textoMensagem">
+                    A Lumi chegou ao final!
+                </p>
+
+
+                <!-- Botão para reiniciar o jogo -->
+
+                <button id="proximoBtn">
+                    Jogar novamente
+                </button>
+
+
+            </div>
+
+
+        </div>
+
+
+    </main>
+
+
+    <!-- Importa o JavaScript do jogo -->
+
+    <script src="../../../game-runtime.js"></script>
+<script src="../../../game-session.js"></script>
+<script src="mat1.js"></script>
+
+
+</body>
+
+</html>

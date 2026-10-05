@@ -1,0 +1,164 @@
+[
+  {
+    "path": "1ano/g1/index.html",
+    "script": "g1.js",
+    "closure": true,
+    "hook": "window.qa={total:bancoAnimais.length,targets(right){return [[...habitatsCards].find(e=>(e.dataset.habitat===animalAtual.habitat)===right)]},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "1ano/g2/index.html",
+    "script": "g2.js",
+    "closure": true,
+    "hook": "window.qa={total:bancoObjetos.length,targets(right){return [[...lixeirasCards].find(e=>(e.dataset.tipo===objetoAtual.tipo)===right)]},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "1ano/g3/index.html",
+    "script": "g3.js",
+    "closure": true,
+    "hook": "window.qa={total:listaAnimais.length,targets(right){return [[...document.querySelectorAll('.animal-card')].find(e=>(e.dataset.id===animalCorreto.id)===right)]},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "1ano/mat3/index.html",
+    "script": "mat3.js",
+    "closure": true,
+    "hook": "window.qa={total:1,targets(right){return [[...document.querySelectorAll('.balao-item:not(.estourado)')].find(e=>(Number(e.textContent)===numeroObjetivo)===right)]},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "1ano/mat1/index.html",
+    "script": "mat1.js",
+    "closure": false,
+    "hook": "window.qa={total:desafios.length,targets(right){return right ? [...containerFrutas.children].slice(0,desafios[desafioAtual].quantidadeMeta-frutasAdicionadas).concat(btnConfirmar) : [btnConfirmar]},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "1ano/mat2/index.html",
+    "script": "mat2.js",
+    "closure": false,
+    "hook": "window.qa={total:desafios.length,targets(right){return [[...opcoesContainer.children].find(e=>(Number(e.textContent)===desafios[desafioAtual].respostaCorreta)===right)]},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "1ano/port1/index.html",
+    "script": "port1.js",
+    "closure": false,
+    "hook": "window.qa={total:palavras.reduce((n,p)=>n+p.silabas.length,0),targets(right){return (()=>{const v=[...vagoes].find(e=>e.style.display!=='none'&&!e.classList.contains('preenchido'));const s=[...silabasContainer.children].find(e=>!e.classList.contains('usada')&&(e.dataset.silaba===palavras[palavraAtual].silabas[Number(v.dataset.posicao)])===right);return [s,v]})()},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "1ano/port2/index.html",
+    "script": "port2.js",
+    "closure": false,
+    "hook": "window.qa={total:desafios.length,targets(right){return [[...opcoesContainer.children].find(e=>(e.textContent.trim()===desafios[desafioAtual].letra)===right)]},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "1ano/port3/index.html",
+    "script": "port3.js",
+    "closure": false,
+    "hook": "window.qa={total:palavras.length,targets(right){return [[...opcoesContainer.children].find(e=>(e.textContent.trim()===palavras[palavraAtual].resposta)===right)]},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "2ano/2ano/g1/index.html",
+    "script": "g1.js",
+    "closure": false,
+    "hook": "window.qa={total:rodadas.reduce((n,r)=>n+r.corretos.length,0),targets(right){return [[...areaObjetos.children].find(e=>!e.classList.contains('usado') && (rodadas[rodadaAtual]?.corretos.includes(e.getAttribute('aria-label')))===right)]},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "2ano/2ano/g2/index.html",
+    "script": "g2.js",
+    "closure": false,
+    "hook": "window.qa={total:totalItens,targets(right){return (()=>{const item=[...itens].find(e=>!e.classList.contains('usado'));return [item,[...biomas].find(e=>(e.dataset.bioma===item?.dataset.bioma)===right)]})()},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "2ano/2ano/g3/index.html",
+    "script": "g3.js",
+    "closure": false,
+    "hook": "window.qa={total:rodadas.length,targets(right){return [[...opcoesContainer.children].find(e=>(e.textContent===rodadas[Math.min(rodadaAtual,rodadas.length-1)].correto)===right)]},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "2ano/2ano/mat1/index.html",
+    "script": "mat1.js",
+    "closure": false,
+    "hook": "window.qa={total:desafios.length,targets(right){return [[...opcoesContainer.children].find(e=>(Number(e.textContent)===desafios[Math.min(rodadaAtual,desafios.length-1)].resposta)===right)]},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "2ano/2ano/mat2/index.html",
+    "script": "mat2.js",
+    "closure": false,
+    "hook": "window.qa={total:rodadas.reduce((n,r)=>n+r.corretos.length,0),targets(right){return [[...areaObjetos.children].find(e=>!e.classList.contains('encontrado') && (rodadas[Math.min(rodadaAtual,rodadas.length-1)].corretos.includes(e.getAttribute('aria-label')))===right)]},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "2ano/2ano/mat3/index.html",
+    "script": "mat3.js",
+    "closure": false,
+    "hook": "window.qa={total:desafios.length,targets(right){return [[...grade.querySelectorAll('[data-letra][data-numero]')].find(e=>((e.dataset.letra===desafios[Math.min(rodadaAtual,desafios.length-1)].letra)&&(Number(e.dataset.numero)===desafios[Math.min(rodadaAtual,desafios.length-1)].numero))===right)]},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "2ano/2ano/port1/index.html",
+    "script": "port1.js",
+    "closure": false,
+    "hook": "window.qa={total:perguntas.length,targets(right){return [[...opcoesContainer.children].find(e=>(e.textContent===perguntas[indicePergunta].resposta)===right)]},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "2ano/2ano/port2/index.html",
+    "script": "port2.js",
+    "closure": false,
+    "hook": "window.qa={total:palavras.length,targets(right){return [[...opcoesContainer.children].find(e=>(e.textContent===palavras[Math.min(indicePalavra,palavras.length-1)].resposta)===right)]},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "2ano/2ano/port3/index.html",
+    "script": "port3.js",
+    "closure": false,
+    "hook": "window.qa={total:desafios.length,targets(right){return [lupaBtn,[...opcoesContainer.children].find(e=>(e.textContent===desafios[Math.min(indiceDesafio,desafios.length-1)].resposta)===right)]},next(){return typeof mensagem!=='undefined' && mensagem.classList.contains('ativa') ? proximoBtn : null},lives(){return vidas}};"
+  },
+  {
+    "path": "1ano/missao-1/index.html",
+    "script": "mission-engine.js",
+    "mission": true,
+    "hook": "window.qa={total:config.questions.length,targets(right){const i=config.questions[index].answer;return [document.querySelectorAll('.choice')[right?i:(i+1)%config.questions[index].choices.length]]},next(){return document.querySelector('.primary:not([hidden])')},lives(){return lives}};"
+  },
+  {
+    "path": "2ano/missao-2/index.html",
+    "script": "mission-engine.js",
+    "mission": true,
+    "hook": "window.qa={total:config.questions.length,targets(right){const i=config.questions[index].answer;return [document.querySelectorAll('.choice')[right?i:(i+1)%config.questions[index].choices.length]]},next(){return document.querySelector('.primary:not([hidden])')},lives(){return lives}};"
+  },
+  {
+    "path": "3ano/missao-3/index.html",
+    "script": "mission-engine.js",
+    "mission": true,
+    "hook": "window.qa={total:config.questions.length,targets(right){const i=config.questions[index].answer;return [document.querySelectorAll('.choice')[right?i:(i+1)%config.questions[index].choices.length]]},next(){return document.querySelector('.primary:not([hidden])')},lives(){return lives}};"
+  },
+  {
+    "path": "4ano/missao-4/index.html",
+    "script": "mission-engine.js",
+    "mission": true,
+    "hook": "window.qa={total:config.questions.length,targets(right){const i=config.questions[index].answer;return [document.querySelectorAll('.choice')[right?i:(i+1)%config.questions[index].choices.length]]},next(){return document.querySelector('.primary:not([hidden])')},lives(){return lives}};"
+  },
+  {
+    "path": "5ano/missao-5/index.html",
+    "script": "mission-engine.js",
+    "mission": true,
+    "hook": "window.qa={total:config.questions.length,targets(right){const i=config.questions[index].answer;return [document.querySelectorAll('.choice')[right?i:(i+1)%config.questions[index].choices.length]]},next(){return document.querySelector('.primary:not([hidden])')},lives(){return lives}};"
+  },
+  {
+    "path": "6ano/missao-6/index.html",
+    "script": "mission-engine.js",
+    "mission": true,
+    "hook": "window.qa={total:config.questions.length,targets(right){const i=config.questions[index].answer;return [document.querySelectorAll('.choice')[right?i:(i+1)%config.questions[index].choices.length]]},next(){return document.querySelector('.primary:not([hidden])')},lives(){return lives}};"
+  },
+  {
+    "path": "7ano/missao-7/index.html",
+    "script": "mission-engine.js",
+    "mission": true,
+    "hook": "window.qa={total:config.questions.length,targets(right){const i=config.questions[index].answer;return [document.querySelectorAll('.choice')[right?i:(i+1)%config.questions[index].choices.length]]},next(){return document.querySelector('.primary:not([hidden])')},lives(){return lives}};"
+  },
+  {
+    "path": "8ano/missao-8/index.html",
+    "script": "mission-engine.js",
+    "mission": true,
+    "hook": "window.qa={total:config.questions.length,targets(right){const i=config.questions[index].answer;return [document.querySelectorAll('.choice')[right?i:(i+1)%config.questions[index].choices.length]]},next(){return document.querySelector('.primary:not([hidden])')},lives(){return lives}};"
+  },
+  {
+    "path": "9ano/missao-9/index.html",
+    "script": "mission-engine.js",
+    "mission": true,
+    "hook": "window.qa={total:config.questions.length,targets(right){const i=config.questions[index].answer;return [document.querySelectorAll('.choice')[right?i:(i+1)%config.questions[index].choices.length]]},next(){return document.querySelector('.primary:not([hidden])')},lives(){return lives}};"
+  }
+]

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <!-- Define os caracteres usados na página -->
+
+    <meta charset="UTF-8">
+
+
+    <!-- Faz a página se adaptar ao tamanho da tela -->
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+
+    <!-- Nome da página -->
+
+    <title>Caça aos Sinônimos e Antônimos</title>
+
+
+    <!-- Importa o arquivo de estilos -->
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+
+    <!-- Importa a fonte usada no jogo -->
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+  <link rel="stylesheet" href="../../../mobile.css">
+</head>
+
+<body>
+
+
+    <!-- Área principal do jogo -->
+
+    <div id="game-container">
+
+
+        <!-- Barra superior com os controles -->
+
+        <header class="topo-controles">
+
+
+            <!-- Área com home, som e pontuação -->
+
+            <div class="controles-esquerda">
+
+
+                <!-- Botão para voltar à página inicial -->
+
+                <button
+                    id="homeBtn"
+                    class="btn-icone"
+                    aria-label="Voltar para a página inicial"
+                >
+
+                    <img
+                        src="img/home.png"
+                        alt="Home"
+                    >
+
+                </button>
+
+
+                <!-- Botão para repetir a orientação falada -->
+
+                <button
+                    id="somBtn"
+                    class="btn-icone"
+                    aria-label="Ouvir instrução novamente"
+                >
+
+                    <img
+                        src="img/somicone.png"
+                        alt="Som"
+                    >
+
+                </button>
+
+
+                <!-- Área que mostra a pontuação -->
+
+                <div class="pontuacao">
+
+
+                    <!-- Estrela da pontuação -->
+
+                    <span class="estrela">
+                        ★
+                    </span>
+
+
+                    <!-- Pontuação alterada pelo JavaScript -->
+
+                    <span id="pontos">
+                        0 pts
+                    </span>
+
+
+                </div>
+
+
+            </div>
+
+
+            <!-- Área que mostra as vidas -->
+
+            <div
+                id="vidas"
+                class="vidas-container"
+            >
+
+
+                <!-- Primeira vida -->
+
+                <img
+                    src="img/vida.png"
+                    class="coracao"
+                    alt="Vida"
+                >
+
+
+                <!-- Segunda vida -->
+
+                <img
+                    src="img/vida.png"
+                    class="coracao"
+                    alt="Vida"
+                >
+
+
+                <!-- Terceira vida -->
+
+                <img
+                    src="img/vida.png"
+                    class="coracao"
+                    alt="Vida"
+                >
+
+
+            </div>
+
+
+        </header>
+
+
+        <!-- Conteúdo principal do jogo -->
+
+        <main class="conteudo-jogo">
+
+
+            <!-- Área com o personagem e o balão de fala -->
+
+            <div class="personagem-area">
+
+
+                <!-- Imagem da personagem Lumi -->
+
+                <img
+                    src="img/lumi.png"
+                    alt="Lumi"
+                    class="personagem"
+                >
+
+
+                <!-- Balão que mostra a orientação da rodada -->
+
+                <div class="balao">
+
+
+                    <!-- Texto alterado pelo JavaScript -->
+
+                    <p id="orientacao">
+                        Quero comer o oposto de RÁPIDO!
+                    </p>
+
+
+                </div>
+
+
+            </div>
+
+
+            <!-- Área com as opções de resposta -->
+
+            <div
+                id="opcoes"
+                class="opcoes"
+            >
+
+
+                <!-- Primeira opção -->
+
+                <button class="opcao">
+                    Devagar
+                </button>
+
+
+                <!-- Segunda opção -->
+
+                <button class="opcao">
+                    Alto
+                </button>
+
+
+                <!-- Terceira opção -->
+
+                <button class="opcao">
+                    Bonito
+                </button>
+
+
+            </div>
+
+
+        </main>
+
+
+        <!-- Janela mostrada durante o jogo -->
+
+        <div
+            id="mensagem"
+            class="mensagem"
+        >
+
+
+            <!-- Título alterado pelo JavaScript -->
+
+            <h2 id="tituloMensagem">
+                Muito bem!
+            </h2>
+
+
+            <!-- Texto alterado pelo JavaScript -->
+
+            <p id="textoMensagem">
+                Você encontrou a palavra correta!
+            </p>
+
+
+            <!-- Botão usado para continuar o jogo -->
+
+            <button id="proximoBtn">
+                Continuar
+            </button>
+
+
+        </div>
+
+
+    </div>
+
+
+    <!-- Importa o código JavaScript do jogo -->
+
+    <script src="../../../game-runtime.js"></script>
+<script src="../../../game-session.js"></script>
+<script src="port1.js"></script>
+
+
+</body>
+
+</html>

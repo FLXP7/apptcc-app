@@ -1,0 +1,1526 @@
+/* Configurações gerais da página */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+
+/* Faz a página ocupar toda a tela */
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+}
+
+
+/* Define a fonte e impede rolagem na tela principal */
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    overflow: hidden;
+}
+
+
+/* Área principal do jogo */
+
+.jogo {
+    position: relative;
+
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+
+    min-height: 600px;
+
+    overflow: hidden;
+
+    /* Imagem usada como fundo do jogo */
+
+    background-image: url("img/fundobase.jpeg");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+
+/* Barra superior com os botões */
+
+.topo {
+    position: absolute;
+
+    top: 18px;
+    left: 25px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 18px;
+
+    z-index: 50;
+}
+
+
+/* Estilo dos botões de home e som */
+
+.botao-icone {
+    width: 105px;
+    height: 105px;
+
+    border: none;
+    background: transparent;
+
+    padding: 0;
+
+    cursor: pointer;
+
+    border-radius: 24px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    /* Anima suavemente o botão */
+
+    transition:
+        transform 0.2s ease,
+        background-color 0.2s ease;
+}
+
+
+/* Imagem dentro dos botões */
+
+.botao-icone img {
+    width: 105px;
+    height: 105px;
+
+    object-fit: contain;
+
+    display: block;
+
+    pointer-events: none;
+}
+
+
+/* Aumenta o botão quando o mouse passa por cima */
+
+.botao-icone:hover {
+    transform: scale(1.08);
+
+    background-color: rgba(255, 255, 255, 0.3);
+}
+
+
+/* Diminui o botão enquanto ele é pressionado */
+
+.botao-icone:active {
+    transform: scale(0.93);
+}
+
+
+/* Destaque para navegação pelo teclado */
+
+.botao-icone:focus-visible {
+    outline: 5px solid #2563eb;
+    outline-offset: 4px;
+}
+
+
+/* Área das vidas */
+
+.vidas {
+    position: absolute;
+
+    top: 20px;
+    right: 25px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+
+    z-index: 50;
+}
+
+
+/* Tamanho das imagens de vida */
+
+.vidas img {
+    width: 105px;
+    height: 105px;
+
+    object-fit: contain;
+
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease,
+        filter 0.3s ease;
+}
+
+
+/* Aparência de uma vida perdida */
+
+.vidas img.perdida {
+    opacity: 0.2;
+
+    filter: grayscale(100%);
+
+    transform: scale(0.85);
+}
+
+
+/* Área que organiza todo o conteúdo do jogo */
+
+.conteudo {
+    width: 100%;
+    height: 100%;
+
+    padding-top: 135px;
+    padding-bottom: 15px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    overflow: hidden;
+}
+
+
+/* Caixa da orientação escrita */
+
+.instrucao {
+    flex-shrink: 0;
+
+    padding: 11px 26px;
+
+    border: 4px solid #c4adf0;
+
+    border-radius: 20px;
+
+    background: rgba(255, 255, 255, 0.94);
+
+    text-align: center;
+
+    box-shadow:
+        0 5px 12px rgba(0, 0, 0, 0.1);
+}
+
+
+/* Texto da orientação */
+
+.instrucao p {
+    font-size: clamp(17px, 1.7vw, 23px);
+
+    font-weight: bold;
+
+    line-height: 1.2;
+
+    color: #333;
+}
+
+
+/* Área que organiza os quatro biomas */
+
+.area-biomas {
+    width: min(1180px, 92vw);
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(4, 1fr);
+
+    gap: 18px;
+
+    flex-shrink: 0;
+}
+
+
+/* Cartão usado para representar cada bioma */
+
+.bioma {
+    position: relative;
+
+    height: 245px;
+
+    border: 4px solid;
+
+    border-radius: 22px;
+
+    overflow: hidden;
+
+    background: white;
+
+    box-shadow:
+        0 5px 12px rgba(0, 0, 0, 0.15);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+/* Nome mostrado no topo de cada bioma */
+
+.titulo-bioma {
+    height: 38px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    font-size: clamp(15px, 1.4vw, 20px);
+
+    font-weight: 900;
+
+    color: #333;
+}
+
+
+/* Cores da Amazônia */
+
+.amazonia {
+    border-color: #54ae68;
+}
+
+
+/* Fundo do título da Amazônia */
+
+.amazonia .titulo-bioma {
+    background: #9edc9f;
+}
+
+
+/* Fundo do cenário da Amazônia */
+
+.amazonia .cenario {
+    background:
+        linear-gradient(
+            #93d8f1 0 48%,
+            #52ad5f 48% 100%
+        );
+}
+
+
+/* Cores da Caatinga */
+
+.caatinga {
+    border-color: #e7a936;
+}
+
+
+/* Fundo do título da Caatinga */
+
+.caatinga .titulo-bioma {
+    background: #ffd884;
+}
+
+
+/* Fundo do cenário da Caatinga */
+
+.caatinga .cenario {
+    background:
+        linear-gradient(
+            #87cef0 0 55%,
+            #e4c16d 55% 100%
+        );
+}
+
+
+/* Cores do Pantanal */
+
+.pantanal {
+    border-color: #5baad3;
+}
+
+
+/* Fundo do título do Pantanal */
+
+.pantanal .titulo-bioma {
+    background: #a8d8ed;
+}
+
+
+/* Fundo do cenário do Pantanal */
+
+.pantanal .cenario {
+    background:
+        linear-gradient(
+            #9bd9ed 0 48%,
+            #6dbb74 48% 72%,
+            #69c8df 72% 100%
+        );
+}
+
+
+/* Cores do Cerrado */
+
+.cerrado {
+    border-color: #78ad58;
+}
+
+
+/* Fundo do título do Cerrado */
+
+.cerrado .titulo-bioma {
+    background: #b7d99c;
+}
+
+
+/* Fundo do cenário do Cerrado */
+
+.cerrado .cenario {
+    background:
+        linear-gradient(
+            #a8def0 0 55%,
+            #cbb870 55% 100%
+        );
+}
+
+
+/* Área usada para desenhar o cenário de cada bioma */
+
+.cenario {
+    position: relative;
+
+    width: 100%;
+    height: 110px;
+
+    overflow: hidden;
+}
+
+
+/* Sol dos cenários */
+
+.sol {
+    position: absolute;
+
+    top: 12px;
+    right: 18px;
+
+    width: 32px;
+    height: 32px;
+
+    border-radius: 50%;
+
+    background: #ffd85b;
+
+    box-shadow:
+        0 0 10px rgba(255, 216, 91, 0.6);
+}
+
+
+/* Tronco das árvores */
+
+.arvore {
+    position: absolute;
+
+    bottom: 13px;
+
+    width: 17px;
+    height: 50px;
+
+    border-radius: 4px;
+
+    background: #765036;
+}
+
+
+/* Copa das árvores */
+
+.arvore::before {
+    content: "";
+
+    position: absolute;
+
+    left: 50%;
+    top: -20px;
+
+    transform: translateX(-50%);
+
+    width: 48px;
+    height: 42px;
+
+    border-radius: 50%;
+
+    background: #3c9c58;
+}
+
+
+/* Posição da primeira árvore */
+
+.arvore1 {
+    left: 18%;
+}
+
+
+/* Posição da segunda árvore */
+
+.arvore2 {
+    left: 46%;
+}
+
+
+/* Posição da terceira árvore */
+
+.arvore3 {
+    left: 73%;
+}
+
+
+/* Rio usado no cenário da Amazônia */
+
+.rio {
+    position: absolute;
+
+    left: -10%;
+    bottom: -18px;
+
+    width: 120%;
+    height: 52px;
+
+    border-radius: 50%;
+
+    background: #59bfe1;
+}
+
+
+/* Água usada no cenário do Pantanal */
+
+.agua {
+    position: absolute;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 28px;
+
+    background: #59c0df;
+}
+
+
+/* Solo usado no cenário da Caatinga */
+
+.terra {
+    position: absolute;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 22px;
+
+    background: #b88d4b;
+}
+
+
+/* Corpo principal dos cactos */
+
+.cacto-css {
+    position: absolute;
+
+    bottom: 18px;
+
+    width: 14px;
+    height: 52px;
+
+    border-radius: 10px;
+
+    background: #548e3d;
+}
+
+
+/* Braços dos cactos */
+
+.cacto-css::before,
+.cacto-css::after {
+    content: "";
+
+    position: absolute;
+
+    width: 14px;
+    height: 29px;
+
+    border-radius: 10px;
+
+    background: #548e3d;
+}
+
+
+/* Braço esquerdo do cacto */
+
+.cacto-css::before {
+    left: -12px;
+    top: 14px;
+}
+
+
+/* Braço direito do cacto */
+
+.cacto-css::after {
+    right: -12px;
+    top: 23px;
+}
+
+
+/* Posição do primeiro cacto */
+
+.cacto1 {
+    left: 28%;
+}
+
+
+/* Posição do segundo cacto */
+
+.cacto2 {
+    left: 66%;
+}
+
+
+/* Tronco das árvores tortas do Cerrado */
+
+.arvore-torta {
+    position: absolute;
+
+    bottom: 14px;
+
+    width: 14px;
+    height: 48px;
+
+    background: #765036;
+
+    transform: rotate(8deg);
+}
+
+
+/* Copa das árvores do Cerrado */
+
+.arvore-torta::before {
+    content: "";
+
+    position: absolute;
+
+    left: -20px;
+    top: -15px;
+
+    width: 55px;
+    height: 27px;
+
+    border-radius: 50%;
+
+    background: #6d9347;
+}
+
+
+/* Posição da primeira árvore do Cerrado */
+
+.arvore-torta1 {
+    left: 28%;
+}
+
+
+/* Posição da segunda árvore do Cerrado */
+
+.arvore-torta2 {
+    left: 68%;
+
+    transform: rotate(-7deg);
+}
+
+
+/* Área onde o jogador deve soltar o item */
+
+.area-soltar {
+    position: absolute;
+
+    left: 10px;
+    right: 10px;
+
+    bottom: 9px;
+
+    height: 82px;
+
+    border: 3px dashed rgba(70, 110, 70, 0.55);
+
+    border-radius: 14px;
+
+    background: rgba(255, 255, 255, 0.9);
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 6px;
+
+    padding: 5px;
+
+    overflow: hidden;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+
+/* Texto mostrado na área de soltar */
+
+.area-soltar > span {
+    color: #777;
+
+    font-size: 14px;
+
+    font-weight: bold;
+
+    text-align: center;
+}
+
+
+/* Destaca o bioma quando um item está sobre ele */
+
+.bioma.sobre {
+    transform: translateY(-5px);
+
+    box-shadow:
+        0 0 0 5px #ffe45c,
+        0 10px 18px rgba(0, 0, 0, 0.2);
+}
+
+
+/* Destaca a área de soltar durante o arrasto */
+
+.bioma.sobre .area-soltar {
+    background: rgba(255, 244, 159, 0.95);
+
+    border-color: #e1b800;
+}
+
+
+/* Área que guarda os itens colocados corretamente */
+
+.itens-colocados {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 4px;
+
+    flex-wrap: wrap;
+}
+
+
+/* Item mostrado dentro do bioma após um acerto */
+
+.item-colocado {
+    width: 58px;
+    height: 68px;
+
+    padding: 2px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 1px;
+}
+
+
+/* Imagem do item colocado */
+
+.item-colocado img {
+    width: 46px;
+    height: 46px;
+
+    object-fit: contain;
+
+    display: block;
+}
+
+
+/* Nome do item colocado */
+
+.item-colocado span {
+    max-width: 55px;
+
+    font-size: 8px;
+
+    font-weight: 900;
+
+    color: #333;
+
+    line-height: 1;
+
+    text-align: center;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+
+    white-space: nowrap;
+}
+
+
+/* Área que organiza os animais e plantas */
+
+.area-itens {
+    width: min(1180px, 94vw);
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    flex-shrink: 0;
+
+    flex-wrap: nowrap;
+}
+
+
+/* Caixa de cada animal ou planta */
+
+.item {
+    width: 145px;
+    height: 108px;
+
+    padding: 7px;
+
+    border: 3px dashed #bba4e6;
+
+    border-radius: 17px;
+
+    background: rgba(255, 255, 255, 0.94);
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 3px;
+
+    cursor: grab;
+
+    user-select: none;
+
+    touch-action: manipulation;
+
+    box-shadow:
+        0 4px 8px rgba(0, 0, 0, 0.08);
+
+    transition:
+        transform 0.2s ease,
+        opacity 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+
+/* Imagem do animal ou planta */
+
+.item img {
+    width: 72px;
+    height: 68px;
+
+    object-fit: contain;
+
+    display: block;
+
+    pointer-events: none;
+
+    user-select: none;
+}
+
+
+/* Nome do animal ou planta */
+
+.item span {
+    width: 100%;
+
+    font-size: 11px;
+
+    font-weight: 900;
+
+    line-height: 1;
+
+    text-align: center;
+
+    pointer-events: none;
+
+    color: #333;
+}
+
+
+/* Efeito ao passar o mouse sobre o item */
+
+.item:hover {
+    transform:
+        translateY(-4px)
+        scale(1.04);
+
+    box-shadow:
+        0 7px 13px rgba(0, 0, 0, 0.16);
+}
+
+
+/* Aparência do item enquanto está sendo arrastado */
+
+.item.arrastando {
+    opacity: 0.45;
+
+    transform: scale(0.95);
+}
+
+
+/* Esconde o item depois que ele foi usado corretamente */
+
+.item.usado {
+    opacity: 0;
+
+    visibility: hidden;
+
+    pointer-events: none;
+}
+
+
+/* Caixa que mostra a dica */
+
+.dica {
+    padding: 8px 20px;
+
+    border-radius: 20px;
+
+    background: #a792d6;
+
+    color: white;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    flex-shrink: 0;
+
+    font-size: clamp(12px, 1.2vw, 16px);
+
+    font-weight: bold;
+
+    box-shadow:
+        0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+
+/* Ícone de estrela da dica */
+
+.estrela {
+    width: 28px;
+    height: 28px;
+
+    object-fit: contain;
+
+    display: block;
+
+    flex-shrink: 0;
+}
+
+
+/* Movimento usado quando o jogador erra */
+
+@keyframes tremer {
+
+    0% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-7px);
+    }
+
+    50% {
+        transform: translateX(7px);
+    }
+
+    75% {
+        transform: translateX(-7px);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+
+/* Aparência do item após uma resposta errada */
+
+.item.erro {
+    animation: tremer 0.35s ease;
+
+    border-color: #ef5350;
+
+    background: #ffe8e8;
+}
+
+
+/* Movimento usado quando o jogador acerta */
+
+@keyframes acertou {
+
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+
+/* Aparência do bioma após uma resposta correta */
+
+.bioma.acertou {
+    animation: acertou 0.45s ease;
+
+    box-shadow:
+        0 0 0 5px rgba(101, 214, 113, 0.7),
+        0 8px 18px rgba(0, 0, 0, 0.15);
+}
+
+
+/* Fundo da janela de vitória ou derrota */
+
+.mensagem {
+    position: fixed;
+
+    inset: 0;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background: rgba(0, 0, 0, 0.5);
+
+    z-index: 100;
+}
+
+
+/* Mostra a janela de mensagem */
+
+.mensagem.ativa {
+    display: flex;
+}
+
+
+/* Caixa branca da mensagem final */
+
+.caixa-mensagem {
+    width: min(500px, 90vw);
+
+    padding: 35px 25px;
+
+    background: white;
+
+    border: 5px solid #c4adf0;
+
+    border-radius: 30px;
+
+    text-align: center;
+
+    box-shadow:
+        0 15px 40px rgba(0, 0, 0, 0.3);
+}
+
+
+/* Título da mensagem final */
+
+.caixa-mensagem h2 {
+    margin-bottom: 15px;
+
+    font-size: clamp(32px, 6vw, 48px);
+
+    color: #333;
+}
+
+
+/* Texto da mensagem final */
+
+.caixa-mensagem p {
+    margin-bottom: 25px;
+
+    font-size: clamp(18px, 4vw, 25px);
+
+    line-height: 1.4;
+
+    color: #444;
+}
+
+
+/* Botão da mensagem final */
+
+.caixa-mensagem button {
+    padding: 14px 28px;
+
+    border: none;
+
+    border-radius: 16px;
+
+    background: #bbdbe8;
+
+    color: #24495e;
+
+    font-size: 20px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        background-color 0.2s ease;
+}
+
+
+/* Efeito ao passar o mouse sobre o botão */
+
+.caixa-mensagem button:hover {
+    background: #8fc4da;
+
+    transform: scale(1.04);
+}
+
+
+/* Ajustes para tablets */
+
+@media (max-width: 1000px) {
+
+    /* Diminui os botões */
+
+    .botao-icone,
+    .botao-icone img {
+        width: 82px;
+        height: 82px;
+    }
+
+
+    /* Diminui as vidas */
+
+    .vidas img {
+        width: 72px;
+        height: 72px;
+    }
+
+
+    /* Ajusta o espaço do conteúdo */
+
+    .conteudo {
+        padding-top: 105px;
+
+        gap: 9px;
+    }
+
+
+    /* Ajusta a área dos biomas */
+
+    .area-biomas {
+        width: 96vw;
+
+        gap: 9px;
+    }
+
+
+    /* Diminui os cartões dos biomas */
+
+    .bioma {
+        height: 215px;
+    }
+
+
+    /* Diminui o título dos biomas */
+
+    .titulo-bioma {
+        height: 32px;
+
+        font-size: 14px;
+    }
+
+
+    /* Diminui o cenário */
+
+    .cenario {
+        height: 92px;
+    }
+
+
+    /* Diminui a área para soltar */
+
+    .area-soltar {
+        height: 72px;
+    }
+
+
+    /* Ajusta a área dos itens */
+
+    .area-itens {
+        width: 96vw;
+
+        gap: 7px;
+    }
+
+
+    /* Diminui os itens */
+
+    .item {
+        width: 120px;
+        height: 95px;
+    }
+
+
+    /* Diminui as imagens dos itens */
+
+    .item img {
+        width: 58px;
+        height: 55px;
+    }
+
+
+    /* Diminui o nome dos itens */
+
+    .item span {
+        font-size: 10px;
+    }
+
+
+    /* Diminui os itens que aparecem dentro dos biomas */
+
+    .item-colocado {
+        width: 47px;
+        height: 58px;
+    }
+
+
+    .item-colocado img {
+        width: 39px;
+        height: 39px;
+    }
+
+
+    .item-colocado span {
+        font-size: 7px;
+    }
+}
+
+
+/* Ajustes para celulares */
+
+@media (max-width: 700px) {
+
+    /* Permite rolagem em telas menores */
+
+    body {
+        overflow: auto;
+    }
+
+
+    /* Aumenta a altura disponível do jogo */
+
+    .jogo {
+        min-height: 760px;
+
+        height: auto;
+
+        overflow-y: auto;
+    }
+
+
+    /* Reposiciona a barra superior */
+
+    .topo {
+        top: 8px;
+        left: 8px;
+
+        gap: 4px;
+    }
+
+
+    /* Diminui os botões */
+
+    .botao-icone,
+    .botao-icone img {
+        width: 62px;
+        height: 62px;
+    }
+
+
+    /* Reposiciona as vidas */
+
+    .vidas {
+        top: 10px;
+        right: 8px;
+
+        gap: 1px;
+    }
+
+
+    /* Diminui as vidas */
+
+    .vidas img {
+        width: 50px;
+        height: 50px;
+    }
+
+
+    /* Ajusta o conteúdo para telas pequenas */
+
+    .conteudo {
+        min-height: 760px;
+
+        height: auto;
+
+        padding-top: 85px;
+        padding-bottom: 20px;
+
+        justify-content: flex-start;
+    }
+
+
+    /* Ajusta a caixa de instrução */
+
+    .instrucao {
+        padding: 8px 14px;
+
+        width: 90vw;
+    }
+
+
+    .instrucao p {
+        font-size: 14px;
+    }
+
+
+    /* Mostra dois biomas por linha */
+
+    .area-biomas {
+        width: 95vw;
+
+        grid-template-columns:
+            repeat(2, 1fr);
+
+        gap: 8px;
+    }
+
+
+    /* Diminui os cartões dos biomas */
+
+    .bioma {
+        height: 190px;
+
+        border-width: 3px;
+
+        border-radius: 16px;
+    }
+
+
+    .titulo-bioma {
+        height: 28px;
+
+        font-size: 11px;
+    }
+
+
+    .cenario {
+        height: 74px;
+    }
+
+
+    /* Ajusta a área de soltar */
+
+    .area-soltar {
+        height: 72px;
+
+        left: 6px;
+        right: 6px;
+
+        bottom: 6px;
+    }
+
+
+    .area-soltar > span {
+        font-size: 11px;
+    }
+
+
+    /* Permite quebrar os itens em várias linhas */
+
+    .area-itens {
+        width: 95vw;
+
+        flex-wrap: wrap;
+
+        gap: 6px;
+    }
+
+
+    /* Diminui os itens */
+
+    .item {
+        width: 90px;
+        height: 84px;
+
+        padding: 4px;
+    }
+
+
+    .item img {
+        width: 47px;
+        height: 45px;
+    }
+
+
+    .item span {
+        font-size: 8px;
+    }
+
+
+    /* Ajusta os itens colocados nos biomas */
+
+    .item-colocado {
+        width: 42px;
+        height: 53px;
+    }
+
+
+    .item-colocado img {
+        width: 35px;
+        height: 35px;
+    }
+
+
+    .item-colocado span {
+        max-width: 40px;
+
+        font-size: 6px;
+    }
+
+
+    /* Ajusta a caixa de dica */
+
+    .dica {
+        width: 90vw;
+
+        padding: 6px 10px;
+
+        font-size: 10px;
+
+        text-align: center;
+    }
+
+
+    .estrela {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+
+/* Ajustes para celulares pequenos */
+
+@media (max-width: 450px) {
+
+    /* Diminui ainda mais os botões */
+
+    .botao-icone,
+    .botao-icone img {
+        width: 54px;
+        height: 54px;
+    }
+
+
+    /* Diminui as vidas */
+
+    .vidas img {
+        width: 42px;
+        height: 42px;
+    }
+
+
+    /* Ajusta o espaço superior */
+
+    .conteudo {
+        padding-top: 72px;
+    }
+
+
+    /* Diminui os cartões dos biomas */
+
+    .bioma {
+        height: 180px;
+    }
+
+
+    .cenario {
+        height: 68px;
+    }
+
+
+    .area-soltar {
+        height: 72px;
+    }
+
+
+    /* Diminui os itens */
+
+    .item {
+        width: 82px;
+        height: 80px;
+    }
+
+
+    .item img {
+        width: 42px;
+        height: 40px;
+    }
+
+
+    .item span {
+        font-size: 7px;
+    }
+}
+
+
+/* Reduz animações para usuários que preferem menos movimento */
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        animation-duration: 0.01ms !important;
+
+        animation-iteration-count: 1 !important;
+
+        transition-duration: 0.01ms !important;
+    }
+}
+.item.selecionado { outline: 4px solid #7BA8B7; outline-offset: 3px; }

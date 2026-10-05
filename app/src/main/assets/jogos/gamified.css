@@ -1,0 +1,37 @@
+@font-face{font-family:'Ludiko Comic';src:url('ui/comicneue_regular.ttf') format('truetype');font-weight:400;font-display:swap}
+@font-face{font-family:'Ludiko Comic';src:url('ui/comicneue_bold.ttf') format('truetype');font-weight:700;font-display:swap}
+html.ludiko-game{--lk-ink:#2D3748;--lk-blue:#BDE0EB;--lk-lilac:#E0CCEF;--lk-depth:#80AFC0;--lk-focus:#335F70;--lk-scene:#EDF7FB;--lk-scenery:#D8EEE4;--lk-success:#38632B;width:100%;height:auto;min-height:100%;overflow-x:hidden}
+html.ludiko-game[data-lk-category='letters']{--lk-scene:#F7F1FB;--lk-scenery:#E0CCEF}
+html.ludiko-game[data-lk-category='numbers']{--lk-scene:#F0F8EA;--lk-scenery:#CBE6B4}
+html.ludiko-game body{margin:0;color:var(--lk-ink);font-family:'Ludiko Comic',system-ui,sans-serif;background:var(--lk-scene);height:auto;min-height:100%;overflow-y:auto}
+.lk-adventure{box-sizing:border-box;display:flex;align-items:center;gap:12px;max-width:960px;margin:0 auto;padding:14px 20px;background:#FFFFFF;border-radius:0 0 26px 26px;box-shadow:0 4px 0 #DDEAF0;position:relative;z-index:2}
+.lk-guide{width:40px;height:64px;object-fit:contain;flex-shrink:0}
+.lk-adventure-copy{flex:1;min-width:0}
+.lk-adventure-label{font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.5px;color:var(--lk-focus)}
+.lk-adventure h1{font:700 clamp(20px,5vw,28px)/1.15 'Ludiko Comic',sans-serif;margin:3px 0 0;overflow-wrap:break-word}
+.lk-discoveries{background:#FFF0C5;color:#715300;border-radius:18px;padding:10px 12px;font:700 20px/1.3 'Ludiko Comic',sans-serif;white-space:nowrap;flex-shrink:0}
+html.ludiko-game :is(#game-container,.jogo){background-color:var(--lk-scene);background-image:radial-gradient(ellipse at 90% 0,#FFFFFFBB 0 12%,transparent 12.5%),radial-gradient(ellipse at 15% 100%,var(--lk-scenery) 0 26%,transparent 26.5%);background-size:100% 100%;background-repeat:no-repeat;color:var(--lk-ink)}
+html.ludiko-game :is(.orientacao-titulo,.instrucao,.orientacao){color:var(--lk-ink);font-family:'Ludiko Comic',system-ui,sans-serif;line-height:1.4}
+html.ludiko-game .orientacao-titulo{background:#FFFFFF;border-radius:22px;box-shadow:0 4px 0 #DDEAF0}
+html.ludiko-game :is(button,.habitat-card,.lixeira-card,.animal-card){touch-action:manipulation}
+html.ludiko-game :is(.btn-icone,.botao-icone,.botaoImagem){background:#FFFFFF;border-radius:18px;box-shadow:0 4px 0 var(--lk-depth);min-width:48px;min-height:48px;padding:7px}
+html.ludiko-game :is(.btn-icone,.botao-icone,.botaoImagem) img{width:100%;height:100%;object-fit:contain}
+html.ludiko-game :is(.silabas>.silaba,.opcao-numero,.letra){background:var(--lk-blue);color:var(--lk-ink);border:0;border-radius:20px;min-height:64px;font-family:'Ludiko Comic',sans-serif;font-weight:700;box-shadow:0 5px 0 var(--lk-depth);transition:transform .12s,box-shadow .12s}
+html.ludiko-game :is(.habitat-card,.lixeira-card,.animal-card){background:#FFFFFF!important;border-radius:24px!important;box-shadow:0 5px 0 #D4E5DC,0 8px 20px #52778612!important;border:2px solid #FFFFFF!important;padding:10px}
+html.ludiko-game .btn-confirmar{background:var(--lk-blue);color:var(--lk-ink);border-radius:20px;min-height:60px;box-shadow:0 5px 0 var(--lk-depth);font-family:'Ludiko Comic',sans-serif;font-weight:700}
+html.ludiko-game :is(.silabas>.silaba,.opcao-numero,.letra):active{transform:translateY(4px);box-shadow:0 1px 0 var(--lk-depth)}
+html.ludiko-game :is(button,[role='button']):focus-visible{outline:3px solid var(--lk-focus);outline-offset:4px}
+html.ludiko-game :is(.modal-conteudo,.caixa-mensagem){color:var(--lk-ink);background:#FFFFFF;border-radius:28px;box-shadow:0 8px 0 #D8C5E5,0 20px 50px #2D37482B}
+html.ludiko-game :is(.modal-conteudo,.caixa-mensagem) button{background:var(--lk-blue);color:var(--lk-ink);border:0;border-radius:18px;min-height:56px;box-shadow:0 4px 0 var(--lk-depth);font:700 18px/1.3 'Ludiko Comic',sans-serif}
+html.ludiko-game #mission{max-width:760px;padding:20px;font-family:system-ui,sans-serif}
+html.ludiko-game #mission .hero{padding:12px 0}
+html.ludiko-game #mission :is(h1,h2){font-family:'Ludiko Comic',sans-serif;color:var(--lk-ink)}
+html.ludiko-game #mission .panel{box-shadow:0 5px 0 #DFEACF;border-radius:26px}
+html.ludiko-game #mission .primary{background:var(--lk-blue);color:var(--lk-ink);box-shadow:0 5px 0 var(--lk-depth)}
+html.ludiko-game #mission .choice{min-height:64px;border-radius:20px}
+html.ludiko-game #mission progress{accent-color:#527786}
+.lk-discovery-feedback{position:fixed;bottom:18px;left:50%;transform:translate(-50%,12px);opacity:0;pointer-events:none;z-index:90;max-width:calc(100vw - 32px);box-sizing:border-box;padding:12px 18px;border-radius:20px;background:#FFF0C5;color:#715300;box-shadow:0 4px 0 #E6CF8D;font:700 18px/1.4 'Ludiko Comic',sans-serif;text-align:center;transition:opacity .15s,transform .15s}
+.lk-discovery-feedback[data-kind='correct']{background:#CBE6B4;color:#2D3748;box-shadow:0 4px 0 #97BD7E}
+.lk-discovery-feedback.is-visible{opacity:1;transform:translate(-50%,0)}
+@media(max-width:700px){html.ludiko-game :is(#game-container,.jogo){min-height:calc(100svh - 96px);height:auto}html.ludiko-game .jogo{overflow:visible}html.ludiko-game .topo{position:relative;inset:auto;width:100%;display:flex;gap:10px;padding:12px 120px 12px 12px;min-height:72px}html.ludiko-game .jogo>.vidas{top:12px;right:12px}html.ludiko-game .conteudo{height:auto;min-height:0;padding:12px 12px 28px;gap:18px;overflow:visible}html.ludiko-game .imagem-palavra{width:160px;height:160px;background:#FFFFFFB3;border-radius:28px;padding:12px}html.ludiko-game .jogo>.vidas img{width:32px;height:32px}html.ludiko-game .area-silabas{width:100%;padding:0 8px}html.ludiko-game .silabas{gap:12px}html.ludiko-game .silabas>.silaba{font-size:24px;min-width:64px;padding:14px}html.ludiko-game .vagao{border-radius:12px;background:#BDE0EB;color:var(--lk-ink);height:64px}html.ludiko-game .vagao .silaba{background:transparent;color:var(--lk-ink);font-family:'Ludiko Comic',sans-serif;font-weight:700;font-size:20px}html.ludiko-game .instrucao{font-size:18px}.lk-adventure{padding:12px 16px;gap:10px}}
+@media(prefers-reduced-motion:reduce){html.ludiko-game *,html.ludiko-game *:before,html.ludiko-game *:after{animation:none!important;transition:none!important}.lk-discovery-feedback{transform:translate(-50%,0)}}

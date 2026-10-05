@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <!-- Configura os caracteres da página -->
+    <meta charset="UTF-8">
+
+    <!-- Faz a página se adaptar ao tamanho da tela -->
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <!-- Nome da página -->
+    <title>Guardião do Clima e Biomas</title>
+
+    <!-- Importa o arquivo de estilos -->
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+  <link rel="stylesheet" href="../../../mobile.css">
+</head>
+
+<body>
+
+    <!-- Área principal do jogo -->
+    <main class="jogo">
+
+
+        <!-- Barra superior com os controles -->
+
+        <header class="topo">
+
+
+            <!-- Botão para voltar à página inicial -->
+
+            <button
+                class="botao-icone"
+                id="homeBtn"
+                aria-label="Voltar para o início"
+            >
+
+                <img
+                    src="img/home.png"
+                    alt="Home"
+                >
+
+            </button>
+
+
+            <!-- Botão para repetir a orientação falada -->
+
+            <button
+                class="botao-icone"
+                id="somBtn"
+                aria-label="Repetir orientação"
+            >
+
+                <img
+                    src="img/somicone.png"
+                    alt="Som"
+                >
+
+            </button>
+
+
+        </header>
+
+
+        <!-- Área que mostra as três vidas do jogador -->
+
+        <div class="vidas">
+
+
+            <!-- Primeira vida -->
+
+            <img
+                src="img/vida.png"
+                id="vida1"
+                alt="Vida"
+            >
+
+
+            <!-- Segunda vida -->
+
+            <img
+                src="img/vida.png"
+                id="vida2"
+                alt="Vida"
+            >
+
+
+            <!-- Terceira vida -->
+
+            <img
+                src="img/vida.png"
+                id="vida3"
+                alt="Vida"
+            >
+
+
+        </div>
+
+
+        <!-- Conteúdo principal do jogo -->
+
+        <section class="conteudo">
+
+
+            <!-- Mostra a orientação escrita -->
+
+            <div class="instrucao">
+
+                <p>
+                    Toque no animal ou planta e depois no bioma correto!
+                </p>
+
+            </div>
+
+
+            <!-- Área que contém os biomas -->
+
+            <div class="area-biomas">
+
+
+                <!-- Bioma Amazônia -->
+
+                <div
+                    class="bioma amazonia"
+                    data-bioma="amazonia"
+                >
+
+                    <!-- Nome do bioma -->
+
+                    <div class="titulo-bioma">
+                        AMAZÔNIA
+                    </div>
+
+
+                    <!-- Cenário visual da Amazônia -->
+
+                    <div class="cenario">
+
+
+                        <!-- Sol -->
+
+                        <div class="sol"></div>
+
+
+                        <!-- Árvores do cenário -->
+
+                        <div
+                            class="arvore arvore1">
+                        </div>
+
+
+                        <div
+                            class="arvore arvore2">
+                        </div>
+
+
+                        <div
+                            class="arvore arvore3">
+                        </div>
+
+
+                        <!-- Rio -->
+
+                        <div class="rio"></div>
+
+
+                    </div>
+
+
+                    <!-- Área onde os itens da Amazônia devem ser soltos -->
+
+                    <div class="area-soltar">
+
+                        <span>
+                            Toque ou arraste aqui
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- Bioma Caatinga -->
+
+                <div
+                    class="bioma caatinga"
+                    data-bioma="caatinga"
+                >
+
+                    <!-- Nome do bioma -->
+
+                    <div class="titulo-bioma">
+                        CAATINGA
+                    </div>
+
+
+                    <!-- Cenário visual da Caatinga -->
+
+                    <div class="cenario">
+
+
+                        <!-- Sol -->
+
+                        <div class="sol"></div>
+
+
+                        <!-- Cactos do cenário -->
+
+                        <div
+                            class="cacto-css cacto1">
+                        </div>
+
+
+                        <div
+                            class="cacto-css cacto2">
+                        </div>
+
+
+                        <!-- Solo -->
+
+                        <div class="terra"></div>
+
+
+                    </div>
+
+
+                    <!-- Área onde os itens da Caatinga devem ser soltos -->
+
+                    <div class="area-soltar">
+
+                        <span>
+                            Toque ou arraste aqui
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- Bioma Pantanal -->
+
+                <div
+                    class="bioma pantanal"
+                    data-bioma="pantanal"
+                >
+
+                    <!-- Nome do bioma -->
+
+                    <div class="titulo-bioma">
+                        PANTANAL
+                    </div>
+
+
+                    <!-- Cenário visual do Pantanal -->
+
+                    <div class="cenario">
+
+
+                        <!-- Sol -->
+
+                        <div class="sol"></div>
+
+
+                        <!-- Árvores do cenário -->
+
+                        <div
+                            class="arvore arvore1">
+                        </div>
+
+
+                        <div
+                            class="arvore arvore2">
+                        </div>
+
+
+                        <!-- Água -->
+
+                        <div class="agua"></div>
+
+
+                    </div>
+
+
+                    <!-- Área onde os itens do Pantanal devem ser soltos -->
+
+                    <div class="area-soltar">
+
+                        <span>
+                            Toque ou arraste aqui
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+                <!-- Bioma Cerrado -->
+
+                <div
+                    class="bioma cerrado"
+                    data-bioma="cerrado"
+                >
+
+                    <!-- Nome do bioma -->
+
+                    <div class="titulo-bioma">
+                        CERRADO
+                    </div>
+
+
+                    <!-- Cenário visual do Cerrado -->
+
+                    <div class="cenario">
+
+
+                        <!-- Sol -->
+
+                        <div class="sol"></div>
+
+
+                        <!-- Árvores características do Cerrado -->
+
+                        <div
+                            class="arvore-torta arvore-torta1">
+                        </div>
+
+
+                        <div
+                            class="arvore-torta arvore-torta2">
+                        </div>
+
+
+                        <!-- Grama -->
+
+                        <div class="grama"></div>
+
+
+                    </div>
+
+
+                    <!-- Área onde os itens do Cerrado devem ser soltos -->
+
+                    <div class="area-soltar">
+
+                        <span>
+                            Toque ou arraste aqui
+                        </span>
+
+                    </div>
+
+
+                </div>
+
+
+            </div>
+
+
+            <!-- Área com os animais e plantas que serão arrastados -->
+
+            <div
+                class="area-itens"
+                id="areaItens"
+            >
+
+
+                <!-- Arara pertence à Amazônia -->
+
+                <div
+                    class="item"
+                    draggable="true"
+                    data-bioma="amazonia"
+                    data-nome="Arara"
+                >
+
+                    <!-- Imagem do animal -->
+
+                    <img
+                        src="img/arara.png"
+                        alt="Arara"
+                    >
+
+                    <!-- Nome mostrado na tela -->
+
+                    <span>
+                        ARARA
+                    </span>
+
+                </div>
+
+
+                <!-- Boto-cor-de-rosa pertence à Amazônia -->
+
+                <div
+                    class="item"
+                    draggable="true"
+                    data-bioma="amazonia"
+                    data-nome="Boto-cor-de-rosa"
+                >
+
+                    <img
+                        src="img/botorosa.png"
+                        alt="Boto-cor-de-rosa"
+                    >
+
+                    <span>
+                        BOTO-ROSA
+                    </span>
+
+                </div>
+
+
+                <!-- Tatu-bola pertence à Caatinga -->
+
+                <div
+                    class="item"
+                    draggable="true"
+                    data-bioma="caatinga"
+                    data-nome="Tatu-bola"
+                >
+
+                    <img
+                        src="img/tatubola.png"
+                        alt="Tatu-bola"
+                    >
+
+                    <span>
+                        TATU-BOLA
+                    </span>
+
+                </div>
+
+
+                <!-- Tuiuiú pertence ao Pantanal -->
+
+                <div
+                    class="item"
+                    draggable="true"
+                    data-bioma="pantanal"
+                    data-nome="Tuiuiú"
+                >
+
+                    <img
+                        src="img/tuiuiu.png"
+                        alt="Tuiuiú"
+                    >
+
+                    <span>
+                        TUIUIÚ
+                    </span>
+
+                </div>
+
+
+                <!-- Capivara pertence ao Pantanal -->
+
+                <div
+                    class="item"
+                    draggable="true"
+                    data-bioma="pantanal"
+                    data-nome="Capivara"
+                >
+
+                    <img
+                        src="img/capivara.png"
+                        alt="Capivara"
+                    >
+
+                    <span>
+                        CAPIVARA
+                    </span>
+
+                </div>
+
+
+                <!-- Pequi pertence ao Cerrado -->
+
+                <div
+                    class="item"
+                    draggable="true"
+                    data-bioma="cerrado"
+                    data-nome="Pequi"
+                >
+
+                    <img
+                        src="img/pequi.png"
+                        alt="Pequi"
+                    >
+
+                    <span>
+                        PEQUI
+                    </span>
+
+                </div>
+
+
+            </div>
+
+
+            <!-- Área da dica -->
+
+            <div class="dica">
+
+
+                <!-- Ícone da dica -->
+
+                <img
+                    class="estrela"
+                    src="img/estrela.png"
+                    alt="Estrela"
+                >
+
+
+                <!-- Texto da dica -->
+
+                <span>
+                    Dica: observe bem cada lugar e escolha com atenção!
+                </span>
+
+
+            </div>
+
+
+        </section>
+
+
+        <!-- Janela exibida quando o jogador ganha ou perde -->
+
+        <div
+            class="mensagem"
+            id="mensagem"
+        >
+
+
+            <!-- Caixa da mensagem final -->
+
+            <div class="caixa-mensagem">
+
+
+                <!-- Título alterado pelo JavaScript -->
+
+                <h2 id="tituloMensagem">
+                    Parabéns!
+                </h2>
+
+
+                <!-- Texto alterado pelo JavaScript -->
+
+                <p id="textoMensagem">
+                    Você protegeu os biomas!
+                </p>
+
+
+                <!-- Botão usado para reiniciar o jogo -->
+
+                <button id="proximoBtn">
+                    Jogar novamente
+                </button>
+
+
+            </div>
+
+
+        </div>
+
+
+    </main>
+
+
+    <!-- Importa o código JavaScript do jogo -->
+
+    <script src="../../../game-runtime.js"></script>
+<script src="../../../game-session.js"></script>
+<script src="g2.js"></script>
+
+
+</body>
+
+</html>

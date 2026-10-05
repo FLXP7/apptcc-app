@@ -1,0 +1,952 @@
+/* Configurações gerais da página */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+
+/* Faz a página ocupar toda a tela */
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+
+    font-family: 'Fredoka', sans-serif;
+}
+
+
+/* Área principal e fundo do jogo */
+
+#game-container {
+    position: relative;
+
+    width: 100vw;
+    height: 100vh;
+
+    background-image: url('img/fundobase.jpeg');
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    overflow: hidden;
+}
+
+
+/* Barra superior com os controles */
+
+.topo-controles {
+    position: absolute;
+
+    top: 18px;
+    left: 25px;
+    right: 25px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    z-index: 10;
+}
+
+
+/* Área com home, som e pontuação */
+
+.controles-esquerda {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+}
+
+
+/* Botões de home e som */
+
+.btn-icone {
+    width: 105px;
+    height: 105px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    background: transparent;
+
+    border: none;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease;
+}
+
+
+/* Efeito ao passar o mouse */
+
+.btn-icone:hover {
+    transform: scale(1.08);
+}
+
+
+/* Efeito ao clicar */
+
+.btn-icone:active {
+    transform: scale(0.95);
+}
+
+
+/* Imagens dentro dos botões */
+
+.btn-icone img {
+    width: 105px;
+    height: 105px;
+
+    object-fit: contain;
+}
+
+
+/* Área que mostra a pontuação */
+
+.pontuacao {
+    min-width: 150px;
+    height: 68px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    padding:
+        0 18px;
+
+    background: #FFFFFF;
+
+    border-radius: 32px;
+
+    box-shadow:
+        0 5px 15px
+        rgba(0, 0, 0, 0.12);
+
+    color: #333333;
+
+    font-size: 24px;
+    font-weight: 500;
+}
+
+
+/* Imagem do distintivo da pontuação */
+
+.distintivo {
+    width: 52px;
+    height: 52px;
+
+    object-fit: contain;
+}
+
+
+/* Área que mostra as vidas */
+
+.vidas-container {
+    display: flex;
+    align-items: center;
+
+    gap: 3px;
+}
+
+
+/* Imagens dos corações */
+
+.coracao {
+    width: 105px;
+    height: 105px;
+
+    object-fit: contain;
+
+    transition:
+        opacity 0.3s ease,
+        filter 0.3s ease,
+        transform 0.3s ease;
+}
+
+
+/* Aparência de uma vida perdida */
+
+.coracao.perdida {
+    opacity: 0.25;
+
+    filter: grayscale(100%);
+
+    transform: scale(0.85);
+}
+
+
+/* Área que organiza o conteúdo principal */
+
+.conteudo-jogo {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+
+    padding:
+        105px 20px
+        20px;
+}
+
+
+/* Texto de orientação da rodada */
+
+.orientacao {
+    width: min(
+        760px,
+        80%
+    );
+
+    min-height: 45px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    margin-bottom: 5px;
+
+    color: #333333;
+
+    font-size: 25px;
+    font-weight: 500;
+
+    line-height: 1.3;
+
+    text-align: center;
+}
+
+
+/* Área do bilhete secreto */
+
+.bilhete {
+    position: relative;
+
+    width: 700px;
+    height: 390px;
+
+    max-width: 92%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    transition:
+        filter 0.4s ease,
+        transform 0.4s ease;
+}
+
+
+/* Imagem usada como bilhete */
+
+.bilhete-imagem {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    pointer-events: none;
+
+    filter:
+        drop-shadow(
+            0 7px 8px
+            rgba(0, 0, 0, 0.12)
+        );
+
+    z-index: 1;
+}
+
+
+/* Efeito aplicado no bilhete depois de um acerto */
+
+.bilhete.iluminado {
+    filter:
+        brightness(1.08)
+        drop-shadow(
+            0 0 18px
+            rgba(255, 213, 80, 0.75)
+        );
+
+    animation:
+        iluminarBilhete
+        0.7s ease;
+}
+
+
+/* Animação do bilhete ao acertar */
+
+@keyframes iluminarBilhete {
+
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.03);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+
+}
+
+
+/* Frase mostrada dentro do bilhete */
+
+.frase {
+    position: absolute;
+
+    top: 45%;
+    left: 50%;
+
+    transform:
+        translate(-50%, -50%);
+
+    width: 55%;
+    max-width: 400px;
+
+    padding: 15px;
+
+    color: #333333;
+
+    font-size: 27px;
+    font-weight: 500;
+
+    line-height: 1.4;
+
+    text-align: center;
+
+    overflow-wrap: break-word;
+    word-break: normal;
+
+    z-index: 3;
+}
+
+
+/* Espaço onde o sinal deve aparecer */
+
+.lacuna {
+    display: inline-block;
+
+    min-width: 42px;
+
+    margin-left: 3px;
+
+    color: #333333;
+
+    font-weight: 600;
+
+    text-align: center;
+}
+
+
+/* Aparência do sinal depois de um acerto */
+
+.lacuna.revelada {
+    color: #48A868;
+
+    font-size: 34px;
+    font-weight: 700;
+
+    animation:
+        revelarSinal
+        0.45s ease;
+}
+
+
+/* Animação usada para revelar o sinal */
+
+@keyframes revelarSinal {
+
+    0% {
+        transform: scale(0.5);
+
+        opacity: 0;
+    }
+
+    60% {
+        transform: scale(1.3);
+    }
+
+    100% {
+        transform: scale(1);
+
+        opacity: 1;
+    }
+
+}
+
+
+/* Botão da lupa */
+
+.lupa-btn {
+    position: absolute;
+
+    right: 75px;
+    bottom: 25px;
+
+    width: 135px;
+    height: 135px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0;
+
+    background: transparent;
+
+    border: none;
+
+    cursor: pointer;
+
+    z-index: 5;
+
+    transition:
+        transform 0.2s ease;
+}
+
+
+/* Efeito ao passar o mouse na lupa */
+
+.lupa-btn:hover {
+    transform: scale(1.08);
+}
+
+
+/* Efeito ao clicar na lupa */
+
+.lupa-btn:active {
+    transform: scale(0.95);
+}
+
+
+/* Imagem da lupa */
+
+.lupa-btn img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    pointer-events: none;
+}
+
+
+/* Texto mostrado abaixo do bilhete */
+
+.pergunta-ferramenta {
+    margin-top: -5px;
+    margin-bottom: 12px;
+
+    color: #333333;
+
+    font-size: 25px;
+    font-weight: 500;
+
+    text-align: center;
+}
+
+
+/* Área com as opções de sinais */
+
+.opcoes {
+    width: min(
+        500px,
+        85%
+    );
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 25px;
+
+    flex-shrink: 0;
+
+    transition:
+        opacity 0.3s ease;
+}
+
+
+/* Aparência das opções antes de clicar na lupa */
+
+.opcoes.bloqueadas {
+    opacity: 0.45;
+}
+
+
+/* Botões das opções */
+
+.opcao {
+    min-height: 70px;
+
+    padding:
+        8px 15px;
+
+    background: #BCECED;
+
+    color: #222222;
+
+    border: none;
+
+    border-radius: 20px;
+
+    font-family:
+        'Fredoka',
+        sans-serif;
+
+    font-size: 32px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 5px 12px
+        rgba(0, 0, 0, 0.08);
+
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease;
+}
+
+
+/* Efeito ao passar o mouse em uma opção liberada */
+
+.opcao:not(:disabled):hover {
+    transform:
+        translateY(-4px)
+        scale(1.05);
+
+    background: #A8E2E4;
+}
+
+
+/* Efeito ao clicar em uma opção liberada */
+
+.opcao:not(:disabled):active {
+    transform: scale(0.96);
+}
+
+
+/* Remove o cursor de clique das opções bloqueadas */
+
+.opcao:disabled {
+    cursor: default;
+}
+
+
+/* Aparência da resposta correta */
+
+.opcao.correta {
+    background: #A9DFB2;
+
+    animation:
+        respostaCorreta
+        0.4s ease;
+}
+
+
+/* Animação da resposta correta */
+
+@keyframes respostaCorreta {
+
+    50% {
+        transform: scale(1.12);
+    }
+
+}
+
+
+/* Aparência da resposta errada */
+
+.opcao.errada {
+    background: #F4ABAB;
+
+    animation:
+        respostaErrada
+        0.35s ease;
+}
+
+
+/* Animação da resposta errada */
+
+@keyframes respostaErrada {
+
+    25% {
+        transform:
+            translateX(-8px);
+    }
+
+    50% {
+        transform:
+            translateX(8px);
+    }
+
+    75% {
+        transform:
+            translateX(-5px);
+    }
+
+}
+
+
+/* Janela de mensagem */
+
+.mensagem {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: min(
+        500px,
+        85%
+    );
+
+    padding: 35px;
+
+    transform:
+        translate(-50%, -50%)
+        scale(0.8);
+
+    background: #FFFFFF;
+
+    border-radius: 30px;
+
+    text-align: center;
+
+    box-shadow:
+        0 10px 30px
+        rgba(0, 0, 0, 0.25);
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition: 0.3s;
+
+    z-index: 20;
+}
+
+
+/* Mostra a janela de mensagem */
+
+.mensagem.ativa {
+    opacity: 1;
+    visibility: visible;
+
+    transform:
+        translate(-50%, -50%)
+        scale(1);
+}
+
+
+/* Título da mensagem */
+
+.mensagem h2 {
+    color: #2D3748;
+
+    font-size: 38px;
+
+    margin-bottom: 15px;
+}
+
+
+/* Texto da mensagem */
+
+.mensagem p {
+    color: #4A5568;
+
+    font-size: 20px;
+
+    line-height: 1.4;
+
+    margin-bottom: 25px;
+}
+
+
+/* Botão da janela de mensagem */
+
+#proximoBtn {
+    padding:
+        14px 30px;
+
+    background: #78A9D6;
+
+    color: #FFFFFF;
+
+    border: none;
+
+    border-radius: 15px;
+
+    font-family:
+        'Fredoka',
+        sans-serif;
+
+    font-size: 20px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease;
+}
+
+
+/* Efeito ao passar o mouse */
+
+#proximoBtn:hover {
+    transform: scale(1.05);
+
+    background: #6798C5;
+}
+
+
+/* Efeito ao clicar */
+
+#proximoBtn:active {
+    transform: scale(0.98);
+}
+
+
+/* Ajustes para celulares */
+
+@media (max-width: 700px) {
+
+    /* Ajusta a barra superior */
+
+    .topo-controles {
+        top: 10px;
+        left: 10px;
+        right: 10px;
+    }
+
+
+    /* Diminui o espaço entre os controles */
+
+    .controles-esquerda {
+        gap: 5px;
+    }
+
+
+    /* Diminui os botões de home e som */
+
+    .btn-icone {
+        width: 55px;
+        height: 55px;
+    }
+
+
+    /* Diminui as imagens dos botões */
+
+    .btn-icone img {
+        width: 55px;
+        height: 55px;
+    }
+
+
+    /* Ajusta a área da pontuação */
+
+    .pontuacao {
+        min-width: 95px;
+        height: 46px;
+
+        padding:
+            0 8px;
+
+        gap: 5px;
+
+        font-size: 16px;
+    }
+
+
+    /* Diminui o distintivo */
+
+    .distintivo {
+        width: 32px;
+        height: 32px;
+    }
+
+
+    /* Diminui o espaço entre as vidas */
+
+    .vidas-container {
+        gap: 1px;
+    }
+
+
+    /* Diminui os corações */
+
+    .coracao {
+        width: 50px;
+        height: 50px;
+    }
+
+
+    /* Ajusta o conteúdo principal */
+
+    .conteudo-jogo {
+        padding:
+            72px 10px
+            12px;
+    }
+
+
+    /* Ajusta a orientação */
+
+    .orientacao {
+        width: 90%;
+
+        min-height: 38px;
+
+        margin-bottom: 0;
+
+        font-size: 17px;
+    }
+
+
+    /* Diminui o bilhete */
+
+    .bilhete {
+        width: 390px;
+        height: 235px;
+
+        max-width: 96%;
+    }
+
+
+    /* Ajusta a frase dentro do bilhete */
+
+    .frase {
+        top: 44%;
+
+        width: 55%;
+        max-width: 220px;
+
+        padding: 8px;
+
+        font-size: 18px;
+
+        line-height: 1.3;
+    }
+
+
+    /* Diminui o espaço do sinal */
+
+    .lacuna {
+        min-width: 28px;
+    }
+
+
+    /* Diminui o sinal revelado */
+
+    .lacuna.revelada {
+        font-size: 24px;
+    }
+
+
+    /* Diminui e reposiciona a lupa */
+
+    .lupa-btn {
+        right: 34px;
+        bottom: 12px;
+
+        width: 85px;
+        height: 85px;
+    }
+
+
+    /* Ajusta o texto da pergunta */
+
+    .pergunta-ferramenta {
+        margin-top: -2px;
+        margin-bottom: 8px;
+
+        font-size: 18px;
+    }
+
+
+    /* Ajusta a área das opções */
+
+    .opcoes {
+        width: 82%;
+
+        gap: 14px;
+    }
+
+
+    /* Diminui os botões das opções */
+
+    .opcao {
+        min-height: 58px;
+
+        padding:
+            6px 10px;
+
+        font-size: 26px;
+
+        border-radius: 17px;
+    }
+
+
+    /* Ajusta a janela de mensagem */
+
+    .mensagem {
+        width: 88%;
+
+        padding:
+            28px 22px;
+
+        border-radius: 25px;
+    }
+
+
+    /* Diminui o título da mensagem */
+
+    .mensagem h2 {
+        font-size: 30px;
+    }
+
+
+    /* Diminui o texto da mensagem */
+
+    .mensagem p {
+        font-size: 18px;
+    }
+
+
+    /* Ajusta o botão da mensagem */
+
+    #proximoBtn {
+        padding:
+            12px 25px;
+
+        font-size: 18px;
+    }
+
+}

@@ -1,0 +1,820 @@
+/* Configurações gerais da página */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+
+/* Faz a página ocupar toda a tela */
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+
+    overflow: hidden;
+
+    font-family: 'Fredoka', sans-serif;
+}
+
+
+/* Área principal e fundo do jogo */
+
+#game-container {
+    position: relative;
+
+    width: 100vw;
+    height: 100vh;
+
+    background-image: url('img/fundobase.jpeg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+
+    overflow: hidden;
+}
+
+
+/* Barra superior com os controles */
+
+.topo-controles {
+    position: absolute;
+
+    top: 22px;
+    left: 30px;
+    right: 30px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    z-index: 10;
+}
+
+
+/* Área com home, som e pontuação */
+
+.controles-esquerda {
+    display: flex;
+    align-items: center;
+
+    gap: 14px;
+}
+
+
+/* Botões de home e som */
+
+.btn-icone {
+    width: 105px;
+    height: 105px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+
+    border: none;
+
+    padding: 0;
+
+    cursor: pointer;
+
+    transition: transform 0.2s ease;
+}
+
+
+/* Efeito ao passar o mouse */
+
+.btn-icone:hover {
+    transform: scale(1.1);
+}
+
+
+/* Efeito ao clicar */
+
+.btn-icone:active {
+    transform: scale(0.95);
+}
+
+
+/* Imagem dentro dos botões */
+
+.btn-icone img {
+    width: 72px;
+    height: 72px;
+
+    object-fit: contain;
+}
+
+
+/* Área que mostra a pontuação */
+
+.pontuacao {
+    min-width: 135px;
+    height: 60px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    padding: 0 20px;
+
+    background: #FFFFFF;
+
+    border-radius: 28px;
+
+    box-shadow:
+        0 5px 14px
+        rgba(0, 0, 0, 0.12);
+
+    font-size: 23px;
+
+    color: #333333;
+}
+
+
+/* Estrela da pontuação */
+
+.estrela {
+    color: #FFC928;
+
+    font-size: 38px;
+
+    -webkit-text-stroke: 1.5px #333333;
+}
+
+
+/* Área que mostra as vidas */
+
+.vidas-container {
+    display: flex;
+    align-items: center;
+
+    gap: 4px;
+}
+
+
+/* Imagens dos corações */
+
+.coracao {
+    width: 105px;
+    height: 105px;
+
+    object-fit: contain;
+
+    transition:
+        opacity 0.3s ease,
+        filter 0.3s ease,
+        transform 0.3s ease;
+}
+
+
+/* Aparência de uma vida perdida */
+
+.coracao.perdida {
+    opacity: 0.25;
+
+    filter: grayscale(100%);
+
+    transform: scale(0.85);
+}
+
+
+/* Área que organiza o conteúdo do jogo */
+
+.conteudo-jogo {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: space-between;
+
+    padding:
+        110px 30px
+        40px;
+}
+
+
+/* Área que contém a Lumi e o balão */
+
+.personagem-area {
+    position: relative;
+
+    width: 950px;
+    max-width: 95%;
+
+    height: 520px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+
+/* Imagem da personagem Lumi */
+
+.personagem {
+    position: absolute;
+
+    left: 46%;
+    bottom: -10px;
+
+    transform: translateX(-50%);
+
+    width: 410px;
+    max-height: 460px;
+
+    object-fit: contain;
+
+    filter:
+        drop-shadow(
+            0 7px 6px
+            rgba(0, 0, 0, 0.15)
+        );
+
+    transition: transform 0.25s ease;
+}
+
+
+/* Aplica a animação quando a Lumi fica feliz */
+
+.personagem.feliz {
+    animation: personagemFeliz 0.55s ease;
+}
+
+
+/* Movimento da Lumi após um acerto */
+
+@keyframes personagemFeliz {
+
+    0% {
+        transform:
+            translateX(-50%)
+            scale(1);
+    }
+
+    40% {
+        transform:
+            translateX(-50%)
+            translateY(-25px)
+            scale(1.08);
+    }
+
+    70% {
+        transform:
+            translateX(-50%)
+            translateY(0)
+            scale(0.96);
+    }
+
+    100% {
+        transform:
+            translateX(-50%)
+            scale(1);
+    }
+}
+
+
+/* Balão de pensamento */
+
+.balao {
+    position: absolute;
+
+    top: 15px;
+    left: 61%;
+
+    width: 420px;
+    min-height: 210px;
+
+    padding: 40px 50px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #FFFFFF;
+
+    border: 4px solid #2D3748;
+
+    border-radius: 50%;
+
+    box-shadow:
+        0 6px 15px
+        rgba(0, 0, 0, 0.15);
+
+    z-index: 3;
+}
+
+
+/* Primeira bolinha do balão de pensamento */
+
+.balao::before {
+    content: "";
+
+    position: absolute;
+
+    bottom: -38px;
+    left: 60px;
+
+    width: 38px;
+    height: 38px;
+
+    background: #FFFFFF;
+
+    border: 4px solid #2D3748;
+
+    border-radius: 50%;
+
+    z-index: 2;
+}
+
+
+/* Segunda bolinha do balão de pensamento */
+
+.balao::after {
+    content: "";
+
+    position: absolute;
+
+    bottom: -67px;
+    left: 35px;
+
+    width: 22px;
+    height: 22px;
+
+    background: #FFFFFF;
+
+    border: 4px solid #2D3748;
+
+    border-radius: 50%;
+
+    z-index: 2;
+}
+
+
+/* Texto mostrado no balão */
+
+#orientacao {
+    position: relative;
+
+    width: 100%;
+
+    color: #333333;
+
+    font-family: 'Fredoka', sans-serif;
+
+    font-size: 27px;
+    font-weight: 500;
+
+    line-height: 1.3;
+
+    text-align: center;
+
+    overflow-wrap: break-word;
+    word-break: normal;
+
+    z-index: 4;
+}
+
+
+/* Área com as opções de resposta */
+
+.opcoes {
+    width: min(
+        950px,
+        92%
+    );
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 50px;
+
+    z-index: 5;
+}
+
+
+/* Botões das alternativas */
+
+.opcao {
+    min-height: 95px;
+
+    padding: 18px 25px;
+
+    background: #BCECED;
+
+    color: #222222;
+
+    border: none;
+
+    border-radius: 22px;
+
+    font-family: 'Fredoka', sans-serif;
+
+    font-size: 28px;
+    font-weight: 500;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 5px 10px
+        rgba(0, 0, 0, 0.08);
+
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease;
+}
+
+
+/* Efeito ao passar o mouse na alternativa */
+
+.opcao:hover {
+    transform:
+        translateY(-5px)
+        scale(1.03);
+
+    background: #A8E2E4;
+}
+
+
+/* Efeito ao clicar na alternativa */
+
+.opcao:active {
+    transform: scale(0.97);
+}
+
+
+/* Aparência da resposta correta */
+
+.opcao.correta {
+    background: #A9DFB2;
+
+    animation: respostaCorreta 0.4s ease;
+}
+
+
+/* Animação de uma resposta correta */
+
+@keyframes respostaCorreta {
+
+    50% {
+        transform: scale(1.1);
+    }
+}
+
+
+/* Aparência da resposta errada */
+
+.opcao.errada {
+    background: #F4ABAB;
+
+    animation: respostaErrada 0.35s ease;
+}
+
+
+/* Animação de uma resposta errada */
+
+@keyframes respostaErrada {
+
+    25% {
+        transform: translateX(-8px);
+    }
+
+    50% {
+        transform: translateX(8px);
+    }
+
+    75% {
+        transform: translateX(-5px);
+    }
+}
+
+
+/* Janela de mensagem */
+
+.mensagem {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: min(500px, 85%);
+
+    padding: 35px;
+
+    transform:
+        translate(-50%, -50%)
+        scale(0.8);
+
+    background: #FFFFFF;
+
+    border-radius: 30px;
+
+    text-align: center;
+
+    box-shadow:
+        0 10px 30px
+        rgba(0, 0, 0, 0.25);
+
+    opacity: 0;
+    visibility: hidden;
+
+    transition: 0.3s;
+
+    z-index: 20;
+}
+
+
+/* Mostra a janela de mensagem */
+
+.mensagem.ativa {
+    opacity: 1;
+    visibility: visible;
+
+    transform:
+        translate(-50%, -50%)
+        scale(1);
+}
+
+
+/* Título da mensagem */
+
+.mensagem h2 {
+    color: #2D3748;
+
+    font-size: 38px;
+
+    margin-bottom: 15px;
+}
+
+
+/* Texto da mensagem */
+
+.mensagem p {
+    color: #4A5568;
+
+    font-size: 20px;
+
+    line-height: 1.4;
+
+    margin-bottom: 25px;
+}
+
+
+/* Botão da mensagem */
+
+#proximoBtn {
+    padding: 14px 30px;
+
+    border: none;
+
+    border-radius: 15px;
+
+    background: #78A9D6;
+
+    color: #FFFFFF;
+
+    font-family: 'Fredoka', sans-serif;
+
+    font-size: 20px;
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease;
+}
+
+
+/* Efeito ao passar o mouse no botão */
+
+#proximoBtn:hover {
+    transform: scale(1.05);
+
+    background: #6798C5;
+}
+
+
+/* Efeito ao clicar no botão */
+
+#proximoBtn:active {
+    transform: scale(0.98);
+}
+
+
+/* Ajustes para celulares */
+
+@media (max-width: 700px) {
+
+    /* Reposiciona a barra superior */
+
+    .topo-controles {
+        top: 15px;
+        left: 15px;
+        right: 15px;
+    }
+
+
+    /* Diminui o espaço entre os controles */
+
+    .controles-esquerda {
+        gap: 8px;
+    }
+
+
+    /* Diminui os botões de home e som */
+
+    .btn-icone {
+        width: 52px;
+        height: 52px;
+    }
+
+    .btn-icone img {
+        width: 50px;
+        height: 50px;
+    }
+
+
+    /* Ajusta a pontuação */
+
+    .pontuacao {
+        min-width: 95px;
+        height: 48px;
+
+        padding: 0 12px;
+
+        font-size: 17px;
+    }
+
+
+    /* Diminui a estrela */
+
+    .estrela {
+        font-size: 27px;
+    }
+
+
+    /* Diminui o espaço entre as vidas */
+
+    .vidas-container {
+        gap: 2px;
+    }
+
+
+    /* Diminui os corações */
+
+    .coracao {
+        width: 48px;
+        height: 48px;
+    }
+
+
+    /* Ajusta os espaços do conteúdo */
+
+    .conteudo-jogo {
+        padding:
+            90px 15px
+            25px;
+    }
+
+
+    /* Ajusta a área da personagem */
+
+    .personagem-area {
+        width: 100%;
+        height: 400px;
+    }
+
+
+    /* Diminui e reposiciona a Lumi */
+
+    .personagem {
+        left: 43%;
+
+        bottom: 0;
+
+        width: 270px;
+
+        max-height: 310px;
+    }
+
+
+    /* Diminui e reposiciona o balão */
+
+    .balao {
+        top: 5px;
+        left: 53%;
+
+        width: 270px;
+        min-height: 150px;
+
+        padding: 25px 32px;
+
+        border-width: 3px;
+    }
+
+
+    /* Ajusta a bolinha maior do balão */
+
+    .balao::before {
+        bottom: -27px;
+        left: 45px;
+
+        width: 28px;
+        height: 28px;
+
+        border-width: 3px;
+    }
+
+
+    /* Ajusta a bolinha menor do balão */
+
+    .balao::after {
+        bottom: -49px;
+        left: 27px;
+
+        width: 17px;
+        height: 17px;
+
+        border-width: 3px;
+    }
+
+
+    /* Diminui o texto do balão */
+
+    #orientacao {
+        font-size: 18px;
+
+        line-height: 1.25;
+    }
+
+
+    /* Organiza as alternativas em uma coluna */
+
+    .opcoes {
+        width: 85%;
+
+        grid-template-columns: 1fr;
+
+        gap: 12px;
+    }
+
+
+    /* Diminui os botões das alternativas */
+
+    .opcao {
+        min-height: 58px;
+
+        padding: 10px 20px;
+
+        font-size: 20px;
+
+        border-radius: 18px;
+    }
+
+
+    /* Ajusta a janela de mensagem */
+
+    .mensagem {
+        width: 88%;
+
+        padding: 28px 22px;
+
+        border-radius: 25px;
+    }
+
+
+    /* Diminui o título da mensagem */
+
+    .mensagem h2 {
+        font-size: 30px;
+    }
+
+
+    /* Diminui o texto da mensagem */
+
+    .mensagem p {
+        font-size: 18px;
+    }
+
+
+    /* Ajusta o botão da mensagem */
+
+    #proximoBtn {
+        padding: 12px 25px;
+
+        font-size: 18px;
+    }
+}

@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <!-- Define os caracteres usados na página -->
+
+    <meta charset="UTF-8">
+
+
+    <!-- Faz a página se adaptar ao tamanho da tela -->
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+
+    <!-- Nome da página -->
+
+    <title>Caça ao Tesouro com Coordenadas</title>
+
+
+    <!-- Importa o arquivo de estilos -->
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+  <link rel="stylesheet" href="../../../mobile.css">
+</head>
+
+<body>
+
+
+    <!-- Área principal do jogo -->
+
+    <main class="jogo">
+
+
+        <!-- Barra superior com os controles -->
+
+        <header class="topo">
+
+
+            <!-- Botão para voltar à página inicial -->
+
+            <button
+                class="botao-icone"
+                id="homeBtn"
+                aria-label="Voltar para o início"
+            >
+
+                <img
+                    src="img/home.png"
+                    alt="Home"
+                >
+
+            </button>
+
+
+            <!-- Botão para repetir a orientação falada -->
+
+            <button
+                class="botao-icone"
+                id="somBtn"
+                aria-label="Repetir orientação"
+            >
+
+                <img
+                    src="img/somicone.png"
+                    alt="Som"
+                >
+
+            </button>
+
+
+            <!-- Área que mostra a pontuação -->
+
+            <div class="pontuacao">
+
+
+                <!-- Ícone da pontuação -->
+
+                <img
+                    src="img/estrela.png"
+                    alt="Estrela"
+                >
+
+
+                <!-- Pontuação alterada pelo JavaScript -->
+
+                <span id="pontos">
+                    0 pts
+                </span>
+
+
+            </div>
+
+
+        </header>
+
+
+        <!-- Área que mostra as vidas do jogador -->
+
+        <div class="vidas">
+
+
+            <!-- Primeira vida -->
+
+            <img
+                src="img/vida.png"
+                id="vida1"
+                alt="Vida"
+            >
+
+
+            <!-- Segunda vida -->
+
+            <img
+                src="img/vida.png"
+                id="vida2"
+                alt="Vida"
+            >
+
+
+            <!-- Terceira vida -->
+
+            <img
+                src="img/vida.png"
+                id="vida3"
+                alt="Vida"
+            >
+
+
+        </div>
+
+
+        <!-- Conteúdo principal do jogo -->
+
+        <section class="conteudo">
+
+
+            <!-- Caixa que mostra a coordenada da rodada -->
+
+            <div class="instrucao">
+
+
+                <!-- Texto alterado pelo JavaScript -->
+
+                <p id="textoInstrucao">
+                    Vá para a linha B, coluna 3!
+                </p>
+
+
+            </div>
+
+
+            <!-- Área onde fica o mapa -->
+
+            <div class="area-mapa">
+
+
+                <!-- Letras que identificam as linhas da grade -->
+
+                <div class="letras-laterais">
+
+                    <span>A</span>
+                    <span>B</span>
+                    <span>C</span>
+                    <span>D</span>
+
+                </div>
+
+
+                <!-- Números que identificam as colunas da grade -->
+
+                <div class="numeros-topo">
+
+                    <span>1</span>
+                    <span>2</span>
+                    <span>3</span>
+                    <span>4</span>
+
+                </div>
+
+
+                <!--
+                Área onde o JavaScript cria
+                os espaços clicáveis da grade
+                -->
+
+                <div
+                    class="grade"
+                    id="grade"
+                >
+                </div>
+
+
+                <!-- Imagem decorativa da pá -->
+
+                <img
+                    src="img/pa.png"
+                    class="pa"
+                    alt="Pá"
+                >
+
+
+            </div>
+
+
+            <!-- Área da dica -->
+
+            <div class="dica">
+
+
+                <!-- Ícone da dica -->
+
+                <span class="icone-dica">
+                    ★
+                </span>
+
+
+                <!-- Texto da dica -->
+
+                <span>
+                    Observe a letra e o número antes de clicar!
+                </span>
+
+
+            </div>
+
+
+        </section>
+
+
+        <!-- Janela mostrada quando o jogador ganha ou perde -->
+
+        <div
+            class="mensagem"
+            id="mensagem"
+        >
+
+
+            <!-- Caixa da mensagem final -->
+
+            <div class="caixa-mensagem">
+
+
+                <!-- Título alterado pelo JavaScript -->
+
+                <h2 id="tituloMensagem">
+                    Parabéns!
+                </h2>
+
+
+                <!-- Texto alterado pelo JavaScript -->
+
+                <p id="textoMensagem">
+                    Você encontrou o tesouro!
+                </p>
+
+
+                <!-- Botão para reiniciar o jogo -->
+
+                <button id="proximoBtn">
+                    Jogar novamente
+                </button>
+
+
+            </div>
+
+
+        </div>
+
+
+    </main>
+
+
+    <!-- Importa o código JavaScript do jogo -->
+
+    <script src="../../../game-runtime.js"></script>
+<script src="../../../game-session.js"></script>
+<script src="mat3.js"></script>
+
+
+</body>
+
+</html>

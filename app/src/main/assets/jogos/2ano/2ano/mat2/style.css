@@ -1,0 +1,1008 @@
+/* Configurações gerais da página */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+
+/* Faz a página ocupar toda a tela */
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+}
+
+
+/* Define a fonte e impede rolagem */
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+
+    overflow: hidden;
+}
+
+
+/* Área principal do jogo */
+
+.jogo {
+    position: relative;
+
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+
+    min-height: 550px;
+
+    overflow: hidden;
+
+
+    /* Imagem usada como fundo */
+
+    background-image:
+        url("img/fundobase.jpeg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+
+/* Barra superior com os controles */
+
+.topo {
+    position: absolute;
+
+    top: 18px;
+    left: 25px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 20px;
+
+    z-index: 50;
+}
+
+
+/* Botões de home e som */
+
+.botao-icone {
+    width: 105px;
+    height: 105px;
+
+    border: none;
+
+    background: transparent;
+
+    padding: 4px;
+
+    cursor: pointer;
+
+    border-radius: 25px;
+
+    transition:
+        transform 0.2s ease,
+        background-color 0.2s ease;
+}
+
+
+/* Imagem dentro dos botões */
+
+.botao-icone img {
+    width: 105px;
+    height: 105px;
+
+    object-fit: contain;
+
+    display: block;
+}
+
+
+/* Efeito ao passar o mouse */
+
+.botao-icone:hover {
+    transform: scale(1.08);
+
+    background-color:
+        rgba(255, 255, 255, 0.4);
+}
+
+
+/* Efeito ao clicar */
+
+.botao-icone:active {
+    transform: scale(0.92);
+}
+
+
+/* Destaque ao navegar pelo teclado */
+
+.botao-icone:focus-visible {
+    outline:
+        5px solid #2563eb;
+
+    outline-offset: 4px;
+}
+
+
+/* Área da pontuação */
+
+.pontuacao {
+    min-width: 150px;
+
+    height: 75px;
+
+    padding: 0 20px;
+
+    background: white;
+
+    border-radius: 35px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    font-size: 22px;
+
+    box-shadow:
+        0 5px 10px
+        rgba(0, 0, 0, 0.15);
+}
+
+
+/* Estrela da pontuação */
+
+.pontuacao img {
+    width: 45px;
+    height: 45px;
+
+    object-fit: contain;
+}
+
+
+/* Área que mostra as vidas */
+
+.vidas {
+    position: absolute;
+
+    top: 20px;
+    right: 28px;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    z-index: 50;
+}
+
+
+/* Imagens das vidas */
+
+.vidas img {
+    width: 105px;
+    height: 105px;
+
+    object-fit: contain;
+
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease;
+}
+
+
+/* Aparência de uma vida perdida */
+
+.vidas img.perdida {
+    opacity: 0.22;
+
+    filter: grayscale(100%);
+}
+
+
+/* Área que organiza o conteúdo principal */
+
+.conteudo {
+    width: 100%;
+    height: 100%;
+
+    padding-top: 135px;
+    padding-bottom: 25px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+}
+
+
+/* Caixa com a instrução da rodada */
+
+.instrucao {
+    min-width: 460px;
+
+    padding: 15px 30px;
+
+    border: 4px solid #c2a7ef;
+
+    border-radius: 20px;
+
+    background:
+        rgba(255, 255, 255, 0.95);
+
+    text-align: center;
+
+    box-shadow:
+        0 5px 10px
+        rgba(0, 0, 0, 0.08);
+
+    flex-shrink: 0;
+
+    margin-bottom: 25px;
+}
+
+
+/* Texto da instrução */
+
+.instrucao p {
+    font-size:
+        clamp(20px, 2.2vw, 28px);
+
+    font-weight: 800;
+
+    line-height: 1.3;
+
+    color: #18234c;
+}
+
+
+/* Destaca o nome da forma atual */
+
+#formaAtual {
+    color: #ef475f;
+
+    font-weight: 900;
+}
+
+
+/* Área onde os objetos são posicionados */
+
+.area-objetos {
+    position: relative;
+
+    width: min(1000px, 88vw);
+    height: 460px;
+
+    flex-shrink: 0;
+}
+
+
+/* Botão usado para cada objeto */
+
+.objeto {
+    position: absolute;
+
+    width: 190px;
+    height: 190px;
+
+    padding: 10px;
+
+    border: 4px solid transparent;
+
+    border-radius: 30px;
+
+    background: transparent;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease,
+        opacity 0.2s ease;
+}
+
+
+/* Imagem do objeto */
+
+.objeto img {
+    width: 165px;
+    height: 165px;
+
+    object-fit: contain;
+
+    display: block;
+
+    pointer-events: none;
+
+    user-select: none;
+}
+
+
+/* Posição do primeiro objeto */
+
+.objeto:nth-child(1) {
+    left: 8%;
+    top: 12%;
+}
+
+
+/* Posição do segundo objeto */
+
+.objeto:nth-child(2) {
+    left: 40%;
+    top: 0;
+}
+
+
+/* Posição do terceiro objeto */
+
+.objeto:nth-child(3) {
+    right: 8%;
+    top: 15%;
+}
+
+
+/* Posição do quarto objeto */
+
+.objeto:nth-child(4) {
+    left: 39%;
+    bottom: 0;
+}
+
+
+/* Efeito ao passar o mouse no objeto */
+
+.objeto:hover {
+    transform:
+        translateY(-6px)
+        scale(1.08);
+
+    background:
+        rgba(255, 255, 255, 0.55);
+}
+
+
+/* Efeito ao clicar */
+
+.objeto:active {
+    transform: scale(0.95);
+}
+
+
+/* Destaque para navegação pelo teclado */
+
+.objeto:focus-visible {
+    outline:
+        5px solid #2563eb;
+
+    outline-offset: 5px;
+}
+
+
+/* Aparência de um objeto correto */
+
+.objeto.correto {
+    border-color: #74c95d;
+
+    background:
+        rgba(194, 239, 177, 0.7);
+
+    box-shadow:
+        0 0 0 6px
+        rgba(116, 201, 93, 0.25),
+
+        0 0 30px
+        rgba(95, 225, 85, 0.85);
+
+    transform: scale(1.07);
+}
+
+
+/* Marca de confirmação mostrada no acerto */
+
+.objeto.correto::after {
+    content: "✓";
+
+    position: absolute;
+
+    top: 5px;
+    right: 10px;
+
+    width: 45px;
+    height: 45px;
+
+    border-radius: 50%;
+
+    background: #61bd52;
+
+    color: white;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    font-size: 30px;
+
+    font-weight: 900;
+
+    box-shadow:
+        0 3px 7px
+        rgba(0, 0, 0, 0.18);
+}
+
+
+/* Aparência de um objeto errado */
+
+.objeto.errado {
+    border-color: #e96c5f;
+
+    background:
+        rgba(244, 173, 150, 0.65);
+
+    box-shadow:
+        0 0 20px
+        rgba(225, 80, 60, 0.4);
+}
+
+
+/* Impede novos cliques em um objeto já encontrado */
+
+.objeto.encontrado {
+    pointer-events: none;
+}
+
+
+/* Animação de brilho usada no acerto */
+
+@keyframes brilho {
+
+    0% {
+        filter:
+            drop-shadow(
+                0 0 0
+                rgba(94, 211, 83, 0)
+            );
+    }
+
+    50% {
+        filter:
+            drop-shadow(
+                0 0 20px
+                rgba(94, 211, 83, 1)
+            );
+    }
+
+    100% {
+        filter:
+            drop-shadow(
+                0 0 8px
+                rgba(94, 211, 83, 0.65)
+            );
+    }
+}
+
+
+/* Aplica o brilho na imagem correta */
+
+.objeto.correto img {
+    animation:
+        brilho 0.6s ease;
+}
+
+
+/* Movimento usado quando o jogador erra */
+
+@keyframes tremer {
+
+    0% {
+        transform:
+            translateX(0);
+    }
+
+    25% {
+        transform:
+            translateX(-8px);
+    }
+
+    50% {
+        transform:
+            translateX(8px);
+    }
+
+    75% {
+        transform:
+            translateX(-8px);
+    }
+
+    100% {
+        transform:
+            translateX(0);
+    }
+}
+
+
+/* Aplica a animação de erro */
+
+.objeto.tremer {
+    animation:
+        tremer 0.35s ease;
+}
+
+
+/* Caixa da dica */
+
+.dica {
+    padding: 9px 22px;
+
+    border-radius: 20px;
+
+    background: #9c89dc;
+
+    color: white;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    flex-shrink: 0;
+
+    margin-top: 15px;
+
+    font-size:
+        clamp(13px, 1.4vw, 17px);
+
+    font-weight: bold;
+}
+
+
+/* Estrela da dica */
+
+.icone-dica {
+    color: #ffd43b;
+
+    font-size: 22px;
+}
+
+
+/* Fundo da janela de vitória ou derrota */
+
+.mensagem {
+    position: fixed;
+
+    inset: 0;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background:
+        rgba(0, 0, 0, 0.5);
+
+    z-index: 100;
+}
+
+
+/* Mostra a janela da mensagem */
+
+.mensagem.ativa {
+    display: flex;
+}
+
+
+/* Caixa da mensagem final */
+
+.caixa-mensagem {
+    width:
+        min(500px, 90vw);
+
+    padding: 35px 25px;
+
+    background: white;
+
+    border-radius: 30px;
+
+    text-align: center;
+
+    box-shadow:
+        0 15px 40px
+        rgba(0, 0, 0, 0.3);
+}
+
+
+/* Título da mensagem */
+
+.caixa-mensagem h2 {
+    margin-bottom: 15px;
+
+    font-size:
+        clamp(32px, 6vw, 48px);
+}
+
+
+/* Texto da mensagem */
+
+.caixa-mensagem p {
+    margin-bottom: 25px;
+
+    font-size:
+        clamp(19px, 4vw, 27px);
+
+    line-height: 1.4;
+}
+
+
+/* Botão da mensagem */
+
+.caixa-mensagem button {
+    padding: 14px 28px;
+
+    border: none;
+
+    border-radius: 16px;
+
+    background: #bbdbe8;
+
+    color: white;
+
+    font-size: 20px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        background-color 0.2s ease;
+}
+
+
+/* Efeito ao passar o mouse no botão */
+
+.caixa-mensagem button:hover {
+    background: #6398b6;
+
+    transform: scale(1.04);
+}
+
+
+/* Ajustes para tablets */
+
+@media (max-width: 1000px) {
+
+    /* Diminui os botões */
+
+    .botao-icone {
+        width: 85px;
+        height: 85px;
+    }
+
+    .botao-icone img {
+        width: 85px;
+        height: 85px;
+    }
+
+
+    /* Diminui as vidas */
+
+    .vidas img {
+        width: 75px;
+        height: 75px;
+    }
+
+
+    /* Ajusta a pontuação */
+
+    .pontuacao {
+        height: 65px;
+
+        min-width: 125px;
+    }
+
+
+    /* Ajusta o espaço superior */
+
+    .conteudo {
+        padding-top: 110px;
+    }
+
+
+    /* Diminui a caixa da instrução */
+
+    .instrucao {
+        min-width: 400px;
+
+        padding: 12px 24px;
+    }
+
+
+    /* Ajusta a área dos objetos */
+
+    .area-objetos {
+        width: 90vw;
+
+        height: 420px;
+    }
+
+
+    /* Diminui os botões dos objetos */
+
+    .objeto {
+        width: 160px;
+        height: 160px;
+    }
+
+
+    /* Diminui as imagens dos objetos */
+
+    .objeto img {
+        width: 140px;
+        height: 140px;
+    }
+}
+
+
+/* Ajustes para celulares */
+
+@media (max-width: 700px) {
+
+    /* Reposiciona a barra superior */
+
+    .topo {
+        top: 8px;
+        left: 8px;
+
+        gap: 4px;
+    }
+
+
+    /* Diminui os botões */
+
+    .botao-icone {
+        width: 65px;
+        height: 65px;
+    }
+
+    .botao-icone img {
+        width: 65px;
+        height: 65px;
+    }
+
+
+    /* Ajusta a pontuação */
+
+    .pontuacao {
+        min-width: 90px;
+
+        height: 50px;
+
+        padding: 0 8px;
+
+        font-size: 14px;
+    }
+
+
+    /* Diminui a estrela */
+
+    .pontuacao img {
+        width: 28px;
+        height: 28px;
+    }
+
+
+    /* Reposiciona as vidas */
+
+    .vidas {
+        top: 10px;
+        right: 8px;
+
+        gap: 2px;
+    }
+
+
+    /* Diminui as vidas */
+
+    .vidas img {
+        width: 52px;
+        height: 52px;
+    }
+
+
+    /* Ajusta o conteúdo */
+
+    .conteudo {
+        padding-top: 80px;
+    }
+
+
+    /* Ajusta a caixa de instrução */
+
+    .instrucao {
+        min-width: 0;
+
+        width: 82vw;
+
+        padding: 9px 15px;
+
+        margin-bottom: 10px;
+    }
+
+
+    /* Diminui o texto da instrução */
+
+    .instrucao p {
+        font-size: 15px;
+    }
+
+
+    /* Ajusta a área dos objetos */
+
+    .area-objetos {
+        width: 95vw;
+
+        height: 400px;
+    }
+
+
+    /* Diminui os objetos */
+
+    .objeto {
+        width: 115px;
+        height: 115px;
+
+        padding: 4px;
+    }
+
+
+    /* Diminui as imagens */
+
+    .objeto img {
+        width: 100px;
+        height: 100px;
+    }
+
+
+    /* Reposiciona o primeiro objeto */
+
+    .objeto:nth-child(1) {
+        left: 7%;
+        top: 15%;
+    }
+
+
+    /* Reposiciona o segundo objeto */
+
+    .objeto:nth-child(2) {
+        left: 37%;
+        top: 0;
+    }
+
+
+    /* Reposiciona o terceiro objeto */
+
+    .objeto:nth-child(3) {
+        right: 7%;
+        top: 17%;
+    }
+
+
+    /* Reposiciona o quarto objeto */
+
+    .objeto:nth-child(4) {
+        left: 37%;
+        bottom: 5%;
+    }
+
+
+    /* Diminui a marca de acerto */
+
+    .objeto.correto::after {
+        width: 32px;
+        height: 32px;
+
+        font-size: 21px;
+    }
+
+
+    /* Ajusta a dica */
+
+    .dica {
+        margin-top: 5px;
+
+        padding: 7px 12px;
+
+        font-size: 11px;
+    }
+}
+
+
+/* Ajustes para celulares pequenos */
+
+@media (max-width: 450px) {
+
+    /* Diminui ainda mais os botões */
+
+    .botao-icone {
+        width: 56px;
+        height: 56px;
+    }
+
+    .botao-icone img {
+        width: 56px;
+        height: 56px;
+    }
+
+
+    /* Diminui as vidas */
+
+    .vidas img {
+        width: 43px;
+        height: 43px;
+    }
+
+
+    /* Diminui a altura da área dos objetos */
+
+    .area-objetos {
+        height: 360px;
+    }
+
+
+    /* Diminui os objetos */
+
+    .objeto {
+        width: 95px;
+        height: 95px;
+    }
+
+
+    /* Diminui as imagens */
+
+    .objeto img {
+        width: 82px;
+        height: 82px;
+    }
+}
+
+
+/* Reduz animações para usuários que preferem menos movimento */
+
+@media (
+    prefers-reduced-motion: reduce
+) {
+
+    * {
+        animation-duration:
+            0.01ms !important;
+
+        animation-iteration-count:
+            1 !important;
+
+        transition-duration:
+            0.01ms !important;
+    }
+}

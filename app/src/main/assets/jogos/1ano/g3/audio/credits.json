@@ -1,0 +1,68 @@
+[
+  {
+    "animal": "cachorro",
+    "title": "Barking of a dog.ogg",
+    "author": "Amada44",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Barking_of_a_dog.ogg",
+    "file": "cachorro.ogg",
+    "changes": "Arquivo original, sem alterações. Reprodução de até 6 segundos por toque.",
+    "sha256": "e4438897b68360e54c9e9319a8aea14a78527f022c2b78086f4b2348c03b2fa1"
+  },
+  {
+    "animal": "gato",
+    "title": "Meow.ogg",
+    "author": "Dan Crosby",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Meow.ogg",
+    "file": "gato.ogg",
+    "changes": "Arquivo original, sem alterações. Reprodução de até 6 segundos por toque.",
+    "sha256": "34d45db58a5ad7b9586514bd30350f0e6c43ad9391b253cfee82a08da21eab67"
+  },
+  {
+    "animal": "leao",
+    "title": "Lion raring-sound1TamilNadu178.ogg",
+    "author": "Info-farmer (த*உழவன்)",
+    "license": "Domínio público",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg",
+    "file": "leao.ogg",
+    "changes": "Arquivo original, sem alterações. Reprodução de até 6 segundos por toque.",
+    "sha256": "ab237d0f960e83412251d0c11f69959f3c2e8d3b14595f7181c3056f7fa18bf7"
+  },
+  {
+    "animal": "elefante",
+    "title": "Elephant voice - trumpeting.ogg",
+    "author": "Info-farmer (தகவலுழவன்)",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg",
+    "file": "elefante.ogg",
+    "changes": "Arquivo original, sem alterações. Reprodução de até 6 segundos por toque.",
+    "sha256": "e5f3120e5eaca87cc080bbf57bd185c96d52fd0f63cc1dfe33228c8bfa29f3bc"
+  },
+  {
+    "animal": "macaco",
+    "title": "Night Monkey (Aotus azarae) (W AOTUS AZARAE R1 C1).ogg",
+    "author": "British Library",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Night_Monkey_%28Aotus_azarae%29_%28W_AOTUS_AZARAE_R1_C1%29.ogg",
+    "file": "macaco.ogg",
+    "changes": "Arquivo original, sem alterações. Reprodução de até 6 segundos por toque.",
+    "sha256": "24e8071d12ce3fa725babdfca51964902fd65d4c1e2d1fc5b78b9dde16e498d9"
+  },
+  {
+    "animal": "cobra",
+    "title": "Rattlesnake.ogg",
+    "author": "U.S. Fish and Wildlife Service",
+    "license": "Domínio público",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:Rattlesnake.ogg",
+    "file": "cobra.ogg",
+    "changes": "Arquivo original, sem alterações. Reprodução de até 6 segundos por toque.",
+    "sha256": "145f92830ee8219e08d30d88f84966d5d5a5b94cdbbe1ebb9defa70bd79e6755"
+  }
+]

@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Jogo das Profissões e Ferramentas</title>
+
+    <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../../mobile.css">
+</head>
+
+<body>
+
+    <main class="jogo">
+
+        <!-- Barra superior -->
+
+        <header class="topo">
+
+            <button
+                class="botao-icone"
+                id="homeBtn"
+                aria-label="Voltar para o início"
+            >
+
+                <img
+                    src="img/home.png"
+                    alt="Home"
+                >
+
+            </button>
+
+
+            <button
+                class="botao-icone"
+                id="somBtn"
+                aria-label="Repetir orientação"
+            >
+
+                <img
+                    src="img/somicone.png"
+                    alt="Som"
+                >
+
+            </button>
+
+        </header>
+
+
+        <!-- Vidas -->
+
+        <div class="vidas">
+
+            <img
+                src="img/vida.png"
+                id="vida1"
+                alt="Vida"
+            >
+
+            <img
+                src="img/vida.png"
+                id="vida2"
+                alt="Vida"
+            >
+
+            <img
+                src="img/vida.png"
+                id="vida3"
+                alt="Vida"
+            >
+
+        </div>
+
+
+        <!-- Conteúdo principal -->
+
+        <section class="conteudo">
+
+            <!-- Orientação -->
+
+            <div class="instrucao">
+
+                <p id="textoInstrucao">
+                    Clique nos objetos que pertencem ao BOMBEIRO!
+                </p>
+
+            </div>
+
+
+            <!-- Área principal -->
+
+            <div class="area-jogo">
+
+
+                <!-- Profissão -->
+
+                <div class="area-profissao">
+
+                    <img
+                        id="imagemProfissao"
+                        class="imagem-profissao"
+                        src="img/bombeiro.png"
+                        alt="Bombeiro"
+                    >
+
+                    <div
+                        class="nome-profissao"
+                        id="nomeProfissao"
+                    >
+                        BOMBEIRO
+                    </div>
+
+                </div>
+
+
+                <!-- Objetos -->
+
+                <div
+                    class="area-objetos"
+                    id="areaObjetos"
+                >
+                </div>
+
+            </div>
+
+
+            <!-- Maleta -->
+
+            <div class="area-maleta">
+
+                <div
+                    class="itens-maleta"
+                    id="itensMaleta"
+                >
+                </div>
+
+                <img
+                    src="img/maleta.png"
+                    class="maleta"
+                    id="maleta"
+                    alt="Maleta"
+                >
+
+                <div class="texto-maleta">
+                    Coloque aqui os itens da profissão
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Mensagem final -->
+
+        <div
+            class="mensagem"
+            id="mensagem"
+        >
+
+            <div class="caixa-mensagem">
+
+                <h2 id="tituloMensagem">
+                    Parabéns!
+                </h2>
+
+                <p id="textoMensagem">
+                    Você encontrou todas as ferramentas!
+                </p>
+
+                <button id="proximoBtn">
+                    Jogar novamente
+                </button>
+
+            </div>
+
+        </div>
+
+    </main>
+
+
+    <script src="../../../game-runtime.js"></script>
+<script src="../../../game-session.js"></script>
+<script src="g1.js"></script>
+
+</body>
+
+</html>

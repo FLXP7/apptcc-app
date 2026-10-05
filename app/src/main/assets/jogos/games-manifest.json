@@ -1,0 +1,247 @@
+{
+  "jogos": [
+    {
+      "slug": "g1-habitat-animais",
+      "titulo": "Habitat dos Animais",
+      "categoria_slug": "gerais",
+      "pontos_por_acerto": 15,
+      "ano_escolar": "1ano",
+      "rota_web": "1ano/g1/index.html"
+    },
+    {
+      "slug": "g2-reciclagem",
+      "titulo": "Reciclagem",
+      "categoria_slug": "gerais",
+      "pontos_por_acerto": 15,
+      "ano_escolar": "1ano",
+      "rota_web": "1ano/g2/index.html"
+    },
+    {
+      "slug": "g3-som-animais",
+      "titulo": "O Som dos Animais",
+      "categoria_slug": "gerais",
+      "pontos_por_acerto": 15,
+      "ano_escolar": "1ano",
+      "rota_web": "1ano/g3/index.html"
+    },
+    {
+      "slug": "mat1-contagem-frutas",
+      "titulo": "Contagem de Frutas",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 15,
+      "ano_escolar": "1ano",
+      "rota_web": "1ano/mat1/index.html"
+    },
+    {
+      "slug": "mat2-complete-sequencia",
+      "titulo": "Complete a Sequência",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 20,
+      "ano_escolar": "1ano",
+      "rota_web": "1ano/mat2/index.html"
+    },
+    {
+      "slug": "mat3-estoure-balao",
+      "titulo": "Estoure o Balão",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 15,
+      "ano_escolar": "1ano",
+      "rota_web": "1ano/mat3/index.html"
+    },
+    {
+      "slug": "1ano-missao-1",
+      "titulo": "Jardim dos Números",
+      "emoji": "🌻",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 15,
+      "tipo": "desafio",
+      "ordem": 10,
+      "ano_escolar": "1ano",
+      "rota_web": "1ano/missao-1/index.html"
+    },
+    {
+      "slug": "port1-trem-silabas",
+      "titulo": "Trem das Sílabas",
+      "categoria_slug": "portugues",
+      "pontos_por_acerto": 20,
+      "ano_escolar": "1ano",
+      "rota_web": "1ano/port1/index.html"
+    },
+    {
+      "slug": "port2-pescaria-letra",
+      "titulo": "Pescaria da Letra",
+      "categoria_slug": "portugues",
+      "pontos_por_acerto": 15,
+      "ano_escolar": "1ano",
+      "rota_web": "1ano/port2/index.html"
+    },
+    {
+      "slug": "port3-complete-palavra",
+      "titulo": "Complete a Palavra",
+      "categoria_slug": "portugues",
+      "pontos_por_acerto": 15,
+      "ano_escolar": "1ano",
+      "rota_web": "1ano/port3/index.html"
+    },
+    {
+      "slug": "2ano-g1",
+      "titulo": "Jogo das Profissões e Ferramentas",
+      "categoria_slug": "gerais",
+      "pontos_por_acerto": 15,
+      "ano_escolar": "2ano",
+      "rota_web": "2ano/2ano/g1/index.html"
+    },
+    {
+      "slug": "2ano-g2",
+      "titulo": "Guardião do Clima e Biomas",
+      "categoria_slug": "gerais",
+      "pontos_por_acerto": 15,
+      "ano_escolar": "2ano",
+      "rota_web": "2ano/2ano/g2/index.html"
+    },
+    {
+      "slug": "2ano-g3",
+      "titulo": "Linha do Tempo: Antigo vs. Moderno",
+      "categoria_slug": "gerais",
+      "pontos_por_acerto": 15,
+      "ano_escolar": "2ano",
+      "rota_web": "2ano/2ano/g3/index.html"
+    },
+    {
+      "slug": "2ano-mat1",
+      "titulo": "Jardim das Formas e Geometria",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 15,
+      "ano_escolar": "2ano",
+      "rota_web": "2ano/2ano/mat1/index.html"
+    },
+    {
+      "slug": "2ano-mat2",
+      "titulo": "Detetive das Formas",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 15,
+      "ano_escolar": "2ano",
+      "rota_web": "2ano/2ano/mat2/index.html"
+    },
+    {
+      "slug": "2ano-mat3",
+      "titulo": "Caça ao Tesouro com Coordenadas",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 15,
+      "ano_escolar": "2ano",
+      "rota_web": "2ano/2ano/mat3/index.html"
+    },
+    {
+      "slug": "2ano-port1",
+      "titulo": "Caça aos Sinônimos e Antônimos",
+      "categoria_slug": "portugues",
+      "pontos_por_acerto": 15,
+      "ano_escolar": "2ano",
+      "rota_web": "2ano/2ano/port1/index.html"
+    },
+    {
+      "slug": "2ano-port2",
+      "titulo": "Complete a Palavra",
+      "categoria_slug": "portugues",
+      "pontos_por_acerto": 15,
+      "ano_escolar": "2ano",
+      "rota_web": "2ano/2ano/port2/index.html"
+    },
+    {
+      "slug": "2ano-port3",
+      "titulo": "Detetive do Sinal Misterioso",
+      "categoria_slug": "portugues",
+      "pontos_por_acerto": 15,
+      "ano_escolar": "2ano",
+      "rota_web": "2ano/2ano/port3/index.html"
+    },
+    {
+      "slug": "2ano-missao-2",
+      "titulo": "Mercadinho da Turma",
+      "emoji": "🍎",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 15,
+      "tipo": "desafio",
+      "ordem": 10,
+      "ano_escolar": "2ano",
+      "rota_web": "2ano/missao-2/index.html"
+    },
+    {
+      "slug": "3ano-missao-3",
+      "titulo": "Expedição das Tabuadas",
+      "emoji": "🧭",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 15,
+      "tipo": "desafio",
+      "ordem": 10,
+      "ano_escolar": "3ano",
+      "rota_web": "3ano/missao-3/index.html"
+    },
+    {
+      "slug": "4ano-missao-4",
+      "titulo": "Pizzaria das Frações",
+      "emoji": "🍕",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 15,
+      "tipo": "desafio",
+      "ordem": 10,
+      "ano_escolar": "4ano",
+      "rota_web": "4ano/missao-4/index.html"
+    },
+    {
+      "slug": "5ano-missao-5",
+      "titulo": "Missão dos Decimais",
+      "emoji": "🚀",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 15,
+      "tipo": "desafio",
+      "ordem": 10,
+      "ano_escolar": "5ano",
+      "rota_web": "5ano/missao-5/index.html"
+    },
+    {
+      "slug": "6ano-missao-6",
+      "titulo": "Laboratório dos Divisores",
+      "emoji": "🔬",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 15,
+      "tipo": "desafio",
+      "ordem": 10,
+      "ano_escolar": "6ano",
+      "rota_web": "6ano/missao-6/index.html"
+    },
+    {
+      "slug": "7ano-missao-7",
+      "titulo": "Estação das Temperaturas",
+      "emoji": "❄️",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 15,
+      "tipo": "desafio",
+      "ordem": 10,
+      "ano_escolar": "7ano",
+      "rota_web": "7ano/missao-7/index.html"
+    },
+    {
+      "slug": "8ano-missao-8",
+      "titulo": "Oficina das Equações",
+      "emoji": "⚙️",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 15,
+      "tipo": "desafio",
+      "ordem": 10,
+      "ano_escolar": "8ano",
+      "rota_web": "8ano/missao-8/index.html"
+    },
+    {
+      "slug": "9ano-missao-9",
+      "titulo": "Observatório de Pitágoras",
+      "emoji": "🔭",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 15,
+      "tipo": "desafio",
+      "ordem": 10,
+      "ano_escolar": "9ano",
+      "rota_web": "9ano/missao-9/index.html"
+    }
+  ]
+}

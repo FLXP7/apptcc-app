@@ -1,0 +1,56 @@
+/* Layout de celular para os jogos legados. As missões e o trem mantêm seu próprio layout. */
+@media (max-width: 700px), (max-height: 500px) {
+  html, body { width:100%; height:auto; min-height:100%; overflow-x:hidden; overflow-y:auto; }
+  #game-container, .jogo { width:100%; height:auto; min-height:100svh; overflow:visible; display:flex; flex-direction:column; justify-content:flex-start; align-items:stretch; padding:12px; gap:16px; }
+  .topo-controles, .topo { position:relative; inset:auto; width:100%; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; order:0; min-height:48px; flex-shrink:0; }
+  .botoes-esquerda, .controles-esquerda { display:flex; gap:6px; }
+  .topo .vidas, .topo-controles .vidas-container { position:static; margin-left:auto; display:flex; gap:3px; }
+  .btn-icone, .botao-icone, .botaoImagem { width:44px; height:44px; min-width:44px; min-height:44px; padding:0; }
+  .btn-icone img, .botao-icone img, .botaoImagem img { width:44px; height:44px; object-fit:contain; }
+  .vidas img, .vidas-container img, .coracao { width:30px; height:30px; object-fit:contain; }
+  .orientacao-titulo { position:relative; inset:auto; transform:none; width:100%; max-width:100%; white-space:normal; font-size:18px; line-height:1.35; padding:12px; margin:0; order:1; }
+  .topo-controles > .orientacao { order:3; width:100%; padding:10px; }
+  .orientacao p { display:block; font-size:17px; }
+  #game-container > .area-jogo, .conteudo, .conteudo-jogo { position:relative; inset:auto; order:2; width:100%; min-height:0; height:auto; padding:12px 0 24px; overflow:visible; display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:20px; }
+  .conteudo .area-jogo { width:100%; height:auto; gap:16px; }
+  .instrucao, .orientacao { max-width:100%; white-space:normal; text-align:center; }
+  .animal-container, .objeto-container { height:150px; margin:8px 0 12px; }
+  .animal-item, .objeto-item { width:150px; height:150px; }
+  .habitats-container, .lixeiras-container, .animais-container, .animais-grid { display:flex; flex-wrap:wrap; gap:12px; width:100%; justify-content:center; }
+  .habitat-card, .lixeira-card, .animal-card { width:calc(50% - 12px); max-width:180px; height:145px; flex-shrink:0; }
+  .habitat-card img, .lixeira-card img, .animal-card img { max-width:100%; max-height:100%; }
+  .container-frutas { height:auto; width:100%; gap:10px; }
+  .item-fruta { width:56px; height:56px; }
+  .area-cesta { width:min(100%,320px); height:190px; margin-top:35px; }
+  .frutas-na-cesta { top:0; height:120px; gap:4px; }
+  .frutas-na-cesta .item-fruta { width:40px; height:40px; }
+  .equacao-container { font-size:clamp(26px,8vw,42px); gap:8px; max-width:100%; flex-wrap:wrap; }
+  #baloes-container { order:2; height:auto; min-height:380px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .balao-item { position:relative; inset:auto!important; width:100%; height:160px; }
+  .balao-texto { width:100%; height:100%; margin-bottom:24px; font-size:32px; }
+  .opcoes-container, .opcoes { gap:12px; max-width:100%; width:100%; flex-wrap:wrap; justify-content:center; }
+  .opcao-numero, .opcao, .letra { max-width:calc(33.333% - 12px); min-width:48px; min-height:48px; font-size:clamp(22px,6vw,32px); }
+  .area-moderno .opcoes { grid-template-columns:repeat(2,minmax(0,1fr)); padding:10px; }
+  .area-moderno .opcao { width:100%; max-width:none; min-width:0; padding:8px; }
+  .area-moderno .opcao img { max-width:100%; }
+  .area-moderno .opcao span { overflow-wrap:anywhere; }
+  .area-pista { max-width:100%; }
+  .area-pista .chegada { right:0; transform-origin:right center; }
+  .aquario { position:relative; inset:auto; width:100%; height:auto; min-height:380px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px 8px; align-items:center; order:2; }
+  .aquario .peixe-opcao { position:relative; inset:auto!important; width:100%; transform:none; }
+  .peixe-opcao img { width:100%; max-width:150px; }
+  .jogo:has(> .botaoImagem) { padding-top:78px; align-items:center; }
+  .jogo > .home { top:12px; left:12px; }
+  .jogo > .som { top:12px; left:64px; }
+  .jogo > .vidas { top:19px; right:12px; }
+  /* Quando as vidas ficam fora do header, reserve o lado direito para elas. */
+  .jogo:has(> .vidas) > .topo { justify-content:flex-start; padding-right:110px; }
+  .areaImagem { width:min(75vw,240px); height:180px; }
+  .palavra { font-size:clamp(28px,8vw,46px); letter-spacing:4px; max-width:100%; overflow-wrap:anywhere; }
+  .area-maleta { max-width:100%; }
+  .area-objetos { max-width:100%; }
+  .bilhete, .frase, .dica { max-width:100%; overflow-wrap:anywhere; }
+  .modal, .mensagem { max-height:100dvh; overflow-y:auto; }
+  .modal-conteudo, .caixa-mensagem { max-width:calc(100vw - 32px); max-height:90dvh; overflow-y:auto; padding:20px; }
+  button { touch-action:manipulation; }
+}

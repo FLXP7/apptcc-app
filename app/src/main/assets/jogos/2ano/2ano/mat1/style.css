@@ -1,0 +1,1130 @@
+/* Configurações gerais da página */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+
+/* Faz a página ocupar toda a tela */
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+}
+
+
+/* Define a fonte e impede rolagem */
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    overflow: hidden;
+}
+
+
+/* Área principal do jogo */
+
+.jogo {
+    position: relative;
+
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+
+    min-height: 550px;
+
+    overflow: hidden;
+
+    /* Imagem usada como fundo */
+
+    background-image: url("img/fundobase.jpeg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+
+/* Barra superior com os controles */
+
+.topo {
+    position: absolute;
+
+    top: 18px;
+    left: 25px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 20px;
+
+    z-index: 50;
+}
+
+
+/* Botões de home e som */
+
+.botao-icone {
+    width: 105px;
+    height: 105px;
+
+    border: none;
+
+    background: transparent;
+
+    padding: 4px;
+
+    cursor: pointer;
+
+    border-radius: 25px;
+
+    transition:
+        transform 0.2s ease,
+        background-color 0.2s ease;
+}
+
+
+/* Imagem dos botões */
+
+.botao-icone img {
+    width: 105px;
+    height: 105px;
+
+    object-fit: contain;
+
+    display: block;
+}
+
+
+/* Efeito ao passar o mouse */
+
+.botao-icone:hover {
+    transform: scale(1.08);
+
+    background-color: rgba(255, 255, 255, 0.4);
+}
+
+
+/* Efeito ao clicar */
+
+.botao-icone:active {
+    transform: scale(0.92);
+}
+
+
+/* Destaque ao usar teclado */
+
+.botao-icone:focus-visible {
+    outline: 5px solid #2563eb;
+
+    outline-offset: 4px;
+}
+
+
+/* Área da pontuação */
+
+.pontuacao {
+    min-width: 150px;
+    height: 75px;
+
+    padding: 0 20px;
+
+    border-radius: 35px;
+
+    background: white;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    font-size: 22px;
+
+    box-shadow:
+        0 5px 10px
+        rgba(0, 0, 0, 0.15);
+}
+
+
+/* Estrela da pontuação */
+
+.pontuacao img {
+    width: 45px;
+    height: 45px;
+
+    object-fit: contain;
+}
+
+
+/* Área que mostra as vidas */
+
+.vidas {
+    position: absolute;
+
+    top: 20px;
+    right: 28px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    z-index: 50;
+}
+
+
+/* Imagens das vidas */
+
+.vidas img {
+    width: 105px;
+    height: 105px;
+
+    object-fit: contain;
+
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease;
+}
+
+
+/* Aparência de uma vida perdida */
+
+.vidas img.perdida {
+    opacity: 0.22;
+
+    filter: grayscale(100%);
+}
+
+
+/* Área que organiza o conteúdo */
+
+.conteudo {
+    width: 100%;
+    height: 100%;
+
+    padding-top: 125px;
+    padding-bottom: 20px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+}
+
+
+/* Caixa com o desafio atual */
+
+.painel-desafio {
+    width: min(800px, 70vw);
+
+    padding: 20px 30px;
+
+    border: 4px solid #8d73d2;
+
+    border-radius: 22px;
+
+    background:
+        rgba(255, 255, 255, 0.95);
+
+    text-align: center;
+
+    box-shadow:
+        0 5px 10px
+        rgba(0, 0, 0, 0.1);
+
+    flex-shrink: 0;
+
+    margin-bottom: 30px;
+}
+
+
+/* Sequência numérica */
+
+.sequencia {
+    font-size:
+        clamp(34px, 4vw, 52px);
+
+    font-weight: 900;
+
+    color: #18234c;
+
+    letter-spacing: 5px;
+
+    line-height: 1.2;
+
+    margin-bottom: 10px;
+}
+
+
+/* Espaço que mostra o número faltando */
+
+.interrogacao {
+    display: inline-flex;
+
+    width: 70px;
+    height: 70px;
+
+    align-items: center;
+    justify-content: center;
+
+    border: 4px solid #ae95e2;
+
+    border-radius: 16px;
+
+    background: #f5f0ff;
+
+    color: #ef5b85;
+
+    font-size: 45px;
+
+    vertical-align: middle;
+}
+
+
+/* Texto abaixo da sequência */
+
+.painel-desafio p {
+    font-size:
+        clamp(18px, 2vw, 26px);
+
+    font-weight: 800;
+
+    color: #192653;
+}
+
+
+/* Área onde fica a pista */
+
+.area-pista {
+    position: relative;
+
+    width: min(1100px, 90vw);
+    height: 250px;
+
+    flex-shrink: 0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+}
+
+
+/* Linha principal da pista */
+
+.linha-pista {
+    position: absolute;
+
+    left: 130px;
+    right: 160px;
+
+    top: 55%;
+
+    height: 16px;
+
+    transform: translateY(-50%);
+
+    border-radius: 20px;
+
+    background:
+        repeating-linear-gradient(
+            90deg,
+            #ddd6ef 0,
+            #ddd6ef 25px,
+            #f5f2fb 25px,
+            #f5f2fb 45px
+        );
+
+    z-index: 1;
+}
+
+
+/* Área que organiza os cinco passos */
+
+.passos {
+    position: absolute;
+
+    left: 150px;
+    right: 190px;
+
+    top: 55%;
+
+    transform: translateY(-50%);
+
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    z-index: 3;
+}
+
+
+/* Aparência de cada passo */
+
+.passo {
+    width: 115px;
+    height: 70px;
+
+    border: 3px solid #aaa;
+
+    border-radius: 50%;
+
+    background: #dedede;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    color: #666;
+
+    font-size: 28px;
+
+    font-weight: 900;
+
+    box-shadow:
+        0 5px 0
+        rgba(0, 0, 0, 0.12);
+
+    transition:
+        background-color 0.3s ease,
+        transform 0.3s ease;
+}
+
+
+/* Destaca um passo já alcançado */
+
+.passo.ativo {
+    background: #a788d3;
+
+    color: white;
+
+    border-color: #7a5aad;
+
+    transform: scale(1.08);
+}
+
+
+/* Área onde fica a personagem Lumi */
+
+.lumi-container {
+    position: absolute;
+
+    left: 65px;
+    top: 40px;
+
+    width: 145px;
+    height: 145px;
+
+    z-index: 10;
+
+    transition:
+        left 0.65s ease,
+        transform 0.3s ease;
+}
+
+
+/* Imagem da Lumi */
+
+.lumi-container img {
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    display: block;
+
+    user-select: none;
+}
+
+
+/* Ativa a animação de felicidade */
+
+.lumi-container.feliz {
+    animation:
+        pular 0.55s ease;
+}
+
+
+/* Animação de pulo da Lumi */
+
+@keyframes pular {
+
+    0% {
+        transform:
+            translateY(0);
+    }
+
+    40% {
+        transform:
+            translateY(-30px)
+            scale(1.1);
+    }
+
+    70% {
+        transform:
+            translateY(-8px)
+            scale(1.03);
+    }
+
+    100% {
+        transform:
+            translateY(0)
+            scale(1);
+    }
+}
+
+
+/* Área que representa a chegada */
+
+.chegada {
+    position: absolute;
+
+    right: 10px;
+
+    top: 25px;
+
+    width: 150px;
+    height: 170px;
+
+    z-index: 6;
+}
+
+
+/* Mastro da bandeira */
+
+.mastro {
+    position: absolute;
+
+    left: 30px;
+    top: 15px;
+
+    width: 9px;
+    height: 130px;
+
+    border-radius: 5px;
+
+    background: #9b663c;
+}
+
+
+/* Bandeira da chegada */
+
+.bandeira {
+    position: absolute;
+
+    left: 35px;
+    top: 22px;
+
+    width: 105px;
+
+    padding: 14px 8px;
+
+    background: #8d73d2;
+
+    color: white;
+
+    font-size: 14px;
+
+    font-weight: 900;
+
+    text-align: center;
+
+    clip-path:
+        polygon(
+            0 0,
+            100% 10%,
+            85% 50%,
+            100% 90%,
+            0 100%
+        );
+
+    transform: rotate(5deg);
+}
+
+
+/* Grama da chegada */
+
+.grama-chegada {
+    position: absolute;
+
+    left: 0;
+    bottom: 0;
+
+    width: 150px;
+    height: 55px;
+
+    border-radius: 50% 50% 15px 15px;
+
+    background: #83bf4f;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    padding-right: 15px;
+
+    font-size: 28px;
+}
+
+
+/* Cor da primeira flor */
+
+.flor:first-child {
+    color: #ef7ba3;
+}
+
+
+/* Cor da segunda flor */
+
+.flor:last-child {
+    color: #f5c943;
+}
+
+
+/* Área que organiza as opções */
+
+.opcoes {
+    width: min(720px, 85vw);
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 40px;
+
+    flex-shrink: 0;
+
+    margin-top: 20px;
+}
+
+
+/* Botão de cada opção */
+
+.opcao {
+    width: 180px;
+    height: 90px;
+
+    border: 4px solid;
+
+    border-radius: 20px;
+
+    color: #18234c;
+
+    font-size:
+        clamp(30px, 3vw, 42px);
+
+    font-weight: 900;
+
+    cursor: pointer;
+
+    box-shadow:
+        0 6px 0
+        rgba(0, 0, 0, 0.12);
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+}
+
+
+/* Cor da primeira opção */
+
+.opcao:nth-child(1) {
+    background: #bfe2fa;
+
+    border-color: #4e9ed6;
+}
+
+
+/* Cor da segunda opção */
+
+.opcao:nth-child(2) {
+    background: #ffe18a;
+
+    border-color: #f1ad22;
+}
+
+
+/* Cor da terceira opção */
+
+.opcao:nth-child(3) {
+    background: #ffc4d5;
+
+    border-color: #e76c93;
+}
+
+
+/* Efeito ao passar o mouse */
+
+.opcao:hover {
+    transform:
+        translateY(-5px)
+        scale(1.05);
+
+    box-shadow:
+        0 9px 0
+        rgba(0, 0, 0, 0.12);
+}
+
+
+/* Efeito ao clicar */
+
+.opcao:active {
+    transform: scale(0.95);
+}
+
+
+/* Aparência da resposta correta */
+
+.opcao.correta {
+    background: #b6d99b !important;
+
+    border-color: #6ba04c !important;
+}
+
+
+/* Aparência da resposta errada */
+
+.opcao.errada {
+    background: #f2a372 !important;
+
+    border-color: #d76845 !important;
+}
+
+
+/* Movimento usado quando o jogador erra */
+
+@keyframes tremer {
+
+    0% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-8px);
+    }
+
+    50% {
+        transform: translateX(8px);
+    }
+
+    75% {
+        transform: translateX(-8px);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+
+/* Aplica a animação de erro */
+
+.opcao.tremer {
+    animation:
+        tremer 0.35s ease;
+}
+
+
+/* Fundo da janela de vitória ou derrota */
+
+.mensagem {
+    position: fixed;
+
+    inset: 0;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background:
+        rgba(0, 0, 0, 0.5);
+
+    z-index: 100;
+}
+
+
+/* Mostra a janela de mensagem */
+
+.mensagem.ativa {
+    display: flex;
+}
+
+
+/* Caixa da mensagem final */
+
+.caixa-mensagem {
+    width: min(500px, 90vw);
+
+    padding: 35px 25px;
+
+    border-radius: 30px;
+
+    background: white;
+
+    text-align: center;
+
+    box-shadow:
+        0 15px 40px
+        rgba(0, 0, 0, 0.3);
+}
+
+
+/* Título da mensagem */
+
+.caixa-mensagem h2 {
+    margin-bottom: 15px;
+
+    font-size:
+        clamp(32px, 6vw, 48px);
+}
+
+
+/* Texto da mensagem */
+
+.caixa-mensagem p {
+    margin-bottom: 25px;
+
+    font-size:
+        clamp(19px, 4vw, 27px);
+
+    line-height: 1.4;
+}
+
+
+/* Botão da mensagem */
+
+.caixa-mensagem button {
+    padding: 14px 28px;
+
+    border: none;
+
+    border-radius: 16px;
+
+    background: #bbdbe8;
+
+    color: white;
+
+    font-size: 20px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+
+/* Ajustes para tablets */
+
+@media (max-width: 1000px) {
+
+    /* Diminui os botões */
+
+    .botao-icone {
+        width: 85px;
+        height: 85px;
+    }
+
+    .botao-icone img {
+        width: 85px;
+        height: 85px;
+    }
+
+
+    /* Diminui as vidas */
+
+    .vidas img {
+        width: 75px;
+        height: 75px;
+    }
+
+
+    /* Ajusta a pontuação */
+
+    .pontuacao {
+        height: 65px;
+
+        min-width: 125px;
+    }
+
+
+    /* Ajusta o espaço superior */
+
+    .conteudo {
+        padding-top: 105px;
+    }
+
+
+    /* Ajusta o painel do desafio */
+
+    .painel-desafio {
+        width: 70vw;
+    }
+
+
+    /* Aumenta a largura disponível da pista */
+
+    .area-pista {
+        width: 95vw;
+    }
+
+
+    /* Ajusta a posição dos passos */
+
+    .passos {
+        left: 120px;
+        right: 150px;
+    }
+
+
+    /* Ajusta a linha da pista */
+
+    .linha-pista {
+        left: 100px;
+        right: 130px;
+    }
+
+
+    /* Diminui os passos */
+
+    .passo {
+        width: 90px;
+        height: 58px;
+    }
+
+
+    /* Diminui e reposiciona a Lumi */
+
+    .lumi-container {
+        width: 120px;
+        height: 120px;
+
+        left: 45px;
+    }
+
+
+    /* Diminui a área da chegada */
+
+    .chegada {
+        transform: scale(0.85);
+
+        transform-origin:
+            center right;
+    }
+}
+
+
+/* Ajustes para celulares */
+
+@media (max-width: 700px) {
+
+    /* Reposiciona os controles */
+
+    .topo {
+        top: 8px;
+        left: 8px;
+
+        gap: 4px;
+    }
+
+
+    /* Diminui os botões */
+
+    .botao-icone {
+        width: 65px;
+        height: 65px;
+    }
+
+    .botao-icone img {
+        width: 65px;
+        height: 65px;
+    }
+
+
+    /* Ajusta a pontuação */
+
+    .pontuacao {
+        min-width: 90px;
+        height: 50px;
+
+        padding: 0 8px;
+
+        font-size: 14px;
+    }
+
+
+    /* Diminui a estrela */
+
+    .pontuacao img {
+        width: 28px;
+        height: 28px;
+    }
+
+
+    /* Reposiciona as vidas */
+
+    .vidas {
+        top: 10px;
+        right: 8px;
+
+        gap: 2px;
+    }
+
+
+    /* Diminui as vidas */
+
+    .vidas img {
+        width: 52px;
+        height: 52px;
+    }
+
+
+    /* Ajusta o espaço superior */
+
+    .conteudo {
+        padding-top: 80px;
+    }
+
+
+    /* Ajusta o painel do desafio */
+
+    .painel-desafio {
+        width: 88vw;
+
+        padding: 13px 15px;
+
+        margin-bottom: 15px;
+    }
+
+
+    /* Diminui a sequência */
+
+    .sequencia {
+        font-size: 27px;
+
+        letter-spacing: 2px;
+    }
+
+
+    /* Diminui a interrogação */
+
+    .interrogacao {
+        width: 48px;
+        height: 48px;
+
+        font-size: 30px;
+    }
+
+
+    /* Diminui o texto do desafio */
+
+    .painel-desafio p {
+        font-size: 15px;
+    }
+
+
+    /* Ajusta a pista */
+
+    .area-pista {
+        width: 98vw;
+        height: 210px;
+    }
+
+
+    /* Reposiciona a linha da pista */
+
+    .linha-pista {
+        left: 70px;
+        right: 80px;
+    }
+
+
+    /* Reposiciona os passos */
+
+    .passos {
+        left: 75px;
+        right: 90px;
+    }
+
+
+    /* Diminui os passos */
+
+    .passo {
+        width: 60px;
+        height: 45px;
+
+        font-size: 18px;
+    }
+
+
+    /* Diminui e reposiciona a Lumi */
+
+    .lumi-container {
+        left: 15px;
+        top: 55px;
+
+        width: 90px;
+        height: 90px;
+    }
+
+
+    /* Ajusta a chegada */
+
+    .chegada {
+        right: -20px;
+
+        transform: scale(0.65);
+    }
+
+
+    /* Ajusta a área das opções */
+
+    .opcoes {
+        width: 90vw;
+
+        gap: 12px;
+
+        margin-top: 10px;
+    }
+
+
+    /* Diminui os botões das opções */
+
+    .opcao {
+        width: 28%;
+        height: 65px;
+
+        font-size: 25px;
+    }
+}
+
+
+/* Reduz animações para usuários que preferem menos movimento */
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        animation-duration: 0.01ms !important;
+
+        animation-iteration-count: 1 !important;
+
+        transition-duration: 0.01ms !important;
+    }
+}

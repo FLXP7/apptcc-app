@@ -1,0 +1,1126 @@
+/* Configurações gerais da página */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+
+/* Faz a página ocupar toda a tela */
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+}
+
+
+/* Define a fonte e bloqueia a rolagem */
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+
+    overflow: hidden;
+}
+
+
+/* Área principal do jogo */
+
+.jogo {
+    position: relative;
+
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+
+    min-height: 550px;
+
+    overflow: hidden;
+
+    /* Imagem usada como fundo do jogo */
+
+    background-image: url("img/fundobase.jpeg");
+
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+
+/* Barra superior com os controles */
+
+.topo {
+    position: absolute;
+
+    top: 18px;
+    left: 25px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 20px;
+
+    z-index: 50;
+}
+
+
+/* Botões de home e som */
+
+.botao-icone {
+    width: 105px;
+    height: 105px;
+
+    border: none;
+
+    background: transparent;
+
+    padding: 4px;
+
+    cursor: pointer;
+
+    border-radius: 25px;
+
+    transition:
+        transform 0.2s ease,
+        background-color 0.2s ease;
+}
+
+
+/* Imagem dentro dos botões */
+
+.botao-icone img {
+    width: 105px;
+    height: 105px;
+
+    object-fit: contain;
+
+    display: block;
+}
+
+
+/* Efeito ao passar o mouse sobre o botão */
+
+.botao-icone:hover {
+    transform: scale(1.08);
+
+    background-color: rgba(255, 255, 255, 0.4);
+}
+
+
+/* Efeito ao pressionar o botão */
+
+.botao-icone:active {
+    transform: scale(0.92);
+}
+
+
+/* Destaque para navegação pelo teclado */
+
+.botao-icone:focus-visible {
+    outline: 5px solid #2563eb;
+
+    outline-offset: 4px;
+}
+
+
+/* Área que mostra as vidas */
+
+.vidas {
+    position: absolute;
+
+    top: 20px;
+    right: 28px;
+
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    z-index: 50;
+}
+
+
+/* Imagens das vidas */
+
+.vidas img {
+    width: 105px;
+    height: 105px;
+
+    object-fit: contain;
+
+    transition:
+        opacity 0.3s ease,
+        transform 0.3s ease;
+}
+
+
+/* Aparência de uma vida perdida */
+
+.vidas img.perdida {
+    opacity: 0.22;
+
+    filter: grayscale(100%);
+}
+
+
+/* Área que organiza o conteúdo principal */
+
+.conteudo {
+    width: 100%;
+    height: 100%;
+
+    padding-top: 125px;
+    padding-bottom: 20px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 20px;
+
+    overflow: hidden;
+}
+
+
+/* Caixa com a pergunta principal */
+
+.pergunta-principal {
+    padding: 14px 32px;
+
+    border: 4px solid #c5acef;
+
+    border-radius: 20px;
+
+    background: rgba(255, 255, 255, 0.92);
+
+    box-shadow:
+        0 5px 10px rgba(0, 0, 0, 0.08);
+
+    text-align: center;
+
+    flex-shrink: 0;
+}
+
+
+/* Texto da pergunta */
+
+.pergunta-principal p {
+    font-size: clamp(20px, 2.1vw, 28px);
+
+    font-weight: 800;
+
+    line-height: 1.2;
+}
+
+
+/* Área que compara o item antigo com os modernos */
+
+.area-comparacao {
+    position: relative;
+
+    width: min(1200px, 92vw);
+    height: 390px;
+
+    display: grid;
+
+    grid-template-columns:
+        280px
+        90px
+        1fr;
+
+    align-items: center;
+
+    gap: 25px;
+
+    flex-shrink: 0;
+}
+
+
+/* Área do objeto antigo */
+
+.area-antigo {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+}
+
+
+/* Título da área do passado */
+
+.titulo-antigo {
+    padding: 8px 25px;
+
+    border-radius: 15px 15px 0 0;
+
+    background: #8d73d2;
+
+    color: white;
+
+    font-size: 18px;
+
+    font-weight: 900;
+
+    z-index: 5;
+}
+
+
+/* Cartão que mostra o objeto antigo */
+
+.cartao-antigo {
+    width: 270px;
+    height: 310px;
+
+    padding: 15px;
+
+    border: 5px solid #b6a0e9;
+
+    border-radius: 25px;
+
+    background:
+        rgba(238, 232, 250, 0.95);
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 14px;
+
+    box-shadow:
+        0 6px 12px
+        rgba(0, 0, 0, 0.12);
+}
+
+
+/* Imagem do objeto antigo */
+
+.cartao-antigo img {
+    width: 220px;
+    height: 220px;
+
+    object-fit: contain;
+
+    display: block;
+}
+
+
+/* Nome do objeto antigo */
+
+.nome-antigo {
+    width: 100%;
+
+    padding: 8px 10px;
+
+    border: 3px solid white;
+
+    border-radius: 12px;
+
+    background: #f7f2ff;
+
+    text-align: center;
+
+    font-size: 15px;
+
+    font-weight: 900;
+}
+
+
+/* Área das opções modernas */
+
+.area-moderno {
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+}
+
+
+/* Título da área moderna */
+
+.titulo-moderno {
+    padding: 8px 28px;
+
+    border-radius: 15px 15px 0 0;
+
+    background: #3481bd;
+
+    color: white;
+
+    font-size: 18px;
+
+    font-weight: 900;
+
+    z-index: 5;
+}
+
+
+/* Área que organiza as opções */
+
+.opcoes {
+    width: 100%;
+
+    min-height: 310px;
+
+    padding: 20px;
+
+    border: 5px solid #8ec2e8;
+
+    border-radius: 25px;
+
+    background:
+        rgba(244, 251, 255, 0.95);
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 18px;
+
+    box-shadow:
+        0 6px 12px
+        rgba(0, 0, 0, 0.12);
+}
+
+
+/* Botão de cada opção moderna */
+
+.opcao {
+    min-width: 0;
+
+    border: 4px solid #5da9d4;
+
+    border-radius: 20px;
+
+    background: #dff4f4;
+
+    padding: 12px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease,
+        background-color 0.2s ease;
+}
+
+
+/* Imagem da opção */
+
+.opcao img {
+    width: 150px;
+    height: 150px;
+
+    object-fit: contain;
+
+    pointer-events: none;
+}
+
+
+/* Nome da opção */
+
+.opcao span {
+    width: 100%;
+
+    padding: 7px 8px;
+
+    border: 3px solid white;
+
+    border-radius: 10px;
+
+    background: white;
+
+    color: #111;
+
+    font-size: 14px;
+
+    font-weight: 900;
+
+    text-align: center;
+
+    pointer-events: none;
+}
+
+
+/* Efeito ao passar o mouse sobre a opção */
+
+.opcao:hover {
+    transform:
+        translateY(-5px)
+        scale(1.03);
+
+    box-shadow:
+        0 8px 14px
+        rgba(0, 0, 0, 0.15);
+}
+
+
+/* Efeito ao clicar na opção */
+
+.opcao:active {
+    transform: scale(0.96);
+}
+
+
+/* Aparência da opção correta */
+
+.opcao.correta {
+    background: #cce8ae;
+
+    border-color: #75a74f;
+
+    box-shadow:
+        0 0 0 5px
+        rgba(191, 228, 110, 0.5);
+}
+
+
+/* Aparência da opção errada */
+
+.opcao.errada {
+    background: #f6b09b;
+
+    border-color: #dd765a;
+}
+
+
+/* Área onde aparece o efeito de conexão */
+
+.conexao {
+    position: relative;
+
+    width: 90px;
+    height: 220px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    opacity: 0;
+
+    transition:
+        opacity 0.25s ease;
+
+    z-index: 20;
+}
+
+
+/* Mostra a conexão depois do acerto */
+
+.conexao.ativa {
+    opacity: 1;
+}
+
+
+/* Estilo dos raios da conexão */
+
+.raio {
+    position: absolute;
+
+    width: 95px;
+    height: 8px;
+
+    border-radius: 10px;
+
+    background: #ffe45c;
+
+    box-shadow:
+        0 0 12px #ffe45c,
+        0 0 25px #fff29c;
+
+    transform-origin: left center;
+}
+
+
+/* Raio central */
+
+.raio1 {
+    transform: rotate(0deg);
+}
+
+
+/* Raio superior */
+
+.raio2 {
+    transform: rotate(-18deg);
+}
+
+
+/* Raio inferior */
+
+.raio3 {
+    transform: rotate(18deg);
+}
+
+
+/* Faz os raios brilharem quando a conexão aparece */
+
+.conexao.ativa .raio {
+    animation:
+        brilho 0.5s ease
+        infinite alternate;
+}
+
+
+/* Animação de brilho da conexão */
+
+@keyframes brilho {
+
+    from {
+        opacity: 0.45;
+
+        filter: brightness(1);
+    }
+
+    to {
+        opacity: 1;
+
+        filter: brightness(1.3);
+    }
+}
+
+
+/* Caixa da dica */
+
+.dica {
+    padding: 9px 22px;
+
+    border-radius: 20px;
+
+    background: #9c89dc;
+
+    color: white;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 8px;
+
+    flex-shrink: 0;
+
+    font-size: clamp(13px, 1.4vw, 17px);
+
+    font-weight: bold;
+}
+
+
+/* Estrela da dica */
+
+.estrela {
+    color: #ffd43b;
+
+    font-size: 22px;
+}
+
+
+/* Movimento usado quando o jogador erra */
+
+@keyframes tremer {
+
+    0% {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-8px);
+    }
+
+    50% {
+        transform: translateX(8px);
+    }
+
+    75% {
+        transform: translateX(-8px);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+}
+
+
+/* Aplica a animação de erro na opção */
+
+.opcao.erro-animacao {
+    animation: tremer 0.35s ease;
+}
+
+
+/* Fundo da janela de vitória ou derrota */
+
+.mensagem {
+    position: fixed;
+
+    inset: 0;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    padding: 20px;
+
+    background:
+        rgba(0, 0, 0, 0.5);
+
+    z-index: 100;
+}
+
+
+/* Mostra a janela de mensagem */
+
+.mensagem.ativa {
+    display: flex;
+}
+
+
+/* Caixa da mensagem final */
+
+.caixa-mensagem {
+    width: min(500px, 90vw);
+
+    padding: 35px 25px;
+
+    background: white;
+
+    border-radius: 30px;
+
+    text-align: center;
+
+    box-shadow:
+        0 15px 40px
+        rgba(0, 0, 0, 0.3);
+}
+
+
+/* Título da mensagem */
+
+.caixa-mensagem h2 {
+    margin-bottom: 15px;
+
+    font-size: clamp(32px, 6vw, 48px);
+
+    color: #000;
+}
+
+
+/* Texto da mensagem */
+
+.caixa-mensagem p {
+    margin-bottom: 25px;
+
+    font-size: clamp(19px, 4vw, 27px);
+
+    line-height: 1.4;
+}
+
+
+/* Botão da mensagem final */
+
+.caixa-mensagem button {
+    padding: 14px 28px;
+
+    border: none;
+
+    border-radius: 16px;
+
+    background: #bbdbe8;
+
+    color: white;
+
+    font-size: 20px;
+
+    font-weight: bold;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        background-color 0.2s ease;
+}
+
+
+/* Efeito ao passar o mouse sobre o botão */
+
+.caixa-mensagem button:hover {
+    background: #6398b6;
+
+    transform: scale(1.04);
+}
+
+
+/* Ajustes para tablets */
+
+@media (max-width: 1000px) {
+
+    /* Diminui os botões */
+
+    .botao-icone {
+        width: 85px;
+        height: 85px;
+    }
+
+    .botao-icone img {
+        width: 85px;
+        height: 85px;
+    }
+
+
+    /* Diminui as vidas */
+
+    .vidas img {
+        width: 75px;
+        height: 75px;
+    }
+
+
+    /* Ajusta o espaço superior do conteúdo */
+
+    .conteudo {
+        padding-top: 105px;
+    }
+
+
+    /* Ajusta a área de comparação */
+
+    .area-comparacao {
+        width: 95vw;
+
+        height: 340px;
+
+        grid-template-columns:
+            220px
+            65px
+            1fr;
+
+        gap: 15px;
+    }
+
+
+    /* Diminui o cartão antigo */
+
+    .cartao-antigo {
+        width: 215px;
+        height: 270px;
+    }
+
+
+    /* Diminui a imagem antiga */
+
+    .cartao-antigo img {
+        width: 170px;
+        height: 170px;
+    }
+
+
+    /* Ajusta a área das opções */
+
+    .opcoes {
+        min-height: 270px;
+
+        gap: 10px;
+    }
+
+
+    /* Diminui as imagens das opções */
+
+    .opcao img {
+        width: 110px;
+        height: 120px;
+    }
+
+
+    /* Diminui a área de conexão */
+
+    .conexao {
+        width: 65px;
+    }
+
+
+    /* Diminui os raios */
+
+    .raio {
+        width: 70px;
+    }
+}
+
+
+/* Ajustes para celulares */
+
+@media (max-width: 700px) {
+
+    /* Permite rolagem */
+
+    body {
+        overflow: auto;
+    }
+
+
+    /* Aumenta a altura disponível do jogo */
+
+    .jogo {
+        min-height: 780px;
+
+        overflow-y: auto;
+    }
+
+
+    /* Reposiciona os controles */
+
+    .topo {
+        top: 8px;
+        left: 8px;
+
+        gap: 4px;
+    }
+
+
+    /* Diminui os botões */
+
+    .botao-icone {
+        width: 65px;
+        height: 65px;
+    }
+
+    .botao-icone img {
+        width: 65px;
+        height: 65px;
+    }
+
+
+    /* Reposiciona as vidas */
+
+    .vidas {
+        top: 10px;
+        right: 8px;
+
+        gap: 2px;
+    }
+
+
+    /* Diminui as vidas */
+
+    .vidas img {
+        width: 52px;
+        height: 52px;
+    }
+
+
+    /* Ajusta o conteúdo para telas pequenas */
+
+    .conteudo {
+        min-height: 780px;
+
+        padding-top: 80px;
+
+        justify-content: flex-start;
+    }
+
+
+    /* Diminui a caixa da pergunta */
+
+    .pergunta-principal {
+        padding: 9px 15px;
+    }
+
+
+    /* Diminui o texto da pergunta */
+
+    .pergunta-principal p {
+        font-size: 15px;
+    }
+
+
+    /* Coloca a comparação em coluna */
+
+    .area-comparacao {
+        width: 95vw;
+
+        height: auto;
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 12px;
+    }
+
+
+    /* Diminui o cartão antigo */
+
+    .cartao-antigo {
+        width: 210px;
+        height: 230px;
+    }
+
+
+    /* Diminui a imagem antiga */
+
+    .cartao-antigo img {
+        width: 150px;
+        height: 150px;
+    }
+
+
+    /* Ajusta a conexão para ficar entre as áreas */
+
+    .conexao {
+        width: 100%;
+        height: 45px;
+    }
+
+
+    /* Ajusta o tamanho dos raios */
+
+    .raio {
+        width: 85px;
+    }
+
+
+    /* Ajusta o ângulo do raio superior */
+
+    .raio2 {
+        transform: rotate(-8deg);
+    }
+
+
+    /* Ajusta o ângulo do raio inferior */
+
+    .raio3 {
+        transform: rotate(8deg);
+    }
+
+
+    /* Ajusta a área moderna */
+
+    .area-moderno {
+        width: 95vw;
+    }
+
+
+    /* Ajusta as opções */
+
+    .opcoes {
+        min-height: 190px;
+
+        padding: 10px;
+
+        gap: 7px;
+    }
+
+
+    /* Diminui os botões das opções */
+
+    .opcao {
+        padding: 7px;
+    }
+
+
+    /* Diminui as imagens das opções */
+
+    .opcao img {
+        width: 80px;
+        height: 90px;
+    }
+
+
+    /* Diminui os nomes das opções */
+
+    .opcao span {
+        font-size: 10px;
+    }
+
+
+    /* Ajusta a dica */
+
+    .dica {
+        padding: 7px 12px;
+
+        font-size: 11px;
+    }
+}
+
+
+/* Ajustes para celulares pequenos */
+
+@media (max-width: 450px) {
+
+    /* Diminui ainda mais os botões */
+
+    .botao-icone {
+        width: 56px;
+        height: 56px;
+    }
+
+
+    .botao-icone img {
+        width: 56px;
+        height: 56px;
+    }
+
+
+    /* Diminui as vidas */
+
+    .vidas img {
+        width: 43px;
+        height: 43px;
+    }
+
+
+    /* Diminui as imagens das opções */
+
+    .opcao img {
+        width: 65px;
+        height: 75px;
+    }
+
+
+    /* Diminui os nomes das opções */
+
+    .opcao span {
+        font-size: 9px;
+    }
+}
+
+
+/* Reduz animações para usuários que preferem menos movimento */
+
+@media (prefers-reduced-motion: reduce) {
+
+    * {
+        animation-duration: 0.01ms !important;
+
+        animation-iteration-count: 1 !important;
+
+        transition-duration: 0.01ms !important;
+    }
+}

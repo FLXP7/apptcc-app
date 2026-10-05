@@ -1,0 +1,33 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+
+# Estado local do Android Studio e do compilador
+/.idea/
+/.kotlin/
+
+# Pacotes gerados, registros locais e credenciais
+*.apk
+*.aab
+*.log
+*.jks
+*.keystore
+keystore.properties
+signing.properties
+credentials.properties
+.env
+.env.*
+!.env.example
+!.env.sample
+local.properties

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+    <!-- Define os caracteres usados na página -->
+
+    <meta charset="UTF-8">
+
+
+    <!-- Faz a página se adaptar ao tamanho da tela -->
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+
+    <!-- Nome da página -->
+
+    <title>Complete a Palavra</title>
+
+
+    <!-- Importa o arquivo de estilos -->
+
+    <link
+        rel="stylesheet"
+        href="style.css"
+    >
+
+
+    <!-- Importa a fonte usada no jogo -->
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+</head>
+
+<body>
+
+
+    <!-- Área principal do jogo -->
+
+    <div id="game-container">
+
+
+        <!-- Barra superior com os controles -->
+
+        <header class="topo-controles">
+
+
+            <!-- Área com home, som e pontuação -->
+
+            <div class="controles-esquerda">
+
+
+                <!-- Botão para voltar à página inicial -->
+
+                <button
+                    id="homeBtn"
+                    class="btn-icone"
+                    aria-label="Voltar"
+                >
+
+                    <img
+                        src="img/home.png"
+                        alt="Home"
+                    >
+
+                </button>
+
+
+                <!-- Botão para repetir a orientação falada -->
+
+                <button
+                    id="somBtn"
+                    class="btn-icone"
+                    aria-label="Ouvir instrução novamente"
+                >
+
+                    <img
+                        src="img/somicone.png"
+                        alt="Som"
+                    >
+
+                </button>
+
+
+                <!-- Área que mostra a pontuação -->
+
+                <div class="pontuacao">
+
+
+                    <!-- Estrela da pontuação -->
+
+                    <span class="estrela">
+                        ★
+                    </span>
+
+
+                    <!-- Pontuação alterada pelo JavaScript -->
+
+                    <span id="pontos">
+                        0 pts
+                    </span>
+
+
+                </div>
+
+
+            </div>
+
+
+            <!-- Área que mostra as vidas -->
+
+            <div
+                id="vidas"
+                class="vidas-container"
+            >
+
+
+                <!-- Primeira vida -->
+
+                <img
+                    src="img/vida.png"
+                    alt="Vida"
+                    class="coracao"
+                >
+
+
+                <!-- Segunda vida -->
+
+                <img
+                    src="img/vida.png"
+                    alt="Vida"
+                    class="coracao"
+                >
+
+
+                <!-- Terceira vida -->
+
+                <img
+                    src="img/vida.png"
+                    alt="Vida"
+                    class="coracao"
+                >
+
+
+            </div>
+
+
+        </header>
+
+
+        <!-- Conteúdo principal do jogo -->
+
+        <main class="conteudo-jogo">
+
+
+            <!-- Caixa com a orientação da rodada -->
+
+            <div class="orientacao">
+
+
+                <!-- Texto alterado pelo JavaScript -->
+
+                <p id="orientacaoTexto">
+                    Observe a imagem e complete a palavra com R ou RR.
+                </p>
+
+
+            </div>
+
+
+            <!-- Área que mostra a imagem da palavra -->
+
+            <div class="imagem-container">
+
+
+                <!-- Imagem alterada pelo JavaScript -->
+
+                <img
+                    id="imagemPalavra"
+                    src="img/carro.png"
+                    alt="Imagem da palavra"
+                >
+
+
+            </div>
+
+
+            <!-- Palavra incompleta que será alterada durante o jogo -->
+
+            <div
+                id="palavra"
+                class="palavra"
+            >
+
+                CA<span class="espaco">__</span>O
+
+            </div>
+
+
+            <!-- Área com as opções de resposta -->
+
+            <div
+                id="opcoes"
+                class="opcoes"
+            >
+
+
+                <!-- Primeira opção -->
+
+                <button class="opcao">
+                    R
+                </button>
+
+
+                <!-- Segunda opção -->
+
+                <button class="opcao">
+                    RR
+                </button>
+
+
+            </div>
+
+
+        </main>
+
+
+        <!-- Janela mostrada após uma resposta -->
+
+        <div
+            id="mensagem"
+            class="mensagem"
+        >
+
+
+            <!-- Título alterado pelo JavaScript -->
+
+            <h2 id="tituloMensagem">
+                Muito bem!
+            </h2>
+
+
+            <!-- Texto alterado pelo JavaScript -->
+
+            <p id="textoMensagem">
+                Você completou a palavra corretamente!
+            </p>
+
+
+            <!-- Botão para continuar ou reiniciar -->
+
+            <button id="proximoBtn">
+                Continuar
+            </button>
+
+
+        </div>
+
+
+    </div>
+
+
+    <!-- Importa o código JavaScript do jogo -->
+
+    <script src="port2.js"></script>
+
+
+</body>
+
+</html>
