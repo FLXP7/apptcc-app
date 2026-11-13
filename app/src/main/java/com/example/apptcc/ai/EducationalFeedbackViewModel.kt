@@ -29,12 +29,17 @@ class EducationalFeedbackViewModel(
     private val repository: EducationalFeedbackRepository = DefaultEducationalFeedbackRepository()
 ) : ViewModel() {
 
+    private sealed interface CindyRequest {
+        data class Feedback(val payload: EducationalFeedbackRequest) : CindyRequest
+        data class Tip(val payload: CindyTipRequest) : CindyRequest
+    }
+
     private val _uiState = MutableStateFlow<CindyUiState>(CindyUiState.Idle)
     val uiState: StateFlow<CindyUiState> = _uiState.asStateFlow()
 
     private var activeJob: Job? = null
     private var lastToken: String? = null
-    private var lastRequest: EducationalFeedbackRequest? = null
+    private var lastRequest: CindyRequest? = null
 
     fun requestFeedback(
         token: String,
@@ -45,26 +50,46 @@ class EducationalFeedbackViewModel(
         errorsCount: Int = 0,
         timeSpentSeconds: Int = 0
     ) {
-        val request = EducationalFeedbackRequest(
-            childId = childId,
-            activityData = ActivityDataDto(
-                activityType = activityType,
-                score = score,
-                maxScore = maxScore,
-                errorsCount = errorsCount,
-                timeSpentSeconds = timeSpentSeconds
+        val request = CindyRequest.Feedback(
+            EducationalFeedbackRequest(
+                childId = childId,
+                activityData = ActivityDataDto(
+                    activityType = activityType,
+                    score = score,
+                    maxScore = maxScore,
+                    errorsCount = errorsCount,
+                    timeSpentSeconds = timeSpentSeconds
+                )
             )
         )
-        lastToken = token
-        lastRequest = request
-        executeFeedbackFetch(token, request)
+        send(request, token)
+    }
+
+    fun requestTip(
+        token: String,
+        childId: String,
+        childName: String,
+        schoolYear: String,
+        points: Int,
+        focus: String? = null
+    ) {
+        val request = CindyRequest.Tip(
+            CindyTipRequest(
+                childId = childId,
+                childName = childName,
+                schoolYear = schoolYear,
+                points = points,
+                focus = focus
+            )
+        )
+        send(request, token)
     }
 
     fun retry() {
         val token = lastToken ?: return
         val request = lastRequest ?: return
         Log.d("CindyAI", "tentando novamente a resposta da Cindy")
-        executeFeedbackFetch(token, request)
+        execute(token, request)
     }
 
     fun dismiss() {
@@ -72,12 +97,22 @@ class EducationalFeedbackViewModel(
         publish(CindyUiState.Idle)
     }
 
-    private fun executeFeedbackFetch(token: String, request: EducationalFeedbackRequest) {
+    private fun send(request: CindyRequest, token: String) {
+        lastToken = token
+        lastRequest = request
+        execute(token, request)
+    }
+
+    private fun execute(token: String, request: CindyRequest) {
         activeJob?.cancel()
         activeJob = viewModelScope.launch {
             publish(CindyUiState.Thinking)
             try {
-                repository.requestFeedback(token, request).fold(
+                val result = when (request) {
+                    is CindyRequest.Feedback -> repository.requestFeedback(token, request.payload)
+                    is CindyRequest.Tip -> repository.requestTip(token, request.payload)
+                }
+                result.fold(
                     onSuccess = { data ->
                         publish(
                             CindyUiState.Speaking(

@@ -2,7 +2,6 @@ package com.example.apptcc.ai
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -12,7 +11,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,11 +40,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -367,39 +362,6 @@ private fun CindyErrorContent(
 }
 
 @Composable
-private fun CindyAvatar(
-    emotion: CindyEmotion,
-    modifier: Modifier = Modifier,
-    thinking: Boolean = false
-) {
-    val transition = rememberInfiniteTransition(label = "cindyAvatar")
-    val pulse by transition.animateFloat(
-        initialValue = if (thinking) 0.94f else 1f,
-        targetValue = if (thinking) 1.07f else 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(900, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "cindyAvatarPulse"
-    )
-
-    Box(
-        modifier = modifier
-            .size(84.dp)
-            .scale(pulse)
-            .background(
-                brush = Brush.radialGradient(listOf(GameColors.Solar, GameColors.Lilac)),
-                shape = CircleShape
-            )
-            .border(3.dp, GameColors.Purple, CircleShape)
-            .semantics { contentDescription = emotion.avatarDescription },
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text = emotion.face, fontSize = 40.sp)
-    }
-}
-
-@Composable
 private fun CindyStars(starsEarned: Int) {
     val filledStars = starsEarned.coerceIn(1, 5)
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -414,23 +376,3 @@ private fun CindyStars(starsEarned: Int) {
         }
     }
 }
-
-private val CindyEmotion.face: String
-    get() = when (this) {
-        CindyEmotion.HAPPY -> "\uD83D\uDE0A"
-        CindyEmotion.EXCITED -> "\uD83E\uDD29"
-        CindyEmotion.PROUD -> "\uD83E\uDD73"
-        CindyEmotion.THINKING -> "\uD83D\uDC40"
-        CindyEmotion.SUPPORTIVE -> "\uD83E\uDD17"
-        CindyEmotion.CELEBRATING -> "\uD83C\uDF89"
-    }
-
-private val CindyEmotion.avatarDescription: String
-    get() = when (this) {
-        CindyEmotion.HAPPY -> "Cindy sorrindo"
-        CindyEmotion.EXCITED -> "Cindy muito animada"
-        CindyEmotion.PROUD -> "Cindy orgulhosa da conquista"
-        CindyEmotion.THINKING -> "Cindy pensando"
-        CindyEmotion.SUPPORTIVE -> "Cindy dando um abraço de apoio"
-        CindyEmotion.CELEBRATING -> "Cindy comemorando"
-    }

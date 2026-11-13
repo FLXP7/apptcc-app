@@ -5,6 +5,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import retrofit2.Response
 import java.io.IOException
 import java.net.SocketTimeoutException
 
@@ -12,6 +13,11 @@ interface EducationalFeedbackRepository {
     suspend fun requestFeedback(
         bearerToken: String,
         request: EducationalFeedbackRequest
+    ): Result<EducationalFeedbackDataDto>
+
+    suspend fun requestTip(
+        bearerToken: String,
+        request: CindyTipRequest
     ): Result<EducationalFeedbackDataDto>
 }
 
@@ -23,23 +29,34 @@ class DefaultEducationalFeedbackRepository(
     override suspend fun requestFeedback(
         bearerToken: String,
         request: EducationalFeedbackRequest
+    ): Result<EducationalFeedbackDataDto> =
+        execute("feedback", bearerToken) { header ->
+            apiService.fetchEducationalFeedback(header, request)
+        }
+
+    override suspend fun requestTip(
+        bearerToken: String,
+        request: CindyTipRequest
+    ): Result<EducationalFeedbackDataDto> =
+        execute("dica", bearerToken) { header -> apiService.fetchCindyTip(header, request) }
+
+    private suspend fun execute(
+        label: String,
+        bearerToken: String,
+        call: suspend (String) -> Response<EducationalFeedbackResponse>
     ): Result<EducationalFeedbackDataDto> = withContext(ioDispatcher) {
         try {
-            val formattedHeader = if (bearerToken.startsWith("Bearer ")) {
+            val header = if (bearerToken.startsWith("Bearer ")) {
                 bearerToken
             } else {
                 "Bearer $bearerToken"
             }
-
-            val response = apiService.fetchEducationalFeedback(
-                authorization = formattedHeader,
-                request = request
-            )
-
+            val response = call(header)
             val payload = response.body()
+
             Log.d(
                 "CindyAI",
-                "resposta HTTP ${response.code()} sucesso=${payload?.success} " +
+                "resposta $label HTTP ${response.code()} sucesso=${payload?.success} " +
                     "emotion=${payload?.data?.feedback?.emotionState ?: "-"}"
             )
 
@@ -51,7 +68,7 @@ class DefaultEducationalFeedbackRepository(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (timeout: SocketTimeoutException) {
-            Log.d("CindyAI", "timeout ao consultar Cindy")
+            Log.d("CindyAI", "timeout na resposta $label")
             Result.failure(
                 IOException(
                     "A Cindy estava acordando. Toque em tentar novamente para ver sua conquista!",
@@ -59,7 +76,7 @@ class DefaultEducationalFeedbackRepository(
                 )
             )
         } catch (networkError: IOException) {
-            Log.d("CindyAI", "falha de rede: ${networkError.message}")
+            Log.d("CindyAI", "falha de rede na resposta $label: ${networkError.message}")
             Result.failure(
                 IOException(
                     "Sem conexão no momento. Verifique a internet e tente novamente.",
@@ -67,7 +84,7 @@ class DefaultEducationalFeedbackRepository(
                 )
             )
         } catch (unexpected: Exception) {
-            Log.d("CindyAI", "erro inesperado: ${unexpected.message}")
+            Log.d("CindyAI", "erro inesperado na resposta $label: ${unexpected.message}")
             Result.failure(
                 IllegalStateException(
                     unexpected.message ?: "Ocorreu um erro ao carregar o feedback.",

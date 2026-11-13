@@ -8,8 +8,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.apptcc.ai.CindyFeedbackDialog
+import com.example.apptcc.ai.EducationalFeedbackViewModel
 import com.example.apptcc.ui.game.DefaultAuthRepository
 import com.example.apptcc.ui.game.GameAccountScreen
+import com.example.apptcc.ui.game.GameApi
 
 @Composable
 fun HomeRoute(
@@ -18,6 +21,8 @@ fun HomeRoute(
     onGameClick: (slug: String) -> Unit = {}
 ) {
     val state by homeViewModel.uiState.collectAsStateWithLifecycle()
+    val cindyViewModel: EducationalFeedbackViewModel = viewModel()
+    val cindyState by cindyViewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         homeViewModel.syncActiveChild(context)
@@ -56,7 +61,19 @@ fun HomeRoute(
                     onConfigClick = onConfigClick,
                     onGameClick = onGameClick,
                     onAvatarClick = { homeViewModel.setEditingAvatar(true) },
-                    schoolYear = state.schoolYear.ifBlank { active.schoolYear }
+                    schoolYear = state.schoolYear.ifBlank { active.schoolYear },
+                    onAskCindy = {
+                        val token = GameApi.token
+                        if (!token.isNullOrBlank()) {
+                            cindyViewModel.requestTip(
+                                token = token,
+                                childId = active.id,
+                                childName = state.childName.ifBlank { active.name },
+                                schoolYear = state.schoolYear.ifBlank { active.schoolYear },
+                                points = state.score
+                            )
+                        }
+                    }
                 )
             }
         }
@@ -69,5 +86,10 @@ fun HomeRoute(
                 onSaved = homeViewModel::setAvatar
             )
         }
+        CindyFeedbackDialog(
+            uiState = cindyState,
+            onRetry = cindyViewModel::retry,
+            onDismiss = cindyViewModel::dismiss
+        )
     }
 }

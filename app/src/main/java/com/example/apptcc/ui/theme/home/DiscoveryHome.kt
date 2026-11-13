@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.apptcc.R
+import com.example.apptcc.ai.CindyCompanionCard
 import com.example.apptcc.ui.theme.Baloo2FontFamily
 import com.example.apptcc.ui.theme.BricolageGrotesqueFontFamily
 import com.example.apptcc.ui.theme.ComicNeeFontFamily
@@ -37,7 +38,8 @@ import com.example.apptcc.ui.theme.GameColors
 
 @Composable
 fun HomeScreen(uiState: HomeUiState, onConfigClick: () -> Unit,
-               onGameClick: (String) -> Unit = {}, onAvatarClick: () -> Unit = {}, schoolYear: String = "") {
+               onGameClick: (String) -> Unit = {}, onAvatarClick: () -> Unit = {}, schoolYear: String = "",
+               onAskCindy: () -> Unit = {}) {
     var tab by rememberSaveable(uiState.childId) { mutableStateOf("inicio") }
     var selected by rememberSaveable(uiState.childId) { mutableStateOf<String?>(null) }
     var showScore by rememberSaveable(uiState.childId) { mutableStateOf(false) }
@@ -57,7 +59,7 @@ fun HomeScreen(uiState: HomeUiState, onConfigClick: () -> Unit,
         Box(Modifier.fillMaxSize().padding(padding)) {
             savedPages.SaveableStateProvider("${uiState.childId}/$tab") {
                 if (tab == "inicio") DiscoveryHome(uiState, schoolYear, onConfigClick, onAvatarClick,
-                    onGameClick, { showScore = true }, { selected = it; tab = "jogos" })
+                    onGameClick, { showScore = true }, { selected = it; tab = "jogos" }, onAskCindy)
                 else GamesCatalogScreen(uiState, onConfigClick, onGameClick, onAvatarClick, selected, schoolYear) { selected = it }
             }
         }
@@ -83,7 +85,8 @@ private fun AdventureNavItem(label: String, icon: ImageVector, selected: Boolean
 
 @Composable
 private fun DiscoveryHome(state: HomeUiState, year: String, onConfig: () -> Unit, onAvatar: () -> Unit,
-                          onGame: (String) -> Unit, onScore: () -> Unit, explore: (String?) -> Unit) {
+                          onGame: (String) -> Unit, onScore: () -> Unit, explore: (String?) -> Unit,
+                          onAskCindy: () -> Unit) {
     val category = state.categories.firstOrNull { it.title.contains("portug", ignoreCase = true) } ?: state.categories.firstOrNull()
     val section = state.sections.firstOrNull { it.categoryId == category?.id && it.cards.any { c -> c.enabled && c.slug != null } }
     val featured = section?.cards?.firstOrNull { it.enabled && it.slug != null }
@@ -92,6 +95,7 @@ private fun DiscoveryHome(state: HomeUiState, year: String, onConfig: () -> Unit
         item { HomeHeader(state.childName, onConfig, state.avatar, onAvatar, year) }
         item { DiscoveryWelcome(state.childName) }
         item { DiscoveryScore(state.score, onScore) }
+        item { CindyCompanionCard(onAsk = onAskCindy, modifier = Modifier.padding(horizontal = 20.dp)) }
         item {
             Row(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically) {

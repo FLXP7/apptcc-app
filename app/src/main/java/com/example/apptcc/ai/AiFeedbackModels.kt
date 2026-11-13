@@ -11,6 +11,15 @@ data class EducationalFeedbackRequest(
 )
 
 @Serializable
+data class CindyTipRequest(
+    @SerialName("childId") val childId: String,
+    @SerialName("childName") val childName: String,
+    @SerialName("schoolYear") val schoolYear: String,
+    @SerialName("points") val points: Int = 0,
+    @SerialName("focus") val focus: String? = null
+)
+
+@Serializable
 data class ActivityDataDto(
     @SerialName("activityType") val activityType: String,
     @SerialName("score") val score: Int,

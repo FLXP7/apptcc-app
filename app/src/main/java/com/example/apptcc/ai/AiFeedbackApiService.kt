@@ -18,6 +18,12 @@ interface AiFeedbackApiService {
         @Header("Authorization") authorization: String,
         @Body request: EducationalFeedbackRequest
     ): Response<EducationalFeedbackResponse>
+
+    @POST("api/ai/cindy-tip")
+    suspend fun fetchCindyTip(
+        @Header("Authorization") authorization: String,
+        @Body request: CindyTipRequest
+    ): Response<EducationalFeedbackResponse>
 }
 
 object AiFeedbackNetworkModule {
