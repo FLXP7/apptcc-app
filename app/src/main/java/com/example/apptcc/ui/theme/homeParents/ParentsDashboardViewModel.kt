@@ -33,21 +33,21 @@ class ParentsDashboardViewModel : ViewModel() {
 
             // Dados de progresso por matéria
             performanceTopics = listOf(
-                PerformanceTopicUi("Português", 0.70f, Color(0xFFCBE6B4)),
-                PerformanceTopicUi("Matemática", 0.45f, Color(0xFFFBCFE8)),
-                PerformanceTopicUi("Memória", 0.85f, Color(0xFFD8B4E2)),
-                PerformanceTopicUi("Escrita", 0.60f, Color(0xFFBEE3F8))
+                PerformanceTopicUi("Português", 0.70f, Color(0xFF22C55E)),
+                PerformanceTopicUi("Matemática", 0.45f, Color(0xFFF97316)),
+                PerformanceTopicUi("Memória", 0.85f, Color(0xFF8B5CF6)),
+                PerformanceTopicUi("Escrita", 0.60f, Color(0xFF3B82F6))
             ),
 
             // Registro de minutos de uso em cada dia da semana
             weeklyUsage = listOf(
-                DailyUsageUi("D", 45, Color(0xFFFF6B6B)),
-                DailyUsageUi("S", 120, Color(0xFFFF9233)),
-                DailyUsageUi("T", 60, Color(0xFFFFE066)),
-                DailyUsageUi("Q", 180, Color(0xFFA8E6CF)),
-                DailyUsageUi("Q", 210, Color(0xFF4D3DF5)),
-                DailyUsageUi("S", 90, Color(0xFFA8DADC)),
-                DailyUsageUi("S", 30, Color(0xFFD8B4E2))
+                DailyUsageUi("D", 45, Color(0xFFF97316)),
+                DailyUsageUi("S", 120, Color(0xFF3B82F6)),
+                DailyUsageUi("T", 60, Color(0xFF22C55E)),
+                DailyUsageUi("Q", 180, Color(0xFF8B5CF6)),
+                DailyUsageUi("Q", 210, Color(0xFF2563EB)),
+                DailyUsageUi("S", 90, Color(0xFF16A34A)),
+                DailyUsageUi("S", 30, Color(0xFFA855F7))
             ),
 
             // Informações do jogo com maior frequência de cliques

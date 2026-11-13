@@ -1,0 +1,19 @@
+/* Ajustes comuns para a área útil da WebView, inclusive em modo paisagem. */
+html, body { width: 100%; height: auto; min-height: 100%; overflow-x: hidden; overflow-y: auto; }
+body { min-height: 100dvh; }
+.app, #app { width: 100%; max-width: 960px; height: auto; min-height: calc(100dvh - 28px); margin-inline: auto; }
+header, .hud-bar, .hud-esquerda, .topbar { flex-wrap: wrap; gap: 8px; }
+.jogo-conteudo { flex: 1 0 auto; gap: 14px; }
+button { min-height: 44px; touch-action: manipulation; }
+button:focus-visible, [tabindex]:focus-visible { outline: 3px solid #6441bd; outline-offset: 3px; }
+.frag-chip.selected, .era-chip.selected { outline: 3px solid #6441bd; outline-offset: 3px; background: #eee7ff; }
+.overlay, #modal-overlay { overflow-y: auto; }
+.overlay-card, .modal-content { max-height: 90dvh; overflow-y: auto; }
+@media (max-width: 480px) {
+  body { padding: 10px; }
+  .btn-hud-icone img, .icone-vida { width: 36px; height: 36px; }
+  .pilula-pontos { padding: 6px 10px; font-size: 1rem; }
+  .hud-esquerda, .hud-vidas { gap: 6px; }
+  .palco { min-height: 170px; max-height: none; }
+  .indicadores, .linha-acoes { flex-wrap: wrap; gap: 8px; }
+}

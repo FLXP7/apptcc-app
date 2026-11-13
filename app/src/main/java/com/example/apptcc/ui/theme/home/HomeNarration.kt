@@ -7,14 +7,12 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
+import com.example.apptcc.ui.voice.ChildNarrator
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import java.util.Locale
 
 @Composable
 internal fun rememberHomeNarration(): HomeNarration {
@@ -43,23 +41,18 @@ internal class HomeNarration(context: Context) : DefaultLifecycleObserver {
     }
     private val focusRequest = if (Build.VERSION.SDK_INT >= 26) AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
         .setAudioAttributes(attributes).setOnAudioFocusChangeListener(focusListener).build() else null
-    private lateinit var tts: TextToSpeech
-    init {
-        tts = TextToSpeech(context.applicationContext) { status -> main.post {
+    private val narrator = ChildNarrator(context, attributes,
+        onReady = { available ->
             if (!closed) {
-                ready = status == TextToSpeech.SUCCESS && tts.setLanguage(Locale.forLanguageTag("pt-BR")) >= TextToSpeech.LANG_AVAILABLE
-                if (ready) { tts.setAudioAttributes(attributes); tts.setSpeechRate(.9f) }
-                else error = "A narração não está disponível neste aparelho."
+                ready = available
+                if (!available) error = "A voz em português não está disponível neste aparelho."
             }
-        } }
-        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(id: String?) = Unit
-            override fun onDone(id: String?) { main.post { if (!closed) stop() } }
-            @Deprecated("Android callback") override fun onError(id: String?) { main.post {
-                if (!closed) { error = "Não foi possível reproduzir. Tente novamente."; stop() }
-            } }
+        }, onComplete = { _, failed ->
+            if (!closed) {
+                if (failed) error = "Não foi possível reproduzir. Tente novamente."
+                stop()
+            }
         })
-    }
     @Suppress("DEPRECATION")
     fun toggle(text: String) {
         if (closed || !ready) return
@@ -68,16 +61,14 @@ internal class HomeNarration(context: Context) : DefaultLifecycleObserver {
             else audio.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
         if (focus != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { error = "O áudio está ocupado. Tente novamente."; return }
         error = null; speaking = true
-        if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "home-welcome") == TextToSpeech.ERROR) {
-            error = "Não foi possível reproduzir. Tente novamente."; stop()
-        }
+        narrator.speak(text, "home-welcome")
     }
     @Suppress("DEPRECATION")
     private fun stop() {
         if (closed) return
-        tts.stop(); speaking = false
+        narrator.stop(); speaking = false
         if (Build.VERSION.SDK_INT >= 26) audio.abandonAudioFocusRequest(focusRequest!!) else audio.abandonAudioFocus(focusListener)
     }
     override fun onPause(owner: LifecycleOwner) { stop() }
-    fun close() { if (!closed) { stop(); closed = true; ready = false; tts.shutdown() } }
+    fun close() { if (!closed) { stop(); closed = true; ready = false; narrator.close() } }
 }

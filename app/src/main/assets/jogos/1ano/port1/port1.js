@@ -63,13 +63,13 @@ const palavras = [
     {
         palavra: "CACHORRO",
         imagem: "img/cachorro.png",
-        silabas: ["CA", "CHO", "RRO"]
+        silabas: ["CA", "CHOR", "RO"]
     },
 
     {
         palavra: "VASSOURA",
         imagem: "img/vassoura.svg",
-        silabas: ["VA", "SSOU", "RA"]
+        silabas: ["VAS", "SOU", "RA"]
     }
 
 ];

@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio Geométrico - 4º Ano</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+            font-family: 'Nunito', 'Segoe UI', Tahoma, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background: url('images/fundobase.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            color: #2d3436;
+        }
+
+        /* HUD Superior */
+        #hud {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 28px;
+            z-index: 20;
+        }
+
+        .hud-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            outline: none;
+            padding: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s ease;
+        }
+
+        .icon-btn:hover {
+            transform: scale(1.08);
+        }
+
+        .icon-btn:active {
+            transform: scale(0.94);
+        }
+
+        .icon-btn img {
+            width: 54px;
+            height: 54px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .hud-pill {
+            background: #ffffff;
+            border-radius: 999px;
+            padding: 8px 24px 8px 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 20px;
+            color: #1f2427;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+        }
+
+        .hud-pill .star-icon {
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        .level-badge {
+            font-size: 14px;
+            background: #eef2f7;
+            padding: 2px 10px;
+            border-radius: 12px;
+            color: #636e72;
+            font-weight: 800;
+            margin-left: 4px;
+        }
+
+        .lives-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .life-heart {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            transition: filter 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .life-heart.lost {
+            filter: grayscale(1);
+            opacity: 0.25;
+            transform: scale(0.85);
+        }
+
+        /* Área de Jogo Full Screen */
+        #game-area {
+            width: 100%;
+            max-width: 1100px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            padding: 0 20px 14px 20px;
+            position: relative;
+        }
+
+        /* Banner de Instrução */
+        #mission-banner {
+            font-size: 17px;
+            font-weight: 800;
+            color: #24292e;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.94);
+            padding: 10px 24px;
+            border-radius: 20px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
+            max-width: 880px;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Silhueta da Estrutura (Telhado + Base) */
+        #target-structure {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 2px 0;
+        }
+
+        .slot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #94a3b8;
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(2px);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+            text-align: center;
+            color: #64748b;
+            font-weight: 800;
+        }
+
+        .slot-tri {
+            width: 220px;
+            height: 100px;
+            clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+            margin-bottom: 6px;
+            padding-top: 36px;
+            font-size: 13px;
+        }
+
+        .slot-rect {
+            width: 220px;
+            height: 85px;
+            border-radius: 16px;
+            font-size: 14px;
+            padding: 6px 12px;
+        }
+
+        .slot.drag-over,
+        .slot.slot-target-active {
+            background: #ffffff;
+            border-color: #0984e3;
+            border-style: solid;
+            box-shadow: 0 0 0 4px rgba(9, 132, 227, 0.25);
+            transform: scale(1.02);
+        }
+
+        .slot.filled {
+            border: 2px solid #2d3436;
+            border-style: solid;
+            font-weight: 900;
+            color: #1e293b;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Resumo da Medição */
+        #calc-summary {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            background: #1e293b;
+            color: #55efc4;
+            font-weight: 900;
+            font-size: 17px;
+            padding: 7px 22px;
+            border-radius: 14px;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+            letter-spacing: 0.5px;
+        }
+
+        #calc-summary span.separator {
+            color: #64748b;
+        }
+
+        /* Paleta de Peças Disponíveis */
+        #pieces-palette {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            max-width: 900px;
+            padding: 4px;
+        }
+
+        .piece-token {
+            cursor: grab;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .piece-token:active {
+            cursor: grabbing;
+        }
+
+        .piece-token.selected {
+            transform: translateY(-4px);
+        }
+
+        .token-rect {
+            width: 140px;
+            height: 58px;
+            border: 2px solid #2d3436;
+            border-radius: 14px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 800;
+            color: #1e293b;
+        }
+
+        .token-rect .val-tag {
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+        .token-tri {
+            width: 120px;
+            height: 68px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .token-tri svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.08));
+        }
+
+        .token-tri .tri-label {
+            position: relative;
+            z-index: 2;
+            margin-top: 18px;
+            font-size: 12px;
+            font-weight: 900;
+            text-align: center;
+            line-height: 1.1;
+            color: #1e293b;
+        }
+
+        .piece-token.selected .token-rect {
+            border-color: #0984e3;
+            box-shadow: 0 0 0 3px #0984e3, 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .piece-token.selected .token-tri svg polygon {
+            stroke: #0984e3;
+            stroke-width: 4;
+        }
+
+        /* Botões de Ação */
+        .action-row {
+            display: flex;
+            gap: 14px;
+            margin-top: 4px;
+        }
+
+        .btn-action {
+            padding: 10px 22px;
+            font-size: 15px;
+            font-weight: 900;
+            border: 2px solid #2d3436;
+            border-radius: 16px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #2d3436;
+            background: #ffffff;
+            color: #2d3436;
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #2d3436;
+        }
+
+        .btn-action:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #2d3436;
+        }
+
+        #btn-validate {
+            background: #2ed573;
+            color: #06441d;
+            border-color: #06441d;
+            box-shadow: 0 4px 0 #06441d;
+        }
+
+        #btn-validate:active {
+            box-shadow: 0 2px 0 #06441d;
+        }
+
+        #btn-reset {
+            background: #ff6b81;
+            color: #5c0f1c;
+            border-color: #5c0f1c;
+            box-shadow: 0 4px 0 #5c0f1c;
+        }
+
+        #btn-reset:active {
+            box-shadow: 0 2px 0 #5c0f1c;
+        }
+
+        #btn-hint {
+            background: #70a1ff;
+            color: #0c2b64;
+            border-color: #0c2b64;
+            box-shadow: 0 4px 0 #0c2b64;
+        }
+
+        #btn-hint:active {
+            box-shadow: 0 2px 0 #0c2b64;
+        }
+
+        /* Modal Sem Alert */
+        #modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(3px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        #modal-card {
+            background: #ffffff;
+            border: 3px solid #2d3436;
+            border-radius: 24px;
+            padding: 26px 30px;
+            text-align: center;
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.25);
+            max-width: 420px;
+            width: 90%;
+        }
+
+        #modal-card h3 {
+            margin: 0 0 10px;
+            font-size: 22px;
+            font-weight: 900;
+            color: #1e293b;
+        }
+
+        #modal-card p {
+            margin: 0 0 20px;
+            font-weight: 700;
+            color: #475569;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 768px) {
+            #hud {
+                padding: 10px 14px;
+            }
+            .icon-btn img {
+                width: 46px;
+                height: 46px;
+            }
+            .hud-pill {
+                font-size: 16px;
+                padding: 6px 16px 6px 12px;
+            }
+            .life-heart {
+                width: 38px;
+                height: 38px;
+            }
+            #mission-banner {
+                font-size: 14px;
+                padding: 8px 14px;
+            }
+            .slot-tri {
+                width: 170px;
+                height: 80px;
+                padding-top: 26px;
+                font-size: 11px;
+            }
+            .slot-rect {
+                width: 170px;
+                height: 68px;
+                font-size: 12px;
+            }
+            .token-rect {
+                width: 115px;
+                height: 50px;
+                font-size: 11px;
+            }
+            .token-tri {
+                width: 100px;
+                height: 55px;
+            }
+            .token-tri .tri-label {
+                font-size: 10px;
+                margin-top: 14px;
+            }
+            .btn-action {
+                font-size: 13px;
+                padding: 8px 14px;
+            }
+        }
+    </style>
+<link rel="stylesheet" href="../../fourth-year.css">
+</head>
+<body>
+
+    <!-- HUD Superior -->
+    <header id="hud">
+        <div class="hud-left">
+            <button class="icon-btn" id="btn-home" aria-label="Reiniciar o jogo">
+                <img src="images/home.png" alt="Início">
+            </button>
+            <button class="icon-btn" id="btn-sound" aria-label="Ouvir a missão e medidas">
+                <img src="images/somicone.png" alt="Áudio Leitor">
+            </button>
+            <div class="hud-pill">
+                <span class="star-icon">⭐</span>
+                <span><span id="score-val">0</span> pts</span>
+                <span class="level-badge" id="level-indicator">Fase 1</span>
+            </div>
+        </div>
+
+        <div class="lives-container" id="lives-box" aria-label="Vidas">
+            <img src="images/vida.png" alt="Coração" class="life-heart">
+            <img src="images/vida.png" alt="Coração" class="life-heart">
+            <img src="images/vida.png" alt="Coração" class="life-heart">
+        </div>
+    </header>
+
+    <!-- Área de Jogo -->
+    <main id="game-area">
+        <div id="mission-banner">Carregando missão geométrica...</div>
+
+        <div id="target-structure">
+            <div class="slot slot-tri" id="slot-top" data-type="tri">
+                <span>Encaixe o Telhado</span>
+            </div>
+            <div class="slot slot-rect" id="slot-base" data-type="rect">
+                <span>Encaixe a Base</span>
+            </div>
+        </div>
+
+        <div id="calc-summary">
+            <span>BASE: <b id="current-rect">0</b> m</span>
+            <span class="separator">|</span>
+            <span>TELHADO: <b id="current-tri">0</b> m</span>
+        </div>
+
+        <div id="pieces-palette"></div>
+
+        <div class="action-row">
+            <button class="btn-action" id="btn-reset">Trocar Peças</button>
+            <button class="btn-action" id="btn-hint">💡 Dica</button>
+            <button class="btn-action" id="btn-validate">Concluir Medição</button>
+        </div>
+
+        <div id="modal-overlay">
+            <div id="modal-card">
+                <h3 id="modal-title">Título</h3>
+                <p id="modal-msg">Mensagem explicativa.</p>
+                <button class="btn-action" id="btn-modal-next" style="background:#2ed573; color:#06441d;">Avançar ➜</button>
+            </div>
+        </div>
+    </main>
+
+    <script src="../../game-runtime.js"></script>
+<script src="../../game-session.js"></script>
+<script src="gm3.js"></script>
+</body>
+</html>

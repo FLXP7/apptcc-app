@@ -1,6 +1,8 @@
 # AppTcc / Ludiko — aplicativo Android
 
-Aplicativo educacional com cadastro de responsável e criança, avatar, catálogo por ano escolar, jogos locais e integração com a API Ludiko.
+Aplicativo educacional para crianças do **1º ao 5º ano do Ensino Fundamental**, com cadastro de responsável e criança, avatar, catálogo por ano escolar, jogos locais e integração com a API Ludiko.
+
+O cadastro e a edição de perfil aceitam somente essas cinco séries. Perfis antigos fora dessa faixa mantêm seus dados e precisam ter a série atualizada pelo responsável para acessar os jogos. A API também deve receber a atualização correspondente para aplicar a regra em todos os clientes.
 
 Este projeto reúne o estado atualizado do aplicativo, incluindo máscaras de cadastro, área do responsável, configurações, controle de reprodução dos jogos, avatar e categorias, página Início e a aba Jogos com mundos e carrosséis de aventuras.
 
@@ -43,3 +45,11 @@ Os testes instrumentados exigem emulador ou aparelho Android conectado. Os cená
 Na validação da aba Jogos em 4 de outubro de 2026, sete testes de interface passaram no Samsung SM_A556E, incluindo carrossel, busca, filtros, avatar, cartões desabilitados e fonte ampliada para 150%. Os testes verificam a interface do catálogo e a seleção do jogo; essa execução não representa uma nova validação de todas as fases ou dos sons.
 
 Os arquivos de atribuição dos sons permanecem junto aos recursos correspondentes, inclusive `app/src/main/assets/jogos/1ano/g3/audio/credits.json`.
+
+## Área do responsável e histórico semanal
+
+A área usa um PIN de quatro números. Na primeira configuração e na recuperação do PIN, o responsável confirma a senha da conta. A troca normal usa o PIN atual. O PIN fica protegido por hash no servidor; o app mantém apenas uma autorização temporária em memória. Ao sair da área, colocar o app em segundo plano ou após 15 minutos, é necessário entrar novamente. A API limita tentativas por conta.
+
+O histórico é individual por criança, com semanas de segunda a domingo no horário de Brasília. É possível consultar semanas anteriores, tempo por dia, acertos/erros, pontos ganhos, atividades concluídas e desempenho por matéria. A comparação usa a semana anterior e identifica quando a semana atual ainda está em andamento. Partidas são contabilizadas após encerramento e sincronização, na data do registro no servidor.
+
+O APK desta funcionalidade precisa da API atualizada com os endpoints de PIN e histórico semanal. Publicar a API antes de distribuir o novo aplicativo; versões anteriores precisarão atualizar para usar a área do responsável.

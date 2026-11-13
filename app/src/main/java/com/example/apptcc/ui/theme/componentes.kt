@@ -53,9 +53,10 @@ fun SelectionButton(
             Spacer(modifier = Modifier.width(16.dp))
             Text(
                 text = text,
-                color = Color(0xFF4A4A4A),
+                color = Color(0xFF1E293B),
+                fontFamily = Baloo2FontFamily,
                 fontSize = 22.sp,
-                fontWeight = FontWeight.Medium
+                fontWeight = FontWeight.SemiBold
             )
         }
     }

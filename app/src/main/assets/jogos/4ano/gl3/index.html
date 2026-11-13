@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O Palco de Luz e Sombras</title>
+<style>
+  :root {
+    --amarelo: #ffe27a;
+    --amarelo-escuro: #d4a720;
+    --coral: #ff9ea8;
+    --coral-escuro: #d66471;
+    --verde-ok: #3ddc84;
+    --verde-ok-escuro: #1d9954;
+    --lavanda: #cfb9ff;
+    --vermelho: #ff4757;
+    --tinta: #2c223b;
+    --tinta-suave: #625375;
+    --sombra-suave: 0 4px 14px rgba(0, 0, 0, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden; /* Elimina qualquer rolagem */
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    color: var(--tinta);
+    background: url('images/fundobase.jpeg') no-repeat center center fixed;
+    background-size: cover;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px 14px;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Fredoka', sans-serif;
+    margin: 0;
+  }
+
+  /* ---------- ESTRUTURA PRINCIPAL (100% viewport) ---------- */
+  .app {
+    width: 100%;
+    max-width: 860px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- HUD / BARRA SUPERIOR ---------- */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding-top: 4px;
+  }
+
+  .hud-esquerda {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn-hud-icone {
+    background: transparent;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s ease, filter 0.2s;
+  }
+  .btn-hud-icone:active {
+    transform: scale(0.9);
+  }
+  .btn-hud-icone img {
+    width: 54px;
+    height: 54px;
+    object-fit: contain;
+    display: block;
+  }
+  .btn-hud-icone.falando img {
+    animation: pulsoFala 1s infinite alternate;
+    filter: drop-shadow(0 0 8px rgba(255, 226, 122, 0.9));
+  }
+  @keyframes pulsoFala {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.12); }
+  }
+
+  /* Pílula de Pontuação idêntica à referência */
+  .pilula-pontos {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border-radius: 999px;
+    padding: 8px 20px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #333333;
+  }
+  .pilula-pontos .estrela-icone {
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+
+  /* Vidas à Direita */
+  .hud-vidas {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .icone-vida {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    transition: filter 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+  }
+  .icone-vida.perdida {
+    opacity: 0.25;
+    filter: grayscale(1);
+    transform: scale(0.85);
+  }
+
+  /* ---------- PROGRESSO DE FASES ---------- */
+  .barra-fases {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    margin-top: 2px;
+  }
+  .marcador-fase {
+    flex: 1;
+    height: 10px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.6);
+    overflow: hidden;
+    backdrop-filter: blur(4px);
+  }
+  .marcador-fase .preenchido {
+    height: 100%;
+    width: 0%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, var(--amarelo-escuro), var(--coral-escuro));
+    transition: width 0.4s ease;
+  }
+
+  /* ---------- CONTEÚDO INTEGRADO AO FUNDO ---------- */
+  .jogo-conteudo {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    gap: 6px;
+    width: 100%;
+    min-height: 0; /* Permite encolher adequadamente sem scroll */
+  }
+
+  .cabecalho-texto {
+    text-align: center;
+  }
+  .titulo-fase {
+    font-size: 1.1rem;
+    color: #432b5e;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.8);
+  }
+  .instrucao {
+    font-size: 0.95rem;
+    color: var(--tinta-suave);
+    font-weight: 600;
+    line-height: 1.25;
+    max-width: 680px;
+    margin: 2px auto 0;
+  }
+
+  /* PALCO */
+  .palco {
+    position: relative;
+    background:
+      radial-gradient(ellipse 65% 100% at 50% -15%, rgba(255, 226, 122, 0.55), transparent 65%),
+      linear-gradient(180deg, #372352, #1e1333);
+    border-radius: 24px;
+    border: 3px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 8px 24px rgba(45, 20, 65, 0.2);
+    padding: 14px 18px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 140px;
+    max-height: 170px;
+    overflow: hidden;
+  }
+  .cortina-lateral {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 14%;
+    background: linear-gradient(180deg, var(--coral-escuro), var(--coral));
+    z-index: 0;
+  }
+  .cortina-lateral.esquerda { left: 0; border-radius: 0 35px 35px 0; }
+  .cortina-lateral.direita { right: 0; border-radius: 35px 0 0 35px; }
+
+  .verso-frase {
+    position: relative;
+    z-index: 1;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 1.15rem;
+    text-align: center;
+    color: #fff8f0;
+    padding: 0 12%;
+    line-height: 1.35;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  }
+  .lacuna {
+    display: inline-flex;
+    min-width: 96px;
+    min-height: 36px;
+    padding: 2px 14px;
+    border: 2.5px dashed rgba(255, 255, 255, 0.7);
+    border-radius: 14px;
+    vertical-align: middle;
+    align-items: center;
+    justify-content: center;
+    margin: 0 4px;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .lacuna.preenchida {
+    border-style: solid;
+    border-color: var(--verde-ok);
+    background: rgba(61, 220, 132, 0.35);
+    color: #ffffff;
+  }
+  .lacuna.errada {
+    border-color: var(--vermelho);
+    background: rgba(255, 71, 87, 0.35);
+    animation: tremor 0.4s;
+  }
+  @keyframes tremor {
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+    100% { transform: translateX(0); }
+  }
+
+  .personagem {
+    position: relative;
+    z-index: 1;
+    font-size: 2.8rem;
+    cursor: pointer;
+    transition: transform 0.25s cubic-bezier(.4, 1.7, .5, 1);
+    filter: drop-shadow(0 6px 8px rgba(0,0,0,0.5));
+  }
+  .personagem.pular { transform: translateY(-16px) scale(1.08); }
+  .personagem.girar { transform: rotate(360deg); }
+  .personagem.abaixar { transform: translateY(8px) scaleY(0.85); }
+  .personagem.esticar { transform: scaleX(1.25); }
+  .personagem.zona-pose {
+    border: 2.5px dashed rgba(255, 255, 255, 0.45);
+    border-radius: 18px;
+    padding: 2px 12px;
+  }
+  .personagem.zona-pose.destaque {
+    border-color: var(--amarelo);
+    box-shadow: 0 0 0 4px rgba(255, 226, 122, 0.4);
+  }
+
+  /* SELEÇÃO DE ELEMENTOS INTERATIVOS */
+  .secao-interativa {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .grupo-opcoes {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .rotulo-secao {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.85rem;
+    color: var(--tinta-suave);
+    text-align: center;
+    font-weight: 600;
+  }
+
+  .rima {
+    padding: 8px 16px;
+    border-radius: 16px;
+    background: linear-gradient(160deg, #fff5d6, var(--amarelo));
+    color: #5c4300;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    box-shadow: 0 4px 0 var(--amarelo-escuro), 0 4px 10px rgba(0,0,0,0.08);
+    cursor: grab;
+    touch-action: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .rima.selecionada {
+    transform: translateY(-3px) scale(1.05);
+    box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px var(--amarelo-escuro);
+  }
+  .rima.arrastando { opacity: 0.4; }
+
+  .pose {
+    padding: 6px 14px;
+    border-radius: 16px;
+    font-size: 1.5rem;
+    background: linear-gradient(160deg, #ffe5e8, var(--coral));
+    box-shadow: 0 4px 0 var(--coral-escuro), 0 4px 10px rgba(0,0,0,0.08);
+    cursor: grab;
+    touch-action: none;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .pose.selecionada {
+    transform: translateY(-3px) scale(1.08);
+    box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px var(--coral-escuro);
+  }
+  .pose.arrastando { opacity: 0.4; }
+
+  /* BATIDAS DE RITMO */
+  .compasso-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .fileira-batidas {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+  .batida {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.7);
+    border: 3px solid var(--lavanda);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    transition: all 0.15s ease;
+    backdrop-filter: blur(4px);
+    position: relative;
+  }
+  .batida.alvo {
+    border-color: var(--coral-escuro);
+    background: #fff0f2;
+  }
+  .batida.alvo::after {
+    content: '★';
+    position: absolute;
+    top: -26px;
+    font-size: 1.1rem;
+    color: #e04f64;
+    font-weight: bold;
+  }
+  .batida.aceso {
+    background: linear-gradient(160deg, #fff3cf, var(--amarelo));
+    border-color: var(--amarelo-escuro);
+    transform: scale(1.2);
+    box-shadow: 0 0 0 5px rgba(255, 226, 122, 0.45);
+  }
+  .batida.aceso.alvo {
+    background: linear-gradient(160deg, #ffd9e0, var(--coral));
+    border-color: var(--coral-escuro);
+    box-shadow: 0 0 0 7px rgba(255, 179, 186, 0.55);
+  }
+
+  .btn-bater {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    padding: 10px 28px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(160deg, #fff3cf, var(--amarelo));
+    color: #5c4300;
+    box-shadow: 0 5px 0 var(--amarelo-escuro), 0 6px 12px rgba(0,0,0,0.1);
+    transition: transform 0.1s, box-shadow 0.1s;
+  }
+  .btn-bater:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 var(--amarelo-escuro);
+  }
+  .btn-bater:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-bater.acertou-pulso { animation: pulsoAcerto 0.35s; }
+  @keyframes pulsoAcerto {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  /* INDICADORES & AÇÕES */
+  .rodape-jogo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .indicadores {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.9rem;
+  }
+  .indicador {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    opacity: 0.35;
+    color: var(--tinta-suave);
+    font-weight: 600;
+  }
+  .indicador.ativo {
+    opacity: 1;
+    color: var(--verde-ok-escuro);
+    font-weight: 700;
+  }
+
+  .feedback {
+    text-align: center;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 0.95rem;
+    min-height: 1.3rem;
+    font-weight: 600;
+  }
+  .feedback.ok { color: var(--verde-ok-escuro); }
+  .feedback.erro { color: var(--coral-escuro); }
+
+  .linha-acoes {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+  button.acao {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 10px 24px;
+    border-radius: 18px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.15);
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  button.acao:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.15);
+  }
+  .btn-verificar { background: linear-gradient(160deg, #c8ffdf, var(--verde-ok)); color: #07381e; }
+  .btn-continuar { background: linear-gradient(160deg, #fff3cf, var(--amarelo)); color: #5c4300; }
+  .btn-reiniciar { background: rgba(255, 255, 255, 0.85); color: #523f66; box-shadow: 0 4px 0 #d9cde3; }
+
+  /* TELAS FINAIS */
+  .tela-fim {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 14px;
+  }
+  .tela-fim h2 { font-size: 2rem; color: #372352; }
+  .tela-fim p { font-size: 1.15rem; color: #55446a; font-weight: 600; max-width: 480px; }
+
+  .confete {
+    position: fixed;
+    top: -20px;
+    width: 10px;
+    height: 16px;
+    border-radius: 3px;
+    z-index: 1000;
+    pointer-events: none;
+    animation: cair linear forwards;
+  }
+  @keyframes cair {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0.1; }
+  }
+
+  @media (max-width: 600px) {
+    .btn-hud-icone img { width: 44px; height: 44px; }
+    .icone-vida { width: 38px; height: 38px; }
+    .pilula-pontos { font-size: 1.05rem; padding: 6px 14px; }
+    .verso-frase { font-size: 1rem; }
+    .personagem { font-size: 2.3rem; }
+    .batida { width: 38px; height: 38px; }
+    .rima { padding: 6px 12px; font-size: 0.9rem; }
+  }
+</style>
+<link rel="stylesheet" href="../../fourth-year.css">
+</head>
+<body>
+
+<div class="app" id="app"></div>
+
+<script src="../../game-runtime.js"></script>
+<script src="../../game-session.js"></script>
+<script src="gl3.js"></script>
+</body>
+</html>

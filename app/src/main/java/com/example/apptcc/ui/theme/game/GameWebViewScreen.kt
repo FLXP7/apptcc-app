@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.rounded.Pause
+import com.example.apptcc.ai.CindyFeedbackHost
 import com.example.apptcc.ui.theme.GameColors
 import com.example.apptcc.ui.theme.ComicNeeFontFamily
 import androidx.compose.ui.graphics.Color
@@ -131,8 +132,8 @@ fun GameWebViewScreen(gameSlug: String, onBack: () -> Unit,
     Scaffold(containerColor = GameColors.LilacSurface, topBar = {
         TopAppBar(title = {
             Column {
-                Text(game.title, fontFamily = ComicNeeFontFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                Text("Jogando com ${child!!.name}", fontSize = 14.sp, color = GameColors.Muted)
+                Text(game.title, fontFamily = com.example.apptcc.ui.theme.Baloo2FontFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                Text("Jogando com ${child!!.name}", fontFamily = com.example.apptcc.ui.theme.BricolageGrotesqueFontFamily, fontSize = 13.sp, color = GameColors.Muted)
             }
         }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White, titleContentColor = GameColors.Ink), navigationIcon = {
             GameHomeButton(onClick = { leave() }, enabled = !leaving)
@@ -154,8 +155,19 @@ fun GameWebViewScreen(gameSlug: String, onBack: () -> Unit,
                 }
             }
             if (submitted != null) {
-                GameResultPanel(submitted!!.getBoolean("concluido"), submitted!!.getInt("acertos"),
-                    submitted!!.getInt("erros"), savedScore, onBack = { leave() })
+                val result = submitted!!
+                val correct = result.getInt("acertos")
+                val errors = result.getInt("erros")
+                GameResultPanel(result.getBoolean("concluido"), correct, errors, savedScore, onBack = { leave() })
+                CindyFeedbackHost(
+                    requestKey = savedScore?.let { partidaId },
+                    token = GameApi.token,
+                    childId = child?.id,
+                    activityType = game.title,
+                    score = correct,
+                    maxScore = correct + errors,
+                    errorsCount = errors
+                )
             } else if (synchronized) {
                 if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                 Box(Modifier.fillMaxWidth().weight(1f)) {

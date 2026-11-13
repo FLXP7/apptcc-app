@@ -1,5 +1,6 @@
 package com.example.apptcc.ui.home
 
+import com.example.apptcc.ui.game.SchoolYears
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -39,6 +40,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.apptcc.R
 import com.example.apptcc.ui.game.ChildAvatar
+import com.example.apptcc.ui.theme.Baloo2FontFamily
+import com.example.apptcc.ui.theme.BricolageGrotesqueFontFamily
 import com.example.apptcc.ui.theme.ComicNeeFontFamily
 import com.example.apptcc.ui.theme.GameClayButton
 import com.example.apptcc.ui.theme.GameColors
@@ -65,23 +68,24 @@ fun GamesCatalogScreen(uiState: HomeUiState, onConfigClick: () -> Unit,
         item(key = "search") {
             OutlinedTextField(query, { query = it }, Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
                 singleLine = true, shape = RoundedCornerShape(20.dp),
-                placeholder = { Text("Encontrar uma brincadeira") },
-                leadingIcon = { Icon(Icons.Rounded.Search, null, tint = GameColors.AdultBlue) },
+                placeholder = { Text("Encontrar uma brincadeira", fontFamily = BricolageGrotesqueFontFamily) },
+                leadingIcon = { Icon(Icons.Rounded.Search, null, tint = GameColors.Purple) },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedContainerColor = GameColors.LilacSurface,
                     unfocusedContainerColor = GameColors.LilacSurface,
-                    unfocusedBorderColor = Color(0xFFE6D9F0)),
+                    focusedBorderColor = GameColors.Purple,
+                    unfocusedBorderColor = Color(0xFFDDD6FE)),
                 trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) {
-                    Icon(Icons.Rounded.Close, "Limpar busca")
+                    Icon(Icons.Rounded.Close, "Limpar busca", tint = GameColors.PurpleDepth)
                 } })
         }
         item(key = "categories") { GamesCategories(uiState.categories, categoryId, onCategoryChange) }
         if (filtered.isEmpty()) item(key = "empty") {
             Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Icon(Icons.Rounded.TravelExplore, null, Modifier.size(48.dp), tint = Color(0xFF78548B))
+                Icon(Icons.Rounded.TravelExplore, null, Modifier.size(48.dp), tint = GameColors.Purple)
                 AdventureTitle("Vamos explorar outro caminho?", size = 23)
-                Text("Nenhuma brincadeira encontrada. Tente outro nome ou escolha um mundo.", color = GameColors.Muted)
+                Text("Nenhuma brincadeira encontrada. Tente outro nome ou escolha um mundo.", color = GameColors.Muted, fontFamily = ComicNeeFontFamily, fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 GameClayButton("Mostrar todos os jogos", { query = ""; onCategoryChange(null) })
             }
         }
@@ -103,16 +107,16 @@ fun HomeHeader(name: String, onConfigClick: () -> Unit, avatar: ChildAvatar = Ch
             Box(contentAlignment = Alignment.Center) { AvatarBadge(avatar, 44.dp) }
         }
         Column(Modifier.weight(1f)) {
-            val year = if (schoolYear == "infantil") "EDUCAÇÃO INFANTIL" else schoolYear.replace("ano", "º ANO")
-            Text(if (year.isBlank()) "SUA AVENTURA" else "$year · SUA AVENTURA", color = GameColors.Muted,
-                fontSize = 10.sp, letterSpacing = .5.sp)
-            Text("Olá, $name!", color = GameColors.Ink, fontFamily = ComicNeeFontFamily,
+            val year = if (schoolYear.isBlank()) "" else SchoolYears.label(schoolYear).uppercase()
+            Text(if (year.isBlank()) "SUA AVENTURA" else "$year · SUA AVENTURA", color = GameColors.PurpleDepth,
+                fontFamily = BricolageGrotesqueFontFamily, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = .5.sp)
+            Text("Olá, $name!", color = GameColors.Ink, fontFamily = Baloo2FontFamily,
                 fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
         }
         Surface(onClick = onConfigClick, modifier = Modifier.size(50.dp), shape = RoundedCornerShape(18.dp),
-            color = Color(0xFFF2F8FA), shadowElevation = 1.dp) {
+            color = Color(0xFFEFF6FF), shadowElevation = 1.dp) {
             Box(contentAlignment = Alignment.Center) {
-                Icon(Icons.Rounded.Lock, "Área dos pais e configurações", tint = GameColors.Ink, modifier = Modifier.size(21.dp))
+                Icon(Icons.Rounded.Lock, "Área dos pais e configurações", tint = GameColors.BlueDepth, modifier = Modifier.size(22.dp))
             }
         }
     }
@@ -124,30 +128,30 @@ private fun GamesWelcome(state: HomeUiState) {
     val floating by transition.animateFloat(-3f, 3f,
         infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "flutuação")
     val available = state.sections.sumOf { section -> section.cards.count { it.enabled && it.slug != null } }
-    val rainbow = listOf(0xFFB34D63, 0xFFB46C2C, 0xFF96760B, 0xFF458753, 0xFF47829B, 0xFF8060A8, 0xFFA34B87)
-    Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(RoundedCornerShape(28.dp))
-        .background(Brush.verticalGradient(listOf(Color(0xFFF7F1FB), GameColors.Lilac)))) {
+    val rainbow = listOf(0xFF8B5CF6, 0xFFF97316, 0xFF22C55E, 0xFF3B82F6, 0xFF6D28D9, 0xFFEA580C, 0xFF16A34A)
+    Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp))
+        .background(Brush.verticalGradient(listOf(GameColors.LilacSurface, GameColors.Lilac)))) {
         GamesWelcomeDecoration(Modifier.matchParentSize())
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("PRÓXIMA PARADA: DIVERSÃO", color = Color(0xFF78548B), fontSize = 10.sp,
+                    Text("PRÓXIMA PARADA: DIVERSÃO", color = GameColors.PurpleDepth, fontFamily = BricolageGrotesqueFontFamily, fontSize = 10.sp,
                         fontWeight = FontWeight.Bold, letterSpacing = .6.sp)
                     Text(buildAnnotatedString {
                         "Ludiko!".forEachIndexed { index, letter -> withStyle(SpanStyle(color = Color(rainbow[index]))) { append(letter) } }
-                    }, fontFamily = ComicNeeFontFamily, fontWeight = FontWeight.Bold, fontSize = 37.sp, lineHeight = 40.sp)
-                    Text("Escolha seu mundo\ne embarque na aventura.", fontSize = 15.sp, lineHeight = 20.sp, color = GameColors.Ink)
+                    }, fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold, fontSize = 37.sp, lineHeight = 40.sp)
+                    Text("Escolha seu mundo\ne embarque na aventura.", fontFamily = ComicNeeFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp, lineHeight = 20.sp, color = GameColors.Ink)
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Image(painterResource(R.drawable.aluno_icon), null,
                         Modifier.width(74.dp).height(107.dp).offset(y = floating.dp))
-                    Box(Modifier.width(48.dp).height(6.dp).clip(CircleShape).background(Color(0xFF78548B).copy(alpha = .12f)))
+                    Box(Modifier.width(48.dp).height(6.dp).clip(CircleShape).background(GameColors.PurpleDepth.copy(alpha = .14f)))
                 }
             }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                AdventureStat("${state.score} pontos", Icons.Rounded.AutoAwesome, Color(0xFFFFF1C6), Color(0xFF80600C))
+                AdventureStat("${state.score} pontos", Icons.Rounded.AutoAwesome, Color(0xFFDCFCE7), Color(0xFF15803D))
                 AdventureStat(if (available == 1) "1 aventura" else "$available aventuras",
-                    Icons.Rounded.SportsEsports, Color.White.copy(alpha = .85f), Color(0xFF78548B))
+                    Icons.Rounded.SportsEsports, Color.White.copy(alpha = .9f), GameColors.PurpleDepth)
             }
         }
     }
@@ -157,8 +161,8 @@ private fun GamesWelcome(state: HomeUiState) {
 private fun AdventureStat(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color, ink: Color) {
     Row(Modifier.background(color, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Icon(icon, null, Modifier.size(17.dp), tint = ink)
-        Text(text, color = ink, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Icon(icon, null, Modifier.size(18.dp), tint = ink)
+        Text(text, color = ink, fontFamily = BricolageGrotesqueFontFamily, fontSize = 12.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -167,23 +171,23 @@ private fun GamesCategories(categories: List<CategoryItemUi>, selected: String?,
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             AdventureTitle("Escolha um mundo", Modifier.weight(1f), 23)
-            Icon(Icons.Rounded.Explore, null, Modifier.size(22.dp), tint = Color(0xFF78548B))
+            Icon(Icons.Rounded.Explore, null, Modifier.size(22.dp), tint = GameColors.Purple)
         }
         LazyRow(Modifier.selectableGroup(), contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(listOf(CategoryItemUi("Todos", Icons.Rounded.Apps, GameColors.Lilac, "")) + categories, key = { it.id }) { category ->
                 val active = selected.orEmpty() == category.id
                 val palette = gameWorldPalette(category.title)
-                Box(Modifier.padding(bottom = 4.dp).background(if (active) palette.depth else Color(0xFFECE5F0), RoundedCornerShape(20.dp))) {
+                Box(Modifier.padding(bottom = 4.dp).background(if (active) palette.depth else Color(0xFFEDE9FE), RoundedCornerShape(20.dp))) {
                     Row(Modifier.clip(RoundedCornerShape(20.dp))
                         .background(if (active) palette.tint else Color(0xFFFAF7FC))
-                        .border(1.dp, if (active) palette.depth else Color(0xFFE9E0EF), RoundedCornerShape(20.dp))
+                        .border(1.dp, if (active) palette.depth else Color(0xFFDDD6FE), RoundedCornerShape(20.dp))
                         .selectable(active, role = Role.Tab, onClick = { select(category.id.ifEmpty { null }) })
                         .heightIn(min = 54.dp).padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Icon(category.icon, null, tint = palette.ink, modifier = Modifier.size(24.dp))
-                        Text(category.title, color = GameColors.Ink, fontSize = 15.sp,
-                            fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
+                        Text(category.title, color = GameColors.Ink, fontFamily = BricolageGrotesqueFontFamily, fontSize = 15.sp,
+                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium)
                         if (active) Icon(Icons.Rounded.CheckCircle, null, tint = palette.ink, modifier = Modifier.size(18.dp))
                     }
                 }
@@ -201,10 +205,10 @@ private fun GamesWorld(section: ActivitySectionUi, category: CategoryItemUi?, nu
         Row(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(46.dp).background(palette.tint, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-                Icon(category?.icon ?: Icons.Rounded.Explore, null, Modifier.size(25.dp), tint = palette.ink)
+                Icon(category?.icon ?: Icons.Rounded.Explore, null, Modifier.size(24.dp), tint = palette.ink)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text("MUNDO ${number.toString().padStart(2, '0')}", color = palette.ink, fontSize = 10.sp,
+                Text("MUNDO ${number.toString().padStart(2, '0')}", color = palette.ink, fontFamily = BricolageGrotesqueFontFamily, fontSize = 10.sp,
                     fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                 AdventureTitle(section.title, size = 22)
             }
@@ -230,13 +234,13 @@ private fun GamesWorld(section: ActivitySectionUi, category: CategoryItemUi?, nu
                     verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
                         enabled = pager.currentPage > 0 && !pager.isScrollInProgress,
-                        modifier = Modifier.background(Color.White.copy(alpha = .8f), CircleShape)) {
+                        modifier = Modifier.background(Color.White.copy(alpha = .85f), CircleShape)) {
                         Icon(Icons.Rounded.ChevronLeft, "Aventura anterior em ${section.title}", tint = palette.ink)
                     }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Text("Aventura ${pager.currentPage + 1} de ${section.cards.size}", color = palette.ink,
-                            fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("position:${section.id}"))
+                            fontFamily = BricolageGrotesqueFontFamily, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("position:${section.id}"))
                         if (section.cards.size in 2..7) Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                             repeat(section.cards.size) { index ->
                                 Box(Modifier.size(width = if (index == pager.currentPage) 18.dp else 6.dp, height = 6.dp)
@@ -246,13 +250,13 @@ private fun GamesWorld(section: ActivitySectionUi, category: CategoryItemUi?, nu
                     }
                     IconButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
                         enabled = pager.currentPage < section.cards.lastIndex && !pager.isScrollInProgress,
-                        modifier = Modifier.background(Color.White.copy(alpha = .8f), CircleShape)) {
+                        modifier = Modifier.background(Color.White.copy(alpha = .85f), CircleShape)) {
                         Icon(Icons.Rounded.ChevronRight, "Próxima aventura em ${section.title}", tint = palette.ink)
                     }
                 }
                 Text(if (section.cards.size > 1) "Deslize os cartões para explorar" else "Uma nova descoberta espera por você",
                     Modifier.align(Alignment.CenterHorizontally).padding(horizontal = 20.dp, vertical = 12.dp),
-                    color = palette.ink, fontSize = 11.sp)
+                    color = palette.ink, fontFamily = ComicNeeFontFamily, fontWeight = FontWeight.Bold, fontSize = 12.sp)
             }
         }
     }
@@ -263,7 +267,7 @@ private fun GamesAdventureCard(card: ActivityCardUi, number: Int, palette: GameW
     val available = card.enabled && card.slug != null
     val play = { if (available) onGameClick(requireNotNull(card.slug)); Unit }
     Card(onClick = play, enabled = available, modifier = Modifier.fillMaxWidth().testTag("adventure:${card.slug ?: card.title}"),
-        shape = RoundedCornerShape(26.dp), border = BorderStroke(1.dp, palette.tint),
+        shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, palette.tint),
         colors = CardDefaults.cardColors(containerColor = Color.White, contentColor = GameColors.Ink,
             disabledContainerColor = Color(0xFFF4F4F4), disabledContentColor = GameColors.Muted),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)) {
@@ -271,19 +275,19 @@ private fun GamesAdventureCard(card: ActivityCardUi, number: Int, palette: GameW
             GameAdventureArtwork(card, palette, Modifier.fillMaxWidth().height(150.dp))
             Surface(Modifier.padding(12.dp), shape = RoundedCornerShape(12.dp), color = Color.White.copy(alpha = .94f)) {
                 Text("AVENTURA ${number.toString().padStart(2, '0')}", Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
-                    color = palette.ink, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = .6.sp)
+                    color = palette.ink, fontFamily = BricolageGrotesqueFontFamily, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = .6.sp)
             }
         }
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             AdventureTitle(card.title, size = 24)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(if (available) Icons.Rounded.AutoAwesome else Icons.Rounded.Lock, null, Modifier.size(16.dp), tint = palette.ink)
-                Text(if (available) gameAdventureCaption(card.title) else "Em breve", color = GameColors.Muted, fontSize = 12.sp,
+                Icon(if (available) Icons.Rounded.AutoAwesome else Icons.Rounded.Lock, null, Modifier.size(18.dp), tint = palette.ink)
+                Text(if (available) gameAdventureCaption(card.title) else "Em breve", color = GameColors.Muted,
+                    fontFamily = ComicNeeFontFamily, fontWeight = FontWeight.Bold, fontSize = 13.sp,
                     modifier = Modifier.weight(1f))
             }
             GameClayButton(if (available) "Brincar" else "Em breve", play,
-                Modifier.testTag("play:${card.slug ?: card.title}")
-                    .background(if (available) GameColors.BlueDepth else Color(0xFFDDE3E8), RoundedCornerShape(20.dp)),
+                Modifier.testTag("play:${card.slug ?: card.title}"),
                 enabled = available, showPlay = available)
         }
     }

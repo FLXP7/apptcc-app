@@ -1,0 +1,66 @@
+package com.example.apptcc.ai
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class EducationalFeedbackRequest(
+    @SerialName("childId") val childId: String,
+    @SerialName("activityData") val activityData: ActivityDataDto,
+    @SerialName("customSystemInstruction") val customSystemInstruction: String? = null
+)
+
+@Serializable
+data class ActivityDataDto(
+    @SerialName("activityType") val activityType: String,
+    @SerialName("score") val score: Int,
+    @SerialName("maxScore") val maxScore: Int,
+    @SerialName("errorsCount") val errorsCount: Int = 0,
+    @SerialName("timeSpentSeconds") val timeSpentSeconds: Int = 0
+)
+
+@Serializable
+data class EducationalFeedbackResponse(
+    @SerialName("success") val success: Boolean,
+    @SerialName("data") val data: EducationalFeedbackDataDto? = null,
+    @SerialName("error") val error: AiApiErrorDto? = null
+)
+
+@Serializable
+data class EducationalFeedbackDataDto(
+    @SerialName("interactionId") val interactionId: String,
+    @SerialName("childId") val childId: String,
+    @SerialName("feedback") val feedback: EducationalFeedbackContentDto,
+    @SerialName("generatedAt") val generatedAt: String
+)
+
+@Serializable
+data class EducationalFeedbackContentDto(
+    @SerialName("cindyMessage") val cindyMessage: String = "",
+    @SerialName("encouragementBadge") val encouragementBadge: String = "",
+    @SerialName("nextStepTip") val nextStepTip: String = "",
+    @SerialName("emotionState") val emotionState: String = "HAPPY",
+    @SerialName("starsEarned") val starsEarned: Int = 3
+)
+
+@Serializable
+data class AiApiErrorDto(
+    @SerialName("code") val code: String = "",
+    @SerialName("message") val message: String = ""
+)
+
+enum class CindyEmotion {
+    HAPPY,
+    EXCITED,
+    PROUD,
+    THINKING,
+    SUPPORTIVE,
+    CELEBRATING;
+
+    companion object {
+        fun from(raw: String?): CindyEmotion {
+            val normalized = raw?.trim()?.uppercase() ?: return HAPPY
+            return entries.firstOrNull { it.name == normalized } ?: HAPPY
+        }
+    }
+}

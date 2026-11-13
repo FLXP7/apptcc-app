@@ -3,6 +3,7 @@ import java.net.URI
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -67,11 +68,12 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
+    implementation("androidx.compose.material:material-icons-extended:1.6.0")
     implementation("androidx.navigation:navigation-compose:2.7.7")
-
-    dependencies {
-        implementation("androidx.compose.material:material-icons-extended:1.6.0")
-        implementation("androidx.navigation:navigation-compose:2.7.7")
-        implementation("io.coil-kt:coil-compose:2.6.0")
-    }
+    implementation("io.coil-kt:coil-compose:2.6.0")
+    implementation("androidx.security:security-crypto:1.0.0")
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.kotlinx.serialization)
+    implementation(libs.okhttp)
+    implementation(libs.kotlinx.serialization.json)
 }

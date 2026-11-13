@@ -136,29 +136,5 @@
     "script": "mission-engine.js",
     "mission": true,
     "hook": "window.qa={total:config.questions.length,targets(right){const i=config.questions[index].answer;return [document.querySelectorAll('.choice')[right?i:(i+1)%config.questions[index].choices.length]]},next(){return document.querySelector('.primary:not([hidden])')},lives(){return lives}};"
-  },
-  {
-    "path": "6ano/missao-6/index.html",
-    "script": "mission-engine.js",
-    "mission": true,
-    "hook": "window.qa={total:config.questions.length,targets(right){const i=config.questions[index].answer;return [document.querySelectorAll('.choice')[right?i:(i+1)%config.questions[index].choices.length]]},next(){return document.querySelector('.primary:not([hidden])')},lives(){return lives}};"
-  },
-  {
-    "path": "7ano/missao-7/index.html",
-    "script": "mission-engine.js",
-    "mission": true,
-    "hook": "window.qa={total:config.questions.length,targets(right){const i=config.questions[index].answer;return [document.querySelectorAll('.choice')[right?i:(i+1)%config.questions[index].choices.length]]},next(){return document.querySelector('.primary:not([hidden])')},lives(){return lives}};"
-  },
-  {
-    "path": "8ano/missao-8/index.html",
-    "script": "mission-engine.js",
-    "mission": true,
-    "hook": "window.qa={total:config.questions.length,targets(right){const i=config.questions[index].answer;return [document.querySelectorAll('.choice')[right?i:(i+1)%config.questions[index].choices.length]]},next(){return document.querySelector('.primary:not([hidden])')},lives(){return lives}};"
-  },
-  {
-    "path": "9ano/missao-9/index.html",
-    "script": "mission-engine.js",
-    "mission": true,
-    "hook": "window.qa={total:config.questions.length,targets(right){const i=config.questions[index].answer;return [document.querySelectorAll('.choice')[right?i:(i+1)%config.questions[index].choices.length]]},next(){return document.querySelector('.primary:not([hidden])')},lives(){return lives}};"
   }
 ]

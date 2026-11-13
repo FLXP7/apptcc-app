@@ -1,5 +1,6 @@
 package com.example.apptcc.ui.theme
 
+import com.example.apptcc.ui.game.SchoolYears
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.*
@@ -24,7 +25,7 @@ fun ChildSettingsScreen(onBack: () -> Unit, onChoose: () -> Unit, onParent: () -
         val child = GameApi.child
         child?.let { AvatarBadge(it.avatar, 64.dp) }
         Text(child?.name ?: "Escolha um perfil", style = MaterialTheme.typography.titleLarge)
-        child?.let { Text(if (it.schoolYear == "infantil") "Educação infantil" else it.schoolYear.replace("ano", "º ano")) }
+        child?.let { Text(SchoolYears.label(it.schoolYear)) }
         DesignSettingsItem("Trocar ou adicionar criança", Icons.Rounded.Refresh, onClick = onChoose)
         DesignSettingsItem("Área do responsável", Icons.Rounded.Lock, onClick = onParent)
         Text("Nome, série, acesso aos jogos e limite de tempo são ajustados pelo responsável, com a senha da conta.", style = MaterialTheme.typography.bodyMedium)

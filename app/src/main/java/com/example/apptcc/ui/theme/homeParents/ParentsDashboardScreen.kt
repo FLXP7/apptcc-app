@@ -25,8 +25,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val SoftBlueHeader = Color(0xFFBBDBE8)
-private val Ink = Color(0xFF2D3748)
+private val SoftBlueHeader = Color(0xFFD6E8FF)
+private val Ink = Color(0xFF1E293B)
 private val LightDivider = Color(0xFFE2E8F0)
 private val MutedGray = Color(0xFFEDF2F7)
 
@@ -51,6 +51,7 @@ fun ParentsDashboardScreen(uiState: ParentsDashboardUiState, onConfigClick: () -
                     Text(
                         text = "Olá, ${uiState.parentName}",
                         color = Ink,
+                        fontFamily = com.example.apptcc.ui.theme.BricolageGrotesqueFontFamily,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.align(Alignment.CenterStart)
@@ -73,9 +74,10 @@ fun ParentsDashboardScreen(uiState: ParentsDashboardUiState, onConfigClick: () -
                 Text(
                     text = "Vamos ver como sua\ncriança está se saindo?",
                     color = Ink,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Normal,
-                    lineHeight = 26.sp,
+                    fontFamily = com.example.apptcc.ui.theme.Baloo2FontFamily,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    lineHeight = 28.sp,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 24.dp, vertical = 24.dp),
@@ -199,6 +201,7 @@ private fun DashboardSectionTitle(title: String) {
     Text(
         text = title,
         color = Ink,
+        fontFamily = com.example.apptcc.ui.theme.BricolageGrotesqueFontFamily,
         fontSize = 16.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(horizontal = 24.dp, vertical = 14.dp)

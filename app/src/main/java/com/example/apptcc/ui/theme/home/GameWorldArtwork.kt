@@ -35,22 +35,22 @@ internal data class GameWorldPalette(val tint: Color, val surface: Color, val de
 
 internal fun gameWorldPalette(title: String): GameWorldPalette = when {
     title.contains("portug", true) || title.contains("letra", true) ->
-        GameWorldPalette(Color(0xFFBDE0EB), Color(0xFFEAF6FA), Color(0xFF80AFC0), Color(0xFF3D697B))
+        GameWorldPalette(Color(0xFFBFDBFE), Color(0xFFEFF6FF), Color(0xFF3B82F6), Color(0xFF1D4ED8))
     title.contains("matem", true) || title.contains("número", true) ->
-        GameWorldPalette(Color(0xFFCBE6B4), Color(0xFFF2F8EB), Color(0xFF9ABA7D), Color(0xFF486A32))
+        GameWorldPalette(Color(0xFFBBF7D0), Color(0xFFF0FDF4), Color(0xFF22C55E), Color(0xFF15803D))
     title.contains("conto", true) || title.contains("história", true) ->
-        GameWorldPalette(Color(0xFFE0CCEF), Color(0xFFF7F1FB), Color(0xFFB698CE), Color(0xFF78548B))
+        GameWorldPalette(Color(0xFFDDD6FE), Color(0xFFF5F3FF), Color(0xFF8B5CF6), Color(0xFF6D28D9))
     title.contains("gerais", true) || title.contains("mundo", true) ->
-        GameWorldPalette(Color(0xFFFADDD0), Color(0xFFFFF4EB), Color(0xFFD7AA97), Color(0xFF8D5343))
-    else -> GameWorldPalette(Color(0xFFE0CCEF), Color(0xFFF7F1FB), Color(0xFFB698CE), Color(0xFF78548B))
+        GameWorldPalette(Color(0xFFFED7AA), Color(0xFFFFF7ED), Color(0xFFF97316), Color(0xFFC2410C))
+    else -> GameWorldPalette(Color(0xFFDDD6FE), Color(0xFFF5F3FF), Color(0xFF8B5CF6), Color(0xFF6D28D9))
 }
 
 @Composable
 internal fun GamesWelcomeDecoration(modifier: Modifier) {
     Canvas(modifier) {
         drawCircle(Color.White.copy(alpha = .25f), size.width * .34f, Offset(size.width * .94f, size.height * .68f))
-        sparkle(Offset(size.width * .8f, size.height * .12f), 7.dp.toPx(), Color(0xFFB99ACB))
-        sparkle(Offset(size.width * .92f, size.height * .35f), 5.dp.toPx(), Color(0xFFD8BA6B))
+        sparkle(Offset(size.width * .8f, size.height * .12f), 7.dp.toPx(), Color(0xFF8B5CF6))
+        sparkle(Offset(size.width * .92f, size.height * .35f), 5.dp.toPx(), Color(0xFFF97316))
         drawCircle(Color.White.copy(alpha = .6f), 3.dp.toPx(), Offset(size.width * .69f, size.height * .63f))
     }
 }

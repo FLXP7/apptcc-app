@@ -33,18 +33,18 @@ fun KidsScreen(onEntrarClick: () -> Unit, onComecarClick: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height((viewportHeight - 320.dp).coerceAtLeast(100.dp)))
             Text("O lugar perfeito para\naprender e se divertir", textAlign = TextAlign.Center,
-                color = Color(0xFF2D3748), fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Medium)
+                color = Color(0xFF1E293B), fontFamily = Baloo2FontFamily, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(24.dp))
             Button(onClick = onEntrarClick, modifier = Modifier.width(220.dp).heightIn(min = 56.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF2D3748)),
-                shape = RoundedCornerShape(50.dp), elevation = ButtonDefaults.buttonElevation(4.dp)) {
-                Text("Entrar", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                colors = ButtonDefaults.buttonColors(containerColor = IdentidadeLaranja, contentColor = Color.White),
+                shape = RoundedCornerShape(28.dp), elevation = ButtonDefaults.buttonElevation(4.dp)) {
+                Text("Entrar", fontFamily = Baloo2FontFamily, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(16.dp))
             Button(onClick = onComecarClick, modifier = Modifier.width(220.dp).heightIn(min = 56.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = RoxoPrincipal, contentColor = Color(0xFF2D3748)),
-                shape = RoundedCornerShape(50.dp), elevation = ButtonDefaults.buttonElevation(4.dp)) {
-                Text("Criar conta", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                colors = ButtonDefaults.buttonColors(containerColor = IdentidadeRoxo, contentColor = Color.White),
+                shape = RoundedCornerShape(28.dp), elevation = ButtonDefaults.buttonElevation(4.dp)) {
+                Text("Criar conta", fontFamily = Baloo2FontFamily, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(24.dp))
         }

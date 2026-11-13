@@ -1,21 +1,105 @@
 package com.example.apptcc.ui.theme
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.example.apptcc.R
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.apptcc.ui.game.GameApi
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
+
+class PasswordRecoveryViewModel : ViewModel() {
+    var email by mutableStateOf("")
+    var code by mutableStateOf("")
+    var newPassword by mutableStateOf("")
+    var confirmPassword by mutableStateOf("")
+    var step by mutableStateOf(1)
+    var busy by mutableStateOf(false)
+    var attempted by mutableStateOf(false)
+    var infoMessage by mutableStateOf<String?>(null)
+    var error by mutableStateOf<String?>(null)
+    var completed by mutableStateOf(false)
+
+    val validEmail: Boolean
+        get() = android.util.Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches()
+
+    fun sendCode() {
+        if (busy) return
+        attempted = true
+        if (!validEmail) return
+        busy = true
+        error = null
+        infoMessage = null
+        viewModelScope.launch {
+            try {
+                infoMessage = GameApi.requestPasswordReset(email)
+                attempted = false
+                step = 2
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                error = e.message ?: "Não foi possível enviar o código. Tente novamente."
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    fun confirmReset() {
+        if (busy || completed) return
+        attempted = true
+        if (!validEmail || !validRecoveryCode(code) || !validPassword(newPassword) || newPassword != confirmPassword) return
+        busy = true
+        error = null
+        viewModelScope.launch {
+            try {
+                infoMessage = GameApi.confirmPasswordReset(email, code, newPassword)
+                newPassword = ""
+                confirmPassword = ""
+                completed = true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                error = e.message ?: "Não foi possível redefinir a senha. Confira o código."
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    fun goToCodeStep() {
+        attempted = true
+        if (!validEmail) return
+        attempted = false
+        error = null
+        step = 2
+    }
+
+    fun backToEmailStep() {
+        if (busy) return
+        attempted = false
+        error = null
+        infoMessage = null
+        step = 1
+    }
+}
 
 @Composable
 fun EsqueciSenhaScreen(
@@ -23,106 +107,124 @@ fun EsqueciSenhaScreen(
     onNavigateToCreate: () -> Unit,
     onSuccessDismiss: () -> Unit
 ) {
-    // Guarda o texto que o usuário digita no campo de email
-    var email by remember { mutableStateOf("") }
+    val state: PasswordRecoveryViewModel = viewModel()
+    BackHandler(enabled = state.busy || state.step == 2) {
+        if (!state.busy && state.step == 2) state.backToEmailStep()
+    }
 
-    // Controla se o pop-up de sucesso deve aparecer na tela
-    var showSuccessDialog by remember { mutableStateOf(false) }
+    val title = if (state.step == 1) "Recuperar\nsua senha" else "Digite o código\ne a nova senha"
+    val subtitle = if (state.step == 1) {
+        "Informe o e-mail da conta do responsável para receber um código de 6 números."
+    } else {
+        "Enviamos um código válido por 15 minutos para ${state.email.trim()}."
+    }
 
-    // Cores do formulário centralizadas
-    val azulDestaque = Color(0xFF7BA8B7)
-    val azulBordaApagada = Color(0xFFBDE0EB)
-    val cinzaTexto = Color.Gray
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color.White)
-            .padding(24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+    AccountLayout(
+        title = title,
+        subtitle = subtitle,
+        onBack = { if (state.step == 2) state.backToEmailStep() else onBack() },
+        busy = state.busy
     ) {
+        if (state.infoMessage != null && !state.completed) {
+            Surface(color = Color(0xFFEAF4F7), shape = RoundedCornerShape(12.dp)) {
+                Text(
+                    text = state.infoMessage.orEmpty(),
+                    modifier = Modifier.fillMaxWidth().padding(14.dp),
+                    color = Color(0xFF2D3748)
+                )
+            }
+        }
 
-        Spacer(modifier = Modifier.height(60.dp))
-
-        // Logotipo do aplicativo
-        Image(
-            painter = painterResource(id = R.drawable.titulo2),
-            contentDescription = "Ludiko Logo",
-            modifier = Modifier
-                .width(220.dp)
-                .height(80.dp)
-        )
-
-        Spacer(modifier = Modifier.height(40.dp))
-
-        // Texto de instrução
-        Text(
-            text = "Insira um email para receber o código de recuperação",
-            textAlign = TextAlign.Center,
-            color = Color.DarkGray,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Medium
-        )
-
-        Spacer(modifier = Modifier.height(40.dp))
-
-        // Campo para digitar o E-mail
-        OutlinedTextField(
-            value = email,
-            onValueChange = { email = it },
-            label = { Text("Email", color = cinzaTexto) },
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(12.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = azulDestaque,
-                unfocusedBorderColor = azulBordaApagada,
-                focusedLabelColor = azulDestaque,
-                cursorColor = azulDestaque
+        if (state.step == 1) {
+            AccountField(
+                value = state.email,
+                onChange = { state.email = it; state.error = null },
+                label = "E-mail do responsável",
+                type = KeyboardType.Email,
+                enabled = !state.busy,
+                last = true,
+                error = if (state.attempted && !state.validEmail) "Informe um e-mail válido." else null,
+                onDone = state::sendCode
             )
-        )
-
-        Spacer(modifier = Modifier.height(40.dp))
-
-        // Botão de envio
-        Button(
-            onClick = {
-                // Só abre o pop-up se o usuário digitou alguma coisa
-                if (email.isNotBlank()) {
-                    showSuccessDialog = true
-                }
-            },
-            modifier = Modifier
-                .width(200.dp)
-                .height(56.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = azulBordaApagada),
-            shape = RoundedCornerShape(28.dp),
-            elevation = ButtonDefaults.buttonElevation(4.dp)
-        ) {
-            Text(
-                text = "Enviar",
-                color = Color.DarkGray,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Bold
+            AccountError(state.error)
+            AccountAction("Enviar código por e-mail", state.busy, state::sendCode)
+            RoundedActionButton(
+                onClick = state::goToCodeStep,
+                enabled = !state.busy,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Já tenho um código de 6 números")
+            }
+            RoundedActionButton(
+                onClick = onNavigateToCreate,
+                enabled = !state.busy,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Ainda não tenho conta · Criar conta")
+            }
+        } else {
+            AccountField(
+                value = state.code,
+                onChange = { state.code = it.filter(Char::isDigit).take(6); state.error = null },
+                label = "Código de 6 números",
+                type = KeyboardType.NumberPassword,
+                enabled = !state.busy,
+                hint = "Confira sua caixa de entrada e o spam.",
+                error = if (state.attempted && !validRecoveryCode(state.code)) "Digite os 6 números enviados por e-mail." else null
             )
+            AccountField(
+                value = state.newPassword,
+                onChange = { state.newPassword = it; state.error = null },
+                label = "Nova senha",
+                password = true,
+                enabled = !state.busy,
+                hint = "Pelo menos 8 caracteres.",
+                error = if (state.attempted && !validPassword(state.newPassword)) "Use pelo menos 8 caracteres (até 72 bytes)." else null
+            )
+            AccountField(
+                value = state.confirmPassword,
+                onChange = { state.confirmPassword = it; state.error = null },
+                label = "Confirmar nova senha",
+                password = true,
+                enabled = !state.busy,
+                last = true,
+                error = if (state.attempted && state.confirmPassword != state.newPassword) "As senhas precisam ser iguais." else null,
+                onDone = state::confirmReset
+            )
+            AccountError(state.error)
+            AccountAction("Salvar nova senha", state.busy, state::confirmReset)
+            RoundedActionButton(
+                onClick = state::sendCode,
+                enabled = !state.busy,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Reenviar código por e-mail")
+            }
+            RoundedActionButton(
+                onClick = state::backToEmailStep,
+                enabled = !state.busy,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Trocar e-mail")
+            }
         }
     }
 
-    // Janela flutuante de sucesso
-    if (showSuccessDialog) {
+    if (state.completed) {
         AlertDialog(
-            onDismissRequest = { showSuccessDialog = false },
+            onDismissRequest = {},
             confirmButton = {
                 TextButton(
                     onClick = {
-                        showSuccessDialog = false
-                        onSuccessDismiss() // Executa a ação recebida por parâmetro (ex: voltar para tela de login)
+                        state.completed = false
+                        onSuccessDismiss()
                     }
                 ) {
-                    Text("OK", color = azulDestaque)
+                    Text("Ir para o login")
                 }
             },
-            title = { Text("Sucesso!") },
-            text = { Text("E-mail de recuperação enviado com sucesso para: $email") },
+            title = { Text("Senha atualizada!") },
+            text = { Text(state.infoMessage ?: "Sua senha foi redefinida com sucesso. Entre com a nova senha.") },
             shape = RoundedCornerShape(16.dp),
             containerColor = Color.White
         )

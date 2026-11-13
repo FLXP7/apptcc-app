@@ -1,20 +1,28 @@
 package com.example.apptcc.ui.game
 
 import android.app.DatePickerDialog
+import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.example.apptcc.ui.theme.*
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.apptcc.ui.home.AvatarBadge
+import com.example.apptcc.ui.theme.*
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -32,143 +40,347 @@ fun birthDateIso(input: String): String? {
     } catch (_: Exception) { null }
 }
 
-private fun yearLabel(value: String) = if (value == "infantil") "Educação infantil" else value.replace("ano", "º ano")
+private fun yearLabel(value: String) = SchoolYears.label(value)
 
-class AccountProfilesViewModel : ViewModel() {
-    val creating = mutableStateOf(false)
-    val name = mutableStateOf("")
-    val birth = mutableStateOf("")
-    val year = mutableStateOf("")
-    val expanded = mutableStateOf(false)
-    val email = mutableStateOf("")
-    val password = mutableStateOf("")
-    val children = mutableStateOf<List<GameChild>?>(null)
-    val busy = mutableStateOf(false)
-    val attempted = mutableStateOf(false)
-    val error = mutableStateOf<String?>(null)
-    val ready = mutableStateOf<GameChild?>(null)
+data class ProfilesUiState(
+    val authenticated: Boolean = false,
+    val creating: Boolean = false,
+    val name: String = "",
+    val birth: String = "",
+    val year: String = "",
+    val email: String = "",
+    val password: String = "",
+    val children: List<GameChild>? = null,
+    val busy: Boolean = false,
+    val attempted: Boolean = false,
+    val error: String? = null,
+    val ready: GameChild? = null
+)
+
+class AccountProfilesViewModel(
+    private val repository: AuthRepository = DefaultAuthRepository
+) : ViewModel() {
+    private val _state = MutableStateFlow(ProfilesUiState(authenticated = repository.isAuthenticated))
+    val state: StateFlow<ProfilesUiState> = _state.asStateFlow()
+
+    fun initialize(requiredChildId: String?) {
+        val authenticated = repository.isAuthenticated
+        _state.update { it.copy(authenticated = authenticated) }
+        if (authenticated && _state.value.children == null && !_state.value.busy) {
+            loadProfiles(requiredChildId)
+        }
+    }
+
+    fun loadProfiles(requiredChildId: String?) {
+        if (_state.value.busy) return
+        _state.update { it.copy(busy = true, error = null, authenticated = repository.isAuthenticated) }
+        viewModelScope.launch {
+            try {
+                val list = repository.profiles()
+                _state.update {
+                    it.copy(
+                        authenticated = true,
+                        children = list,
+                        creating = list.isEmpty() && requiredChildId == null
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update { it.copy(error = e.message, authenticated = repository.isAuthenticated) }
+            } finally {
+                _state.update { it.copy(busy = false) }
+            }
+        }
+    }
+
+    fun onEmailChange(value: String) = _state.update { it.copy(email = value, error = null) }
+    fun onPasswordChange(value: String) = _state.update { it.copy(password = value, error = null) }
+    fun onNameChange(value: String) = _state.update { it.copy(name = value, error = null) }
+    fun onBirthChange(value: String) = _state.update { it.copy(birth = registrationDigits(value, 8), error = null) }
+    fun onYearChange(value: String) = _state.update { it.copy(year = value, error = null) }
+    fun startCreating() = _state.update { it.copy(creating = true, attempted = false, error = null) }
+    fun cancelCreating() = _state.update { it.copy(creating = false, error = null) }
+    fun consumeReady() = _state.update { it.copy(ready = null) }
+
+    fun submitLogin(requiredChildId: String?) {
+        val current = _state.value
+        if (current.busy) return
+        if (current.email.isBlank() || current.password.isEmpty()) {
+            _state.update { it.copy(error = "Informe seu e-mail e sua senha.") }
+            return
+        }
+        _state.update { it.copy(busy = true, error = null) }
+        viewModelScope.launch {
+            try {
+                val list = repository.login(current.email, current.password)
+                _state.update {
+                    it.copy(
+                        authenticated = true,
+                        children = list,
+                        password = "",
+                        creating = list.isEmpty() && requiredChildId == null
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update { it.copy(error = e.message) }
+            } finally {
+                _state.update { it.copy(busy = false) }
+            }
+        }
+    }
+
+    fun submitCreateChild() {
+        val current = _state.value
+        if (current.busy) return
+        _state.update { it.copy(attempted = true, error = null) }
+        val date = birthDateIso(current.birth)
+        if (current.name.trim().length !in 1..100 || date == null || !SchoolYears.supports(current.year)) return
+        _state.update { it.copy(busy = true) }
+        viewModelScope.launch {
+            try {
+                val created = repository.createChild(current.name, date, current.year)
+                repository.selectChild(created)
+                _state.update { it.copy(ready = created) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update { it.copy(error = e.message) }
+            } finally {
+                _state.update { it.copy(busy = false) }
+            }
+        }
+    }
+
+    fun selectProfile(context: Context, selected: GameChild) {
+        if (_state.value.busy) return
+        _state.update { it.copy(busy = true, error = null) }
+        viewModelScope.launch {
+            try {
+                val score = repository.syncChild(context.applicationContext, selected)
+                _state.update { it.copy(ready = selected.copy(score = score)) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _state.update { it.copy(error = e.message) }
+            } finally {
+                _state.update { it.copy(busy = false) }
+            }
+        }
+    }
+
+    fun logout() {
+        repository.logout()
+        _state.value = ProfilesUiState(authenticated = false)
+    }
 }
 
 @Composable
-fun GameAccountScreen(onReady: (GameChild) -> Unit, onBack: () -> Unit, requiredChildId: String? = null,
-                      onCreateAccount: (() -> Unit)? = null) {
-    val state: AccountProfilesViewModel = viewModel()
-    var creating by state.creating
-    var name by state.name
-    var birth by state.birth
-    var year by state.year
-    var expanded by state.expanded
-    var email by state.email
-    var password by state.password
-    var children by state.children
-    var busy by state.busy
-    var attempted by state.attempted
-    var error by state.error
-    val scope = state.viewModelScope
+fun GameAccountScreen(
+    onReady: (GameChild) -> Unit,
+    onBack: () -> Unit,
+    requiredChildId: String? = null,
+    onCreateAccount: (() -> Unit)? = null,
+    viewModel: AccountProfilesViewModel = viewModel()
+) {
+    val ui by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val applicationContext = context.applicationContext
-    LaunchedEffect(state.ready.value) { state.ready.value?.let { onReady(it); state.ready.value = null } }
-    val back = { if (!busy) { if (creating && !children.isNullOrEmpty()) creating = false else onBack() } }
-    BackHandler { back() }
-    suspend fun loadProfiles() {
-        busy = true; error = null
-        try { children = GameApi.profiles(); if (children!!.isEmpty() && requiredChildId == null) creating = true }
-        catch (e: CancellationException) { throw e }
-        catch (e: Exception) { error = e.message }
-        finally { busy = false }
-    }
-    LaunchedEffect(Unit) { if (GameApi.token != null && children == null && !busy) scope.launch { loadProfiles() } }
-    val authenticated = GameApi.token != null
-    val form = authenticated && creating && requiredChildId == null
-    AccountLayout(if (form) "Quem vai descobrir\no mundo com a gente?" else if (authenticated) "Hora de brincar." else "Vamos guardar\nsuas conquistas.",
-        if (form) "Sua conta está pronta. Agora, crie o perfil da criança para encontrar os jogos da série dela."
-        else if (authenticated) "Escolha um perfil para continuar de onde parou."
-        else "Peça ao responsável para entrar e escolher quem vai jogar.", onBack = back, step = if (form) 3 else null, busy = busy) {
-        if (!authenticated) {
-            AccountField(email, { email = it }, "E-mail do responsável", type = KeyboardType.Email, enabled = !busy)
-            AccountField(password, { password = it }, "Senha", password = true, enabled = !busy)
-            AccountError(error)
-            AccountAction("Entrar", busy) {
-                if (email.isBlank() || password.isEmpty()) { error = "Informe seu e-mail e sua senha." }
-                else scope.launch {
-                    busy = true; error = null
-                    try { children = GameApi.login(email, password); password = ""; creating = children!!.isEmpty() && requiredChildId == null }
-                    catch (e: CancellationException) { throw e }
-                    catch (e: Exception) { error = e.message }
-                    finally { busy = false }
-                }
-            }
-            if (onCreateAccount != null) RoundedActionButton(onClick = onCreateAccount, enabled = !busy) { Text("Criar conta do responsável") }
-        } else if (children == null) {
-            if (busy) CircularProgressIndicator() else {
-                AccountError(error)
-                AccountAction("Tentar novamente") { scope.launch { loadProfiles() } }
-            }
-        } else if (form) {
-            AccountField(name, { name = it }, "Nome da criança", enabled = !busy,
-                error = if (attempted && name.trim().length !in 1..100) "Informe o nome, com até 100 caracteres." else null)
-            AccountField(birth, { birth = registrationDigits(it, 8) }, "Data de nascimento", type = KeyboardType.Number, enabled = !busy,
-                transformation = RegistrationDateMask,
-                hint = "Dia/mês/ano · Ex.: 15/03/2018", error = if (attempted && birthDateIso(birth) == null) "Informe uma data válida, anterior ou igual a hoje." else null)
-            RoundedActionButton(enabled = !busy, onClick = {
-                val calendar = Calendar.getInstance()
-                birthDateIso(birth)?.let { calendar.time = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).parse(it)!! }
-                DatePickerDialog(context, { _, y, m, d -> birth = String.format(Locale.ROOT, "%02d%02d%04d", d, m + 1, y) },
-                    calendar.get(Calendar.YEAR), calendar.get(Calendar.MONTH), calendar.get(Calendar.DAY_OF_MONTH)).apply {
-                    datePicker.maxDate = System.currentTimeMillis()
-                    show()
-                }
-            }) { Text("Escolher no calendário") }
-            Text("Em qual série a criança está?", style = MaterialTheme.typography.titleSmall)
-            Box {
-                OutlinedButton(onClick = { expanded = true }, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                    Text(if (year.isEmpty()) "Selecionar série escolar" else yearLabel(year))
-                }
-                DropdownMenu(expanded, { expanded = false }) {
-                    (listOf("infantil") + (1..9).map { "${it}ano" }).forEach { option ->
-                        DropdownMenuItem(text = { Text(yearLabel(option)) }, onClick = { year = option; expanded = false })
-                    }
-                }
-            }
-            if (attempted && year.isEmpty()) Text("Selecione a série escolar.", color = MaterialTheme.colorScheme.error)
-            Text("A série ajuda a mostrar atividades adequadas ao momento de aprendizado.", style = MaterialTheme.typography.bodySmall)
-            AccountError(error)
-            AccountAction("Salvar perfil e começar", busy) {
-                attempted = true
-                val date = birthDateIso(birth)
-                if (name.trim().length in 1..100 && date != null && year.isNotEmpty()) scope.launch {
-                    busy = true; error = null
-                    try { val created = GameApi.createChild(name, date, year); GameApi.child = created; state.ready.value = created }
-                    catch (e: CancellationException) { throw e }
-                    catch (e: Exception) { error = e.message }
-                    finally { busy = false }
-                }
-            }
-            if (!children.isNullOrEmpty()) RoundedActionButton(onClick = { creating = false }, enabled = !busy) { Text("Voltar aos perfis") }
-        } else {
-            val available = children!!.filter { requiredChildId == null || it.id == requiredChildId }
-            if (available.isEmpty()) Text("Entre com a conta do responsável pela criança desta partida.")
-            available.forEach { selected ->
-                OutlinedButton(enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp), onClick = {
-                    scope.launch {
-                        busy = true; error = null
-                        try { val score = GameApi.sync(applicationContext, selected); state.ready.value = selected.copy(score = score) }
-                        catch (e: CancellationException) { throw e }
-                        catch (e: Exception) { error = e.message }
-                        finally { busy = false }
-                    }
-                }) { Row(Modifier.fillMaxWidth(), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    AvatarBadge(selected.avatar)
-                    Spacer(Modifier.width(12.dp))
-                    Column { Text(selected.name, style = MaterialTheme.typography.titleMedium); Text(yearLabel(selected.schoolYear)) }
-                } }
-            }
-            AccountError(error)
-            if (busy) CircularProgressIndicator()
-            if (requiredChildId == null) RoundedActionButton(enabled = !busy, onClick = { creating = true; attempted = false; error = null }) { Text("+ Adicionar outra criança") }
+    LaunchedEffect(ui.ready) {
+        ui.ready?.let {
+            onReady(it)
+            viewModel.consumeReady()
         }
-        if (authenticated) RoundedActionButton(enabled = !busy, onClick = {
-            GameApi.logout(); children = null; creating = false; password = ""; error = null; attempted = false
-        }) { Text("Sair desta conta") }
+    }
+    LaunchedEffect(requiredChildId) {
+        viewModel.initialize(requiredChildId)
+    }
+    val back = {
+        if (!ui.busy) {
+            if (ui.creating && !ui.children.isNullOrEmpty()) viewModel.cancelCreating() else onBack()
+        }
+    }
+    BackHandler { back() }
+    val form = ui.authenticated && ui.creating && requiredChildId == null
+    AccountLayout(
+        if (form) "Quem vai descobrir\no mundo com a gente?" else if (ui.authenticated) "Hora de brincar." else "Vamos guardar\nsuas conquistas.",
+        if (form) "Sua conta está pronta. Agora, crie o perfil da criança para encontrar os jogos da série dela."
+        else if (ui.authenticated) "Escolha um perfil para continuar de onde parou."
+        else "Peça ao responsável para entrar e escolher quem vai jogar.",
+        onBack = back,
+        step = if (form) 3 else null,
+        busy = ui.busy
+    ) {
+        when {
+            !ui.authenticated -> LoginPromptSection(
+                email = ui.email,
+                password = ui.password,
+                busy = ui.busy,
+                error = ui.error,
+                onEmailChange = viewModel::onEmailChange,
+                onPasswordChange = viewModel::onPasswordChange,
+                onSubmit = { viewModel.submitLogin(requiredChildId) },
+                onCreateAccount = onCreateAccount
+            )
+            ui.children == null -> if (ui.busy) CircularProgressIndicator() else {
+                AccountError(ui.error)
+                AccountAction("Tentar novamente") { viewModel.loadProfiles(requiredChildId) }
+            }
+            form -> CreateChildSection(
+                ui = ui,
+                onNameChange = viewModel::onNameChange,
+                onBirthChange = viewModel::onBirthChange,
+                onYearChange = viewModel::onYearChange,
+                onSubmit = viewModel::submitCreateChild,
+                onCancel = viewModel::cancelCreating
+            )
+            else -> ProfilesListSection(
+                children = ui.children.orEmpty(),
+                requiredChildId = requiredChildId,
+                busy = ui.busy,
+                error = ui.error,
+                onSelect = { viewModel.selectProfile(context, it) },
+                onAddChild = viewModel::startCreating
+            )
+        }
+        if (ui.authenticated) {
+            RoundedActionButton(enabled = !ui.busy, onClick = viewModel::logout) {
+                Text("Sair desta conta")
+            }
+        }
+    }
+}
+
+@Composable
+private fun LoginPromptSection(
+    email: String,
+    password: String,
+    busy: Boolean,
+    error: String?,
+    onEmailChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onSubmit: () -> Unit,
+    onCreateAccount: (() -> Unit)?
+) {
+    AccountField(email, onEmailChange, "E-mail do responsável", type = KeyboardType.Email, enabled = !busy)
+    AccountField(password, onPasswordChange, "Senha", password = true, enabled = !busy)
+    AccountError(error)
+    AccountAction("Entrar", busy, onSubmit)
+    if (onCreateAccount != null) {
+        RoundedActionButton(onClick = onCreateAccount, enabled = !busy) {
+            Text("Criar conta do responsável")
+        }
+    }
+}
+
+@Composable
+private fun CreateChildSection(
+    ui: ProfilesUiState,
+    onNameChange: (String) -> Unit,
+    onBirthChange: (String) -> Unit,
+    onYearChange: (String) -> Unit,
+    onSubmit: () -> Unit,
+    onCancel: () -> Unit
+) {
+    val context = LocalContext.current
+    var expanded by remember { mutableStateOf(false) }
+    AccountField(
+        ui.name,
+        onNameChange,
+        "Nome da criança",
+        enabled = !ui.busy,
+        error = if (ui.attempted && ui.name.trim().length !in 1..100) "Informe o nome, com até 100 caracteres." else null
+    )
+    AccountField(
+        ui.birth,
+        onBirthChange,
+        "Data de nascimento",
+        type = KeyboardType.Number,
+        enabled = !ui.busy,
+        transformation = RegistrationDateMask,
+        hint = "Dia/mês/ano · Ex.: 15/03/2018",
+        error = if (ui.attempted && birthDateIso(ui.birth) == null) "Informe uma data válida, anterior ou igual a hoje." else null
+    )
+    RoundedActionButton(
+        enabled = !ui.busy,
+        onClick = {
+            val calendar = Calendar.getInstance()
+            birthDateIso(ui.birth)?.let { calendar.time = SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).parse(it)!! }
+            DatePickerDialog(
+                context,
+                { _, y, m, d -> onBirthChange(String.format(Locale.ROOT, "%02d%02d%04d", d, m + 1, y)) },
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+            ).apply {
+                datePicker.maxDate = System.currentTimeMillis()
+                show()
+            }
+        }
+    ) { Text("Escolher no calendário") }
+    Text("Em qual série a criança está?", style = MaterialTheme.typography.titleSmall)
+    Box {
+        OutlinedButton(
+            onClick = { expanded = true },
+            enabled = !ui.busy,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+        ) {
+            Text(if (ui.year.isEmpty()) "Selecionar série escolar" else yearLabel(ui.year))
+        }
+        DropdownMenu(expanded, { expanded = false }) {
+            SchoolYears.options.forEach { option ->
+                DropdownMenuItem(
+                    text = { Text(yearLabel(option)) },
+                    onClick = { onYearChange(option); expanded = false }
+                )
+            }
+        }
+    }
+    if (ui.attempted && !SchoolYears.supports(ui.year)) {
+        Text(SchoolYears.guidance, color = MaterialTheme.colorScheme.error)
+    }
+    Text("Atividades para crianças do 1º ao 5º ano do Ensino Fundamental.", style = MaterialTheme.typography.bodySmall)
+    AccountError(ui.error)
+    AccountAction("Salvar perfil e começar", ui.busy, onSubmit)
+    if (!ui.children.isNullOrEmpty()) {
+        RoundedActionButton(onClick = onCancel, enabled = !ui.busy) { Text("Voltar aos perfis") }
+    }
+}
+
+@Composable
+private fun ProfilesListSection(
+    children: List<GameChild>,
+    requiredChildId: String?,
+    busy: Boolean,
+    error: String?,
+    onSelect: (GameChild) -> Unit,
+    onAddChild: () -> Unit
+) {
+    val available = remember(children, requiredChildId) {
+        children.filter { requiredChildId == null || it.id == requiredChildId }
+    }
+    if (available.isEmpty()) Text("Entre com a conta do responsável pela criança desta partida.")
+    available.forEach { selected ->
+        OutlinedButton(
+            enabled = !busy,
+            shape = RoundedCornerShape(20.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
+            onClick = { onSelect(selected) }
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                AvatarBadge(selected.avatar)
+                Spacer(Modifier.width(12.dp))
+                Column {
+                    Text(selected.name, style = MaterialTheme.typography.titleMedium)
+                    Text(yearLabel(selected.schoolYear))
+                }
+            }
+        }
+    }
+    AccountError(error)
+    if (busy) CircularProgressIndicator()
+    if (requiredChildId == null) {
+        RoundedActionButton(enabled = !busy, onClick = onAddChild) { Text("+ Adicionar outra criança") }
     }
 }

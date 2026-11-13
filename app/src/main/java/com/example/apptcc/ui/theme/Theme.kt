@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 fun AppTccTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = AccountColors,
+        typography = Typography,
         content = content
     )
 }

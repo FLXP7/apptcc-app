@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>O Detector de Notícias Cósmicas</title>
+<style>
+  :root{
+    --amarelo:#ffe27a;
+    --amarelo-escuro:#c9962c;
+    --coral:#ffb3ba;
+    --coral-escuro:#c85a4a;
+    --verde-ok:#2e8555;
+    --verde-ok-escuro:#164b2e;
+    --ciano:#24c2b3;
+    --ciano-escuro:#16736a;
+    --magenta:#e63e95;
+    --vermelho:#ff5c6c;
+    --tinta:#28180e;
+    --tinta-suave:#4a3525;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: 'Nunito', sans-serif;
+    color: var(--tinta);
+    background: url('images/fundobase.jpeg') no-repeat center center fixed;
+    background-size: cover;
+  }
+  h1,h2,h3{ font-family:'Fredoka', sans-serif; margin:0; }
+
+  .app{
+    width: 100%;
+    height: 100vh;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 28px 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* HUD SUPERIOR BASEADO NA IMAGEM DE REFERÊNCIA */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 4px 0;
+  }
+  .grupo-esquerda {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .botao-icone {
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    transition: transform .15s;
+  }
+  .botao-icone:hover { transform: scale(1.1); }
+  .botao-icone:active { transform: scale(0.92); }
+  .botao-icone img {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    display: block;
+  }
+  .placar-pontos {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border-radius: 28px;
+    padding: 8px 22px;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 1.35rem;
+    color: #1a1a1a;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+  }
+  .placar-pontos .estrela { font-size: 1.5rem; line-height: 1; }
+
+  .vidas {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .coracao {
+    display: inline-flex;
+    align-items: center;
+    transition: transform .3s;
+  }
+  .coracao img {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 2px 5px rgba(0,0,0,0.18));
+  }
+  .coracao.perdido {
+    filter: grayscale(1) opacity(0.25);
+    transform: scale(0.85);
+  }
+
+  .barra-fases { display: flex; gap: 8px; padding: 0 4px; }
+  .marcador-fase {
+    flex: 1;
+    height: 12px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.6);
+    overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.9);
+  }
+  .marcador-fase .preenchido {
+    height: 100%;
+    width: 0%;
+    border-radius: 20px;
+    background: linear-gradient(90deg, var(--ciano-escuro), var(--magenta));
+    transition: width .5s cubic-bezier(.4,1.6,.6,1);
+  }
+
+  /* ÁREA LIVRE SEM MOLDURAS FECHADAS */
+  .painel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    min-height: 0;
+    padding: 4px 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+  .titulo-fase {
+    font-size: 1.25rem;
+    color: var(--ciano-escuro);
+    text-align: center;
+    font-family: 'Fredoka';
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.9);
+  }
+  .instrucao {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: var(--tinta);
+    text-align: center;
+    max-width: 860px;
+    margin: 0 auto;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.9);
+  }
+
+  /* CONSOLE CÓSMICO */
+  .console {
+    background:
+      radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 70% 60%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 40% 80%, #fff, transparent),
+      radial-gradient(1.2px 1.2px at 85% 20%, #fff, transparent),
+      linear-gradient(160deg, #1b1f4b, #0b1030);
+    border-radius: 26px;
+    border: 4px solid #ffffff;
+    padding: 16px 18px;
+    margin: 0 auto;
+    max-width: 900px;
+    width: 100%;
+    max-height: 52vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.28);
+  }
+
+  .mesa-cartas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 14px; min-height: 50px; }
+  .cartao {
+    background: linear-gradient(160deg, #ffffff, #eef1ff);
+    color: #1b1f4b;
+    border-radius: 18px;
+    padding: 10px 16px;
+    max-width: 250px;
+    font-family: 'Fredoka';
+    font-weight: 600;
+    font-size: 0.98rem;
+    text-align: left;
+    line-height: 1.25;
+    box-shadow: 0 5px 0 #cfd6f7, 0 8px 14px rgba(0,0,0,0.2);
+    cursor: pointer;
+    user-select: none;
+    transition: transform .15s, box-shadow .15s;
+    touch-action: none;
+  }
+  .cartao:hover { transform: scale(1.05); }
+  .cartao.selecionado {
+    box-shadow: 0 0 0 4px var(--ciano), 0 8px 14px rgba(0,0,0,0.3);
+    transform: translateY(-4px) scale(1.08);
+  }
+  .cartao.arrastando { opacity: 0.35; }
+
+  .zonas { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .tubo {
+    flex: 1;
+    min-width: 160px;
+    border-radius: 22px;
+    padding: 14px 10px;
+    text-align: center;
+    font-family: 'Fredoka';
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #eef2ff;
+    border: 3px dashed rgba(255,255,255,0.4);
+    background: rgba(255,255,255,0.08);
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    transition: all .2s;
+    cursor: pointer;
+  }
+  .tubo.destaque { border-color: var(--ciano); box-shadow: 0 0 0 4px rgba(63,224,208,0.3); transform: scale(1.02); }
+  .tubo .icone { font-size: 1.8rem; }
+  .tubo.fato { border-color: rgba(63,224,208,0.6); }
+  .tubo.opiniao { border-color: rgba(255,95,176,0.6); }
+  .tubo .contador { font-size: 0.8rem; color: #b9c2f0; font-family: 'Nunito'; font-weight: 700; }
+
+  .lista-ordenacao { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .linha-passo { display: flex; align-items: center; gap: 10px; }
+  .num-passo {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--ciano);
+    color: #0b1030;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fredoka';
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .slot-passo {
+    flex: 1;
+    min-height: 46px;
+    border-radius: 14px;
+    border: 2.5px dashed rgba(255,255,255,0.4);
+    display: flex;
+    align-items: center;
+    padding: 4px 14px;
+    background: rgba(255,255,255,0.08);
+    font-family: 'Fredoka';
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #eef2ff;
+    transition: all .2s;
+    cursor: pointer;
+  }
+  .slot-passo.preenchido { border-style: solid; border-color: var(--ciano); background: rgba(63,224,208,0.2); }
+  .slot-passo.destaque { box-shadow: 0 0 0 4px rgba(63,224,208,0.35); }
+  .slot-passo.errado { border-color: var(--vermelho); background: rgba(255,92,108,0.2); animation: tremorCartao .4s; }
+  @keyframes tremorCartao { 20%{transform:translateX(-8px);} 40%{transform:translateX(8px);} 60%{transform:translateX(-6px);} 80%{transform:translateX(6px);} 100%{transform:translateX(0);} }
+
+  .significados { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .zona-significado {
+    flex: 1;
+    min-width: 220px;
+    border-radius: 18px;
+    border: 3px dashed rgba(255,255,255,0.4);
+    padding: 12px;
+    text-align: center;
+    font-family: 'Fredoka';
+    font-size: 0.95rem;
+    color: #eef2ff;
+    background: rgba(255,255,255,0.08);
+    min-height: 75px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all .2s;
+    cursor: pointer;
+  }
+  .zona-significado.destaque { border-color: var(--amarelo); box-shadow: 0 0 0 4px rgba(255,226,122,0.3); }
+  .zona-significado .rotulo { font-size: 0.78rem; color: #b9c2f0; font-family: 'Nunito'; font-weight: 700; }
+
+  .linha-acoes { display: flex; gap: 14px; justify-content: center; margin-top: 4px; flex-wrap: wrap; }
+  button.acao {
+    font-family: 'Fredoka';
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding: 12px 28px;
+    border-radius: 40px;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 5px 0 rgba(0,0,0,0.18);
+    transition: transform .12s, box-shadow .12s;
+  }
+  button.acao:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.18); }
+  .btn-verificar { background: linear-gradient(160deg, #c8ffdf, #3ddc84); color: #0a3d22; }
+  .btn-reiniciar { background: linear-gradient(160deg, #ffe3e8, #ff8090); color: #4a1019; }
+  .btn-continuar { background: linear-gradient(160deg, #fff3cf, var(--amarelo)); color: #4a2f00; }
+
+  .feedback {
+    text-align: center;
+    font-family: 'Fredoka';
+    font-size: 1.15rem;
+    font-weight: 700;
+    min-height: 1.8rem;
+    margin-top: 2px;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.9);
+  }
+  .feedback.ok { color: var(--verde-ok-escuro); }
+  .feedback.erro { color: #a12b39; }
+
+  .confete { position: fixed; top: -20px; width: 10px; height: 16px; border-radius: 3px; z-index: 1000; pointer-events: none; animation: cair linear forwards; }
+  @keyframes cair { to { transform: translateY(110vh) rotate(720deg); opacity: 0.2; } }
+
+  .tela-final, .tela-gameover {
+    text-align: center;
+    background: #fffbf2;
+    border-radius: 28px;
+    padding: 34px 24px;
+    max-width: 440px;
+    margin: auto;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+  }
+  .tela-final h2 { color: var(--ciano-escuro); }
+  .tela-gameover h2 { color: var(--coral-escuro); }
+  .tela-final p, .tela-gameover p { font-weight: 700; color: #3b281c; }
+  .tela-final .estrelas { font-size: 2.8rem; margin: 12px 0; }
+</style>
+<link rel="stylesheet" href="../../fourth-year.css">
+</head>
+<body>
+
+<div class="app" id="app"></div>
+
+<script src="../../game-runtime.js"></script>
+<script src="../../game-session.js"></script>
+<script src="gl2.js"></script>
+</body>
+</html>

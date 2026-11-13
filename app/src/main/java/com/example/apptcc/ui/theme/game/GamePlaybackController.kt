@@ -7,14 +7,12 @@ import android.media.AudioManager
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.speech.tts.TextToSpeech
-import android.speech.tts.UtteranceProgressListener
+import com.example.apptcc.ui.voice.ChildNarrator
 import android.webkit.JavascriptInterface
 import android.webkit.WebView
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import org.json.JSONObject
-import java.util.Locale
 
 /** Único dono do foco de áudio e da narração enquanto um jogo está aberto. */
 class GamePlaybackController(context: Context, private val onInterrupted: () -> Unit) : DefaultLifecycleObserver {
@@ -34,25 +32,7 @@ class GamePlaybackController(context: Context, private val onInterrupted: () -> 
         private set
     private var disposed = false
     private var ownsFocus = false
-    private var ready = false
-    private var initialized = false
-    private var pending: (() -> Unit)? = null
-    private lateinit var tts: TextToSpeech
-    init {
-        tts = TextToSpeech(context.applicationContext) { status -> main.post {
-            initialized = true
-            if (!disposed && status == TextToSpeech.SUCCESS) {
-                ready = tts.setLanguage(Locale.forLanguageTag("pt-BR")) >= TextToSpeech.LANG_AVAILABLE
-                tts.setAudioAttributes(attributes)
-            }
-            pending?.invoke(); pending = null
-        } }
-        tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(id: String?) = Unit
-            override fun onDone(id: String?) { complete(id, false) }
-            @Deprecated("Android callback") override fun onError(id: String?) { complete(id, true) }
-        })
-    }
+    private val narrator = ChildNarrator(context, attributes, onComplete = { id, failed -> complete(id, failed) })
     private fun complete(id: String?, failed: Boolean) { main.post {
         if (!disposed) web?.evaluateJavascript("window.LudikoSpeech?.complete(${JSONObject.quote(id ?: "")},$failed)", null)
     } }
@@ -72,7 +52,7 @@ class GamePlaybackController(context: Context, private val onInterrupted: () -> 
     }
     fun pause() {
         if (disposed) return
-        paused = true; pending = null; tts.stop()
+        paused = true; narrator.stop()
         web?.evaluateJavascript("window.LudikoRuntime?.pause()", null)
         web?.onPause()
         onInterrupted()
@@ -81,17 +61,10 @@ class GamePlaybackController(context: Context, private val onInterrupted: () -> 
     fun pageReady() { if (paused) web?.evaluateJavascript("window.LudikoRuntime?.pause()", null) }
     @JavascriptInterface fun hasNativeHome() = true
     @JavascriptInterface fun speak(text: String, rate: Double, pitch: Double, id: String) { main.post {
-        val play = {
-            if (disposed || paused || !ready) complete(id, true)
-            else {
-                tts.setSpeechRate(rate.toFloat().coerceIn(.5f, 1.5f))
-                tts.setPitch(pitch.toFloat().coerceIn(.5f, 1.5f))
-                if (tts.speak(text.take(2000), TextToSpeech.QUEUE_FLUSH, null, id) == TextToSpeech.ERROR) complete(id, true)
-            }
-        }
-        if (initialized || disposed || paused) play() else pending = play
+        if (disposed || paused || text.length > 12000) complete(id, true)
+        else narrator.speak(text, id, rate)
     } }
-    @JavascriptInterface fun stopSpeech() { main.post { pending = null; tts.stop() } }
+    @JavascriptInterface fun stopSpeech() { main.post { narrator.stop() } }
     @JavascriptInterface fun interrupted() { main.post { pause() } }
     @JavascriptInterface fun releaseAudioFocus() { main.post { abandonFocus() } }
     @Suppress("DEPRECATION")
@@ -103,7 +76,7 @@ class GamePlaybackController(context: Context, private val onInterrupted: () -> 
     fun close() {
         if (disposed) return
         web?.evaluateJavascript("window.LudikoRuntime?.stop()", null)
-        disposed = true; pending = null; tts.stop(); tts.shutdown()
+        disposed = true; narrator.close()
         abandonFocus()
     }
 }
