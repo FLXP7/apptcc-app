@@ -60,10 +60,24 @@ fun HomeRoute(
                 state.sections.isEmpty() -> Text("Ainda não há jogos disponíveis para esta série.", Modifier.padding(24.dp))
                 else -> HomeScreen(
                     uiState = state,
-                    onConfigClick = onConfigClick,
-                    onGameClick = onGameClick,
-                    onAvatarClick = { homeViewModel.setEditingAvatar(true) },
+                    onConfigClick = {
+                        cindyViewModel.stopVoice()
+                        onConfigClick()
+                    },
+                    onGameClick = { slug ->
+                        cindyViewModel.stopVoice()
+                        onGameClick(slug)
+                    },
+                    onAvatarClick = {
+                        cindyViewModel.stopVoice()
+                        homeViewModel.setEditingAvatar(true)
+                    },
                     schoolYear = state.schoolYear.ifBlank { active.schoolYear },
+                    welcomeVoiceState = cindyVoiceState,
+                    onToggleWelcomeVoice = { text ->
+                        cindyViewModel.toggleWelcomeVoice(context, text)
+                    },
+                    onStopWelcomeVoice = cindyViewModel::stopVoice,
                     onAskCindy = {
                         val token = GameApi.token
                         if (!token.isNullOrBlank()) {

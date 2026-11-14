@@ -565,6 +565,13 @@ class AiCindyIntegrationTest {
             vm.requestFeedback("tok", "child-1", "Contos", 3, 5)
             assertEquals(CindyVoiceState.Idle, vm.voiceState.value)
             assertEquals(2, stopCount)
+
+            vm.toggleWelcomeVoiceInDir(tempDir, "Olá, Bia!", "tok")
+            assertEquals(CindyVoiceState.Playing, vm.voiceState.value)
+
+            vm.toggleWelcomeVoiceInDir(tempDir, "Olá, Bia!", "tok")
+            assertEquals(CindyVoiceState.Idle, vm.voiceState.value)
+            assertEquals(3, stopCount)
         } finally {
             testScope.cancel()
             tempDir.deleteRecursively()

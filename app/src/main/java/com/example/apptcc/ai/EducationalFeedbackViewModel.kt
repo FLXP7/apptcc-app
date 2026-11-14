@@ -150,14 +150,29 @@ class EducationalFeedbackViewModel internal constructor(
     }
 
     fun togglePlayOrStopVoice(context: Context, text: String) {
-        val currentState = voiceState.value
-        if (currentState is CindyVoiceState.Loading || currentState is CindyVoiceState.Playing) {
-            voicePlayer.parar()
-            return
-        }
+        if (stopIfActive()) return
         _voiceEnabled.value = true
         lastAutoSpokenInteractionId = (_uiState.value as? CindyUiState.Speaking)?.interactionId
         voicePlayer.falar(context, text, lastToken ?: GameApi.token)
+    }
+
+    fun toggleWelcomeVoice(context: Context, text: String, token: String? = GameApi.token) {
+        if (stopIfActive()) return
+        voicePlayer.falar(context, text, lastToken ?: token)
+    }
+
+    internal fun toggleWelcomeVoiceInDir(cacheDir: File, text: String, token: String? = GameApi.token) {
+        if (stopIfActive()) return
+        voicePlayer.falarEmDiretorio(cacheDir, text, lastToken ?: token)
+    }
+
+    private fun stopIfActive(): Boolean {
+        val currentState = voiceState.value
+        if (currentState is CindyVoiceState.Loading || currentState is CindyVoiceState.Playing) {
+            voicePlayer.parar()
+            return true
+        }
+        return false
     }
 
     fun stopVoice() {

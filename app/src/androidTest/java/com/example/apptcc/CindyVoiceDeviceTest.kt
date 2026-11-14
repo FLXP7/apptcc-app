@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.apptcc.ai.CindyFeedbackDialog
 import com.example.apptcc.ai.CindySpeechFetcher
@@ -21,6 +22,8 @@ import com.example.apptcc.ai.EducationalFeedbackRepository
 import com.example.apptcc.ai.EducationalFeedbackRequest
 import com.example.apptcc.ai.EducationalFeedbackViewModel
 import com.example.apptcc.ai.OkHttpCindySpeechFetcher
+import com.example.apptcc.ui.home.HomeScreen
+import com.example.apptcc.ui.home.HomeUiState
 import com.example.apptcc.ui.theme.AppTccTheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -74,10 +77,7 @@ class CindyVoiceDeviceTest {
                 player.state.value is CindyVoiceState.Idle
             }
 
-            val remaining = context.cacheDir.listFiles { file ->
-                file.name.startsWith("cindy_voice_") && file.name.endsWith(".mp3")
-            }.orEmpty()
-            assertTrue(remaining.isEmpty())
+            assertNoCindyCacheFiles()
         } finally {
             compose.runOnUiThread { testScope.cancel() }
         }
@@ -172,16 +172,110 @@ class CindyVoiceDeviceTest {
                 player.state.value is CindyVoiceState.Idle
             }
 
-            val remaining = context.cacheDir.listFiles { file ->
-                file.name.startsWith("cindy_voice_") && file.name.endsWith(".mp3")
-            }.orEmpty()
-            assertTrue(remaining.isEmpty())
+            assertNoCindyCacheFiles()
         } finally {
             compose.runOnUiThread {
                 player.parar()
                 uiScope.cancel()
             }
         }
+    }
+
+    @Test
+    fun homeWelcomeControlsPlayAndStopWithRealMediaPlayer() {
+        val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val wavBytes = buildSilentWavBytes(durationMs = 1500)
+        var capturedWelcomeText = ""
+        val player = CindyVoicePlayer(
+            scope = uiScope,
+            fetcher = CindySpeechFetcher { text, _, destination, _ ->
+                capturedWelcomeText = text
+                destination.writeBytes(wavBytes)
+            }
+        )
+        val emptyRepo = object : EducationalFeedbackRepository {
+            override suspend fun requestFeedback(
+                bearerToken: String,
+                request: EducationalFeedbackRequest
+            ) = Result.success(sampleData("unused-1"))
+
+            override suspend fun requestTip(
+                bearerToken: String,
+                request: CindyTipRequest
+            ) = Result.success(sampleData("unused-2"))
+        }
+        val viewModel = EducationalFeedbackViewModel(
+            repository = emptyRepo,
+            scopeOverride = uiScope,
+            customVoicePlayer = player
+        )
+        val homeState = HomeUiState(
+            childName = "Bia",
+            score = 120,
+            categories = emptyList(),
+            sections = emptyList(),
+            childId = "child-welcome-test"
+        )
+
+        try {
+            compose.activityRule.scenario.onActivity { activity ->
+                activity.setContent {
+                    AppTccTheme {
+                        AppSafeFrame {
+                            val welcomeVoiceState by viewModel.voiceState.collectAsState()
+                            HomeScreen(
+                                uiState = homeState,
+                                onConfigClick = {},
+                                welcomeVoiceState = welcomeVoiceState,
+                                onToggleWelcomeVoice = { text ->
+                                    viewModel.toggleWelcomeVoice(activity, text, token = "tok-device")
+                                },
+                                onStopWelcomeVoice = viewModel::stopVoice
+                            )
+                        }
+                    }
+                }
+            }
+
+            compose.onNodeWithText("Mais uma\ndescoberta!").performScrollTo().assertIsDisplayed()
+            compose.onNodeWithText("Ouvir").performScrollTo().performClick()
+
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("Parar").fetchSemanticsNodes().isNotEmpty()
+            }
+            assertEquals(
+                "Olá, Bia! Vamos aprender? Escolha uma brincadeira e descubra algo novo no seu ritmo.",
+                capturedWelcomeText
+            )
+
+            compose.onNodeWithText("Parar").performScrollTo().performClick()
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("Ouvir").fetchSemanticsNodes().isNotEmpty()
+            }
+
+            compose.onNodeWithText("Ouvir").performScrollTo().performClick()
+            compose.waitUntil(5_000) {
+                player.state.value is CindyVoiceState.Playing
+            }
+
+            compose.onNodeWithText("Jogos", useUnmergedTree = true).performClick()
+            compose.waitUntil(5_000) {
+                player.state.value is CindyVoiceState.Idle
+            }
+            assertNoCindyCacheFiles()
+        } finally {
+            compose.runOnUiThread {
+                player.parar()
+                uiScope.cancel()
+            }
+        }
+    }
+
+    private fun assertNoCindyCacheFiles() {
+        val remaining = context.cacheDir.listFiles { file ->
+            file.name.startsWith("cindy_voice_") && file.name.endsWith(".mp3")
+        }.orEmpty()
+        assertTrue(remaining.isEmpty())
     }
 
     @Test
