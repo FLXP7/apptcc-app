@@ -1,0 +1,573 @@
+package com.example.apptcc
+
+import com.example.apptcc.ai.ActivityDataDto
+import com.example.apptcc.ai.AiFeedbackApiService
+import com.example.apptcc.ai.AiFeedbackNetworkModule
+import com.example.apptcc.ai.CategoryProgressSnapshotDto
+import com.example.apptcc.ai.CindyEmotion
+import com.example.apptcc.ai.CindySpeechFetcher
+import com.example.apptcc.ai.CindyTipRequest
+import com.example.apptcc.ai.CindyUiState
+import com.example.apptcc.ai.CindyVoicePlayer
+import com.example.apptcc.ai.CindyVoiceState
+import com.example.apptcc.ai.DailyProgressSnapshotDto
+import com.example.apptcc.ai.DefaultEducationalFeedbackRepository
+import com.example.apptcc.ai.DefaultParentInsightsRepository
+import com.example.apptcc.ai.EducationalFeedbackContentDto
+import com.example.apptcc.ai.EducationalFeedbackDataDto
+import com.example.apptcc.ai.EducationalFeedbackRepository
+import com.example.apptcc.ai.EducationalFeedbackRequest
+import com.example.apptcc.ai.EducationalFeedbackResponse
+import com.example.apptcc.ai.EducationalFeedbackViewModel
+import com.example.apptcc.ai.OkHttpCindySpeechFetcher
+import com.example.apptcc.ai.ParentInsightsDataDto
+import com.example.apptcc.ai.ParentInsightsDto
+import com.example.apptcc.ai.ParentInsightsRepository
+import com.example.apptcc.ai.ParentInsightsRequest
+import com.example.apptcc.ai.ParentInsightsResponse
+import com.example.apptcc.ai.ParentInsightsUiState
+import com.example.apptcc.ai.ParentInsightsViewModel
+import com.example.apptcc.ai.RecommendedActivityDto
+import com.example.apptcc.ai.SkillBreakdownDto
+import com.example.apptcc.ai.VoiceMediaHandle
+import com.example.apptcc.ai.VoiceMediaHandleFactory
+import com.example.apptcc.ai.WeeklyPanelSnapshot
+import com.example.apptcc.ai.buildParentInsightsRequest
+import com.sun.net.httpserver.HttpServer
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.encodeToString
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.ResponseBody.Companion.toResponseBody
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import retrofit2.Response
+import java.io.File
+import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.SocketTimeoutException
+import java.nio.file.Files
+
+class AiCindyIntegrationTest {
+
+    private class FakeAiApiService(
+        private val feedbackResponder: suspend (String, EducationalFeedbackRequest) -> Response<EducationalFeedbackResponse> = { _, _ ->
+            error("unexpected feedback call")
+        },
+        private val tipResponder: suspend (String, CindyTipRequest) -> Response<EducationalFeedbackResponse> = { _, _ ->
+            error("unexpected tip call")
+        },
+        private val insightsResponder: suspend (String, ParentInsightsRequest) -> Response<ParentInsightsResponse> = { _, _ ->
+            error("unexpected insights call")
+        }
+    ) : AiFeedbackApiService {
+        override suspend fun fetchEducationalFeedback(
+            authorization: String,
+            request: EducationalFeedbackRequest
+        ): Response<EducationalFeedbackResponse> = feedbackResponder(authorization, request)
+
+        override suspend fun fetchCindyTip(
+            authorization: String,
+            request: CindyTipRequest
+        ): Response<EducationalFeedbackResponse> = tipResponder(authorization, request)
+
+        override suspend fun fetchParentInsights(
+            authorization: String,
+            request: ParentInsightsRequest
+        ): Response<ParentInsightsResponse> = insightsResponder(authorization, request)
+    }
+
+    private fun sampleFeedbackData(emotion: String = "PROUD") = EducationalFeedbackDataDto(
+        interactionId = "int-1",
+        childId = "child-1",
+        feedback = EducationalFeedbackContentDto(
+            cindyMessage = "Parabéns! Você mandou super bem.",
+            encouragementBadge = "Explorador da Leitura",
+            nextStepTip = "Tente mais uma rodada!",
+            emotionState = emotion,
+            starsEarned = 3
+        ),
+        generatedAt = "2026-11-14T18:00:00.000Z"
+    )
+
+    private fun sampleInsightsData(childId: String = "child-1") = ParentInsightsDataDto(
+        interactionId = "parent-int-1",
+        childId = childId,
+        insights = ParentInsightsDto(
+            overallSummary = "Ótimo ritmo semanal com foco em leitura e atenção.",
+            engagementScore = 88,
+            strengths = listOf("Constância nas atividades de Português"),
+            areasForImprovement = listOf("Reforçar desafios de subtração"),
+            recommendedActivities = listOf(
+                RecommendedActivityDto(
+                    title = "Caça-Números",
+                    targetSkill = "Matemática",
+                    description = "Sessões curtas de 10 minutos."
+                )
+            ),
+            skillBreakdown = listOf(
+                SkillBreakdownDto(
+                    skillName = "Leitura",
+                    masteryLevel = 92,
+                    trend = "improving"
+                )
+            )
+        ),
+        generatedAt = "2026-11-14T18:10:00.000Z"
+    )
+
+    private fun sampleSnapshot() = WeeklyPanelSnapshot(
+        periodStart = "2026-11-08",
+        periodEnd = "2026-11-14",
+        currentWeek = true,
+        totalMatches = 5,
+        completedActivities = 4,
+        activeDays = 3,
+        totalPlaySeconds = 900L,
+        correctAnswers = 27,
+        errorsCount = 3,
+        accuracyPercent = 90,
+        weeklyPoints = 150,
+        favoriteActivity = "Soletrando",
+        previousWeekMatches = 2,
+        previousWeekAccuracyPercent = 82,
+        categories = listOf(
+            CategoryProgressSnapshotDto("Português", 17, 1, 94)
+        ),
+        days = listOf(
+            DailyProgressSnapshotDto("2026-11-14", 300L, 12)
+        )
+    )
+
+    private fun errorJsonResponse(statusCode: Int, jsonBody: String): ResponseBodyContainer {
+        return ResponseBodyContainer(statusCode, jsonBody.toResponseBody("application/json".toMediaType()))
+    }
+
+    private data class ResponseBodyContainer(
+        val code: Int,
+        val body: okhttp3.ResponseBody
+    )
+
+    @Test
+    fun viewModelsProvidePublicZeroArgConstructors() {
+        val feedbackVm = EducationalFeedbackViewModel::class.java.getConstructor().newInstance()
+        val insightsVm = ParentInsightsViewModel::class.java.getConstructor().newInstance()
+        assertNotNull(feedbackVm)
+        assertNotNull(insightsVm)
+    }
+
+    @Test
+    fun buildParentInsightsRequestCreatesNonEmptySerializablePayload() {
+        val request = buildParentInsightsRequest(
+            childId = "507f1f77bcf86cd799439011",
+            childName = "Bia",
+            schoolYear = "2_ano",
+            weeksAgo = -3,
+            snapshot = sampleSnapshot()
+        )
+        assertEquals("507f1f77bcf86cd799439011", request.childId)
+        assertEquals(1, request.progressHistory.size)
+        val entry = request.progressHistory.first()
+        assertEquals(0, entry.weeksAgo)
+        assertEquals("Bia", entry.childName)
+        assertEquals(90, entry.accuracyPercent)
+        assertEquals("Soletrando", entry.favoriteActivity)
+        assertEquals(1, entry.categoryBreakdown.size)
+        assertEquals(1, entry.dailyActivity.size)
+
+        val encoded = AiFeedbackNetworkModule.json.encodeToString(request)
+        assertTrue(encoded.contains("\"childId\":\"507f1f77bcf86cd799439011\""))
+        assertTrue(encoded.contains("\"progressHistory\":["))
+    }
+
+    @Test
+    fun parentRepositoryNormalizesBearerRefreshes401AndParsesErrorBody() = runBlocking {
+        var authHeaders = mutableListOf<String>()
+        var attempts = 0
+        val api = FakeAiApiService(
+            insightsResponder = { header, request ->
+                authHeaders.add(header)
+                attempts++
+                if (attempts == 1) {
+                    val err = errorJsonResponse(401, """{"success":false,"error":{"code":"UNAUTHORIZED","message":"Token expirado"}}""")
+                    Response.error(err.code, err.body)
+                } else {
+                    Response.success(201, ParentInsightsResponse(true, sampleInsightsData(request.childId)))
+                }
+            }
+        )
+        val repository = DefaultParentInsightsRepository(
+            apiService = api,
+            ioDispatcher = Dispatchers.Unconfined,
+            tokenRefresher = { failed ->
+                assertEquals("token-antigo", failed)
+                "token-novo"
+            }
+        )
+        val request = buildParentInsightsRequest("child-1", "Lucas", "1_ano", 0, sampleSnapshot())
+
+        val result = repository.requestInsights("Bearer token-antigo", request)
+        assertTrue(result.isSuccess)
+        assertEquals(listOf("Bearer token-antigo", "Bearer token-novo"), authHeaders)
+        assertEquals(88, result.getOrThrow().insights.engagementScore)
+
+        val failingApi = FakeAiApiService(
+            insightsResponder = { _, _ ->
+                val err = errorJsonResponse(400, """{"success":false,"error":{"code":"VALIDATION","message":"Histórico inválido para análise"}}""")
+                Response.error(err.code, err.body)
+            }
+        )
+        val errorResult = DefaultParentInsightsRepository(
+            apiService = failingApi,
+            ioDispatcher = Dispatchers.Unconfined,
+            tokenRefresher = { null }
+        ).requestInsights("token-ok", request)
+        assertTrue(errorResult.isFailure)
+        assertEquals("Histórico inválido para análise", errorResult.exceptionOrNull()?.message)
+    }
+
+    @Test
+    fun feedbackRepositoryHandlesTimeoutNetworkAndServerMessages() = runBlocking {
+        val request = EducationalFeedbackRequest(
+            childId = "child-1",
+            activityData = ActivityDataDto("Português", 5, 5, 0, 30)
+        )
+
+        val timeoutRepo = DefaultEducationalFeedbackRepository(
+            apiService = FakeAiApiService(
+                feedbackResponder = { _, _ -> throw SocketTimeoutException("timeout") }
+            ),
+            ioDispatcher = Dispatchers.Unconfined,
+            tokenRefresher = { null }
+        )
+        val timeoutResult = timeoutRepo.requestFeedback("tok", request)
+        assertTrue(timeoutResult.isFailure)
+        assertTrue(timeoutResult.exceptionOrNull() is IOException)
+        assertTrue(timeoutResult.exceptionOrNull()?.message.orEmpty().contains("Cindy estava acordando"))
+
+        val serverErrorRepo = DefaultEducationalFeedbackRepository(
+            apiService = FakeAiApiService(
+                tipResponder = { _, _ ->
+                    val err = errorJsonResponse(503, """{"success":false,"error":{"code":"AI_BUSY","message":"Modelo ocupado agora"}}""")
+                    Response.error(err.code, err.body)
+                }
+            ),
+            ioDispatcher = Dispatchers.Unconfined,
+            tokenRefresher = { null }
+        )
+        val tipResult = serverErrorRepo.requestTip(
+            "tok",
+            CindyTipRequest("child-1", "Ana", "2_ano", 20)
+        )
+        assertTrue(tipResult.isFailure)
+        assertEquals("Modelo ocupado agora", tipResult.exceptionOrNull()?.message)
+    }
+
+    @Test
+    fun parentInsightsViewModelTransitionsAndPreventsStaleChildLeak() = runBlocking {
+        val testScope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+        try {
+            val deferred = CompletableDeferred<Result<ParentInsightsDataDto>>()
+            var callCount = 0
+            val repo = object : ParentInsightsRepository {
+                override suspend fun requestInsights(
+                    bearerToken: String,
+                    request: ParentInsightsRequest
+                ): Result<ParentInsightsDataDto> {
+                    callCount++
+                    return if (callCount == 1) {
+                        Result.failure(IllegalStateException("Falha temporária"))
+                    } else if (callCount == 2) {
+                        Result.success(sampleInsightsData(request.childId))
+                    } else {
+                        deferred.await()
+                    }
+                }
+            }
+            val vm = ParentInsightsViewModel(repo, testScope)
+            val request = buildParentInsightsRequest("child-1", "Bia", "3_ano", 0, sampleSnapshot())
+
+            vm.syncContext(unlocked = true, childId = "child-1", weeksAgo = 0)
+            assertEquals(ParentInsightsUiState.Idle, vm.uiState.value)
+
+            vm.requestInsights("   ", request, 0)
+            val blankTokenState = vm.uiState.value as ParentInsightsUiState.Error
+            assertFalse(blankTokenState.isRetryable)
+
+            vm.requestInsights("valid-token", request, 0)
+            val errState = vm.uiState.value as ParentInsightsUiState.Error
+            assertEquals("Falha temporária", errState.message)
+            assertTrue(errState.isRetryable)
+
+            vm.retry()
+            val successState = vm.uiState.value as ParentInsightsUiState.Success
+            assertEquals("child-1", successState.childId)
+            assertEquals(88, successState.data.insights.engagementScore)
+
+            vm.syncContext(unlocked = true, childId = "child-1", weeksAgo = 1)
+            assertEquals(ParentInsightsUiState.Idle, vm.uiState.value)
+
+            val weekOneReq = buildParentInsightsRequest("child-1", "Bia", "3_ano", 1, sampleSnapshot())
+            vm.requestInsights("valid-token", weekOneReq, 1)
+            assertEquals(ParentInsightsUiState.Loading, vm.uiState.value)
+
+            vm.syncContext(unlocked = true, childId = "child-2", weeksAgo = 0)
+            assertEquals(ParentInsightsUiState.Idle, vm.uiState.value)
+
+            deferred.complete(Result.success(sampleInsightsData("child-1")))
+            assertEquals(ParentInsightsUiState.Idle, vm.uiState.value)
+
+            vm.syncContext(unlocked = false, childId = null, weeksAgo = 0)
+            assertEquals(ParentInsightsUiState.Idle, vm.uiState.value)
+        } finally {
+            testScope.cancel()
+        }
+    }
+
+    @Test
+    fun educationalFeedbackViewModelTransitionsAndRetry() = runBlocking {
+        val testScope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+        try {
+            var calls = 0
+            val repo = object : EducationalFeedbackRepository {
+                override suspend fun requestFeedback(
+                    bearerToken: String,
+                    request: EducationalFeedbackRequest
+                ): Result<EducationalFeedbackDataDto> {
+                    calls++
+                    return if (calls == 1) {
+                        Result.failure(IOException("Sem conexão"))
+                    } else {
+                        Result.success(sampleFeedbackData("CELEBRATING"))
+                    }
+                }
+
+                override suspend fun requestTip(
+                    bearerToken: String,
+                    request: CindyTipRequest
+                ): Result<EducationalFeedbackDataDto> =
+                    Result.success(sampleFeedbackData("HAPPY"))
+            }
+            val vm = EducationalFeedbackViewModel(repo, testScope)
+            assertEquals(CindyUiState.Idle, vm.uiState.value)
+
+            vm.requestFeedback("tok", "child-1", "Contos", 4, 5, 1, 45)
+            val err = vm.uiState.value as CindyUiState.Error
+            assertEquals("Sem conexão", err.message)
+
+            vm.retry()
+            val speaking = vm.uiState.value as CindyUiState.Speaking
+            assertEquals(CindyEmotion.CELEBRATING, speaking.emotion)
+
+            vm.requestTip("tok", "child-1", "Bia", "2_ano", 40)
+            val tipSpeaking = vm.uiState.value as CindyUiState.Speaking
+            assertEquals(CindyEmotion.HAPPY, tipSpeaking.emotion)
+
+            vm.dismiss()
+            assertEquals(CindyUiState.Idle, vm.uiState.value)
+        } finally {
+            testScope.cancel()
+        }
+    }
+
+    @Test
+    fun cindyVoicePlayerStreamsTempFilePlaysReleasesAndCleansUp() = runBlocking {
+        val tempDir = Files.createTempDirectory("cindy_voice_test").toFile()
+        val testScope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+        try {
+            var completedCallback: (() -> Unit)? = null
+            var releasedCount = 0
+            var playedFile: File? = null
+
+            val handleFactory = VoiceMediaHandleFactory {
+                object : VoiceMediaHandle {
+                    override fun prepareAndPlay(
+                        file: File,
+                        onReady: () -> Unit,
+                        onCompleted: () -> Unit,
+                        onError: () -> Unit
+                    ) {
+                        playedFile = file
+                        completedCallback = onCompleted
+                        onReady()
+                    }
+
+                    override fun stopAndRelease() {
+                        releasedCount++
+                    }
+                }
+            }
+
+            val fetcher = CindySpeechFetcher { text, bearerToken, destination, _ ->
+                assertEquals("Olá, Bia!", text)
+                assertEquals("tok-123", bearerToken)
+                destination.writeBytes(byteArrayOf(0x49, 0x44, 0x33, 0x01))
+            }
+
+            val player = CindyVoicePlayer(
+                scope = testScope,
+                fetcher = fetcher,
+                mediaHandleFactory = handleFactory,
+                ioDispatcher = Dispatchers.Unconfined,
+                mainDispatcher = Dispatchers.Unconfined
+            )
+
+            player.falarEmDiretorio(tempDir, "Olá, Bia!", "tok-123")
+            assertEquals(CindyVoiceState.Playing, player.state.value)
+            val firstFile = requireNotNull(playedFile)
+            assertTrue(firstFile.exists())
+            assertTrue(firstFile.name.endsWith(".mp3"))
+
+            requireNotNull(completedCallback).invoke()
+            assertEquals(CindyVoiceState.Idle, player.state.value)
+            assertFalse(firstFile.exists())
+
+            player.falarEmDiretorio(tempDir, "Olá, Bia!", "tok-123")
+            val activeFile = requireNotNull(playedFile)
+            assertEquals(CindyVoiceState.Playing, player.state.value)
+            player.parar()
+            assertEquals(CindyVoiceState.Idle, player.state.value)
+            assertEquals(1, releasedCount)
+            assertFalse(activeFile.exists())
+
+            val failingPlayer = CindyVoicePlayer(
+                scope = testScope,
+                fetcher = CindySpeechFetcher { _, _, _, _ -> throw SocketTimeoutException("timeout") },
+                mediaHandleFactory = handleFactory,
+                ioDispatcher = Dispatchers.Unconfined,
+                mainDispatcher = Dispatchers.Unconfined
+            )
+            failingPlayer.falarEmDiretorio(tempDir, "Teste erro", "tok-123")
+            assertTrue(failingPlayer.state.value is CindyVoiceState.Error)
+            assertEquals(0, tempDir.listFiles()?.size ?: 0)
+        } finally {
+            testScope.cancel()
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun okHttpCindySpeechFetcherStreamsMp3AndRefreshesExpiredToken() = runBlocking {
+        val tempDir = Files.createTempDirectory("cindy_http_test").toFile()
+        val capturedAuthHeaders = mutableListOf<String?>()
+        var capturedPath = ""
+        var capturedBody = ""
+        val mp3Bytes = byteArrayOf(0x49, 0x44, 0x33, 0x04, 0x10, 0x20)
+
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/api/tts/cindy") { exchange ->
+            capturedPath = exchange.requestURI.path
+            capturedAuthHeaders.add(exchange.requestHeaders.getFirst("Authorization"))
+            capturedBody = exchange.requestBody.bufferedReader().use { it.readText() }
+            if (capturedAuthHeaders.size == 1) {
+                val err = """{"success":false,"message":"Expirado"}""".toByteArray()
+                exchange.responseHeaders.add("Content-Type", "application/json")
+                exchange.sendResponseHeaders(401, err.size.toLong())
+                exchange.responseBody.use { it.write(err) }
+            } else {
+                exchange.responseHeaders.add("Content-Type", "audio/mpeg")
+                exchange.sendResponseHeaders(200, mp3Bytes.size.toLong())
+                exchange.responseBody.use { it.write(mp3Bytes) }
+            }
+        }
+        server.start()
+        try {
+            val fetcher = OkHttpCindySpeechFetcher(
+                client = OkHttpClient(),
+                baseUrl = "http://127.0.0.1:${server.address.port}/",
+                tokenRefresher = { failed ->
+                    assertEquals("expired-tok", failed)
+                    "fresh-tok"
+                }
+            )
+            val destination = File(tempDir, "voice.mp3")
+            fetcher.fetchToFile("Oi Cindy!", "Bearer expired-tok", destination) {}
+
+            assertEquals("/api/tts/cindy", capturedPath)
+            assertEquals(listOf("Bearer expired-tok", "Bearer fresh-tok"), capturedAuthHeaders)
+            assertTrue(capturedBody.contains("\"text\":\"Oi Cindy!\""))
+            assertTrue(destination.exists())
+            assertTrue(destination.readBytes().contentEquals(mp3Bytes))
+        } finally {
+            server.stop(0)
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun educationalFeedbackViewModelStopsCindyVoiceOnDismissAndNewRequest() = runBlocking {
+        val tempDir = Files.createTempDirectory("cindy_vm_voice_test").toFile()
+        val testScope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+        try {
+            var stopCount = 0
+            val voicePlayer = CindyVoicePlayer(
+                scope = testScope,
+                fetcher = CindySpeechFetcher { _, _, destination, _ ->
+                    destination.writeBytes(byteArrayOf(0x49, 0x44, 0x33))
+                },
+                mediaHandleFactory = VoiceMediaHandleFactory {
+                    object : VoiceMediaHandle {
+                        override fun prepareAndPlay(
+                            file: File,
+                            onReady: () -> Unit,
+                            onCompleted: () -> Unit,
+                            onError: () -> Unit
+                        ) {
+                            onReady()
+                        }
+
+                        override fun stopAndRelease() {
+                            stopCount++
+                        }
+                    }
+                },
+                ioDispatcher = Dispatchers.Unconfined,
+                mainDispatcher = Dispatchers.Unconfined
+            )
+            val repo = object : EducationalFeedbackRepository {
+                override suspend fun requestFeedback(
+                    bearerToken: String,
+                    request: EducationalFeedbackRequest
+                ): Result<EducationalFeedbackDataDto> = Result.success(sampleFeedbackData())
+
+                override suspend fun requestTip(
+                    bearerToken: String,
+                    request: CindyTipRequest
+                ): Result<EducationalFeedbackDataDto> = Result.success(sampleFeedbackData())
+            }
+            val vm = EducationalFeedbackViewModel(repo, testScope, voicePlayer)
+
+            vm.requestTip("tok", "child-1", "Bia", "2_ano", 10)
+            val state = vm.uiState.value as CindyUiState.Speaking
+            vm.ensureAutoVoicePlayedInDir(tempDir, state.interactionId, state.feedback.cindyMessage)
+            assertEquals(CindyVoiceState.Playing, vm.voiceState.value)
+
+            vm.ensureAutoVoicePlayedInDir(tempDir, state.interactionId, state.feedback.cindyMessage)
+            assertEquals(0, stopCount)
+
+            vm.dismiss()
+            assertEquals(CindyVoiceState.Idle, vm.voiceState.value)
+            assertEquals(1, stopCount)
+
+            vm.requestTip("tok", "child-1", "Bia", "2_ano", 10)
+            val second = vm.uiState.value as CindyUiState.Speaking
+            vm.ensureAutoVoicePlayedInDir(tempDir, second.interactionId, second.feedback.cindyMessage)
+            assertEquals(CindyVoiceState.Playing, vm.voiceState.value)
+
+            vm.requestFeedback("tok", "child-1", "Contos", 3, 5)
+            assertEquals(CindyVoiceState.Idle, vm.voiceState.value)
+            assertEquals(2, stopCount)
+        } finally {
+            testScope.cancel()
+            tempDir.deleteRecursively()
+        }
+    }
+}

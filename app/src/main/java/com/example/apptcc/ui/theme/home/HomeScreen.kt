@@ -23,6 +23,8 @@ fun HomeRoute(
     val state by homeViewModel.uiState.collectAsStateWithLifecycle()
     val cindyViewModel: EducationalFeedbackViewModel = viewModel()
     val cindyState by cindyViewModel.uiState.collectAsStateWithLifecycle()
+    val cindyVoiceState by cindyViewModel.voiceState.collectAsStateWithLifecycle()
+    val cindyVoiceEnabled by cindyViewModel.voiceEnabled.collectAsStateWithLifecycle()
     val context = LocalContext.current
     LaunchedEffect(Unit) {
         homeViewModel.syncActiveChild(context)
@@ -89,7 +91,19 @@ fun HomeRoute(
         CindyFeedbackDialog(
             uiState = cindyState,
             onRetry = cindyViewModel::retry,
-            onDismiss = cindyViewModel::dismiss
+            onDismiss = cindyViewModel::dismiss,
+            voiceState = cindyVoiceState,
+            voiceEnabled = cindyVoiceEnabled,
+            onAutoPlayVoice = { interactionId, text ->
+                cindyViewModel.ensureAutoVoicePlayed(context, interactionId, text)
+            },
+            onToggleVoiceEnabled = { currentText ->
+                cindyViewModel.toggleVoiceEnabled(context, currentText)
+            },
+            onPlayOrStopVoice = { text ->
+                cindyViewModel.togglePlayOrStopVoice(context, text)
+            },
+            onStopVoice = cindyViewModel::stopVoice
         )
     }
 }

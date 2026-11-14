@@ -1,10 +1,14 @@
 package com.example.apptcc.ai
 
 import android.util.Log
+import com.example.apptcc.ui.game.GameApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import retrofit2.Response
 import java.io.IOException
 import java.net.SocketTimeoutException
@@ -21,90 +25,153 @@ interface EducationalFeedbackRepository {
     ): Result<EducationalFeedbackDataDto>
 }
 
+internal data class AiRequestMessages(
+    val badRequestFallback: String,
+    val unauthorizedMessage: String,
+    val forbiddenMessage: String,
+    val notFoundMessage: String,
+    val rateLimitMessage: String,
+    val serverErrorFallback: String,
+    val timeoutMessage: String,
+    val genericErrorFallback: String
+)
+
+internal fun logCindyDebug(message: String) {
+    runCatching { Log.d("CindyAI", message) }
+}
+
 class DefaultEducationalFeedbackRepository(
     private val apiService: AiFeedbackApiService = AiFeedbackNetworkModule.apiService,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val tokenRefresher: suspend (String?) -> String? = GameApi::refreshAccessToken
 ) : EducationalFeedbackRepository {
 
     override suspend fun requestFeedback(
         bearerToken: String,
         request: EducationalFeedbackRequest
     ): Result<EducationalFeedbackDataDto> =
-        execute("feedback", bearerToken) { header ->
-            apiService.fetchEducationalFeedback(header, request)
-        }
+        executeAiRequest(
+            label = "feedback",
+            bearerToken = bearerToken,
+            ioDispatcher = ioDispatcher,
+            tokenRefresher = tokenRefresher,
+            messages = ChildMessages,
+            call = { header -> apiService.fetchEducationalFeedback(header, request) },
+            extractSuccess = { payload -> payload?.takeIf { it.success }?.data },
+            extractError = { payload -> payload?.error }
+        )
 
     override suspend fun requestTip(
         bearerToken: String,
         request: CindyTipRequest
     ): Result<EducationalFeedbackDataDto> =
-        execute("dica", bearerToken) { header -> apiService.fetchCindyTip(header, request) }
+        executeAiRequest(
+            label = "dica",
+            bearerToken = bearerToken,
+            ioDispatcher = ioDispatcher,
+            tokenRefresher = tokenRefresher,
+            messages = ChildMessages,
+            call = { header -> apiService.fetchCindyTip(header, request) },
+            extractSuccess = { payload -> payload?.takeIf { it.success }?.data },
+            extractError = { payload -> payload?.error }
+        )
 
-    private suspend fun execute(
-        label: String,
-        bearerToken: String,
-        call: suspend (String) -> Response<EducationalFeedbackResponse>
-    ): Result<EducationalFeedbackDataDto> = withContext(ioDispatcher) {
-        try {
-            val header = if (bearerToken.startsWith("Bearer ")) {
-                bearerToken
-            } else {
-                "Bearer $bearerToken"
-            }
-            val response = call(header)
-            val payload = response.body()
+    private companion object {
+        val ChildMessages = AiRequestMessages(
+            badRequestFallback = "Os dados da atividade estão incompletos.",
+            unauthorizedMessage = "Sua sessão expirou. Entre novamente para ouvir a Cindy.",
+            forbiddenMessage = "A Cindy só pode falar sobre os perfis da sua família.",
+            notFoundMessage = "Perfil não encontrado para gerar a conquista.",
+            rateLimitMessage = "Muitas conquistas seguidas! Aguarde alguns segundos e tente novamente.",
+            serverErrorFallback = "A Cindy está descansando. Tente novamente em instantes.",
+            timeoutMessage = "A Cindy estava acordando. Toque em tentar novamente para ver sua conquista!",
+            genericErrorFallback = "Não foi possível gerar sua dica mágica agora."
+        )
+    }
+}
 
-            Log.d(
-                "CindyAI",
-                "resposta $label HTTP ${response.code()} sucesso=${payload?.success} " +
-                    "emotion=${payload?.data?.feedback?.emotionState ?: "-"}"
-            )
-
-            if (response.isSuccessful && payload?.success == true && payload.data != null) {
-                Result.success(payload.data)
-            } else {
-                Result.failure(IllegalStateException(resolveErrorMessage(response.code(), payload)))
-            }
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (timeout: SocketTimeoutException) {
-            Log.d("CindyAI", "timeout na resposta $label")
-            Result.failure(
-                IOException(
-                    "A Cindy estava acordando. Toque em tentar novamente para ver sua conquista!",
-                    timeout
-                )
-            )
-        } catch (networkError: IOException) {
-            Log.d("CindyAI", "falha de rede na resposta $label: ${networkError.message}")
-            Result.failure(
-                IOException(
-                    "Sem conexão no momento. Verifique a internet e tente novamente.",
-                    networkError
-                )
-            )
-        } catch (unexpected: Exception) {
-            Log.d("CindyAI", "erro inesperado na resposta $label: ${unexpected.message}")
-            Result.failure(
-                IllegalStateException(
-                    unexpected.message ?: "Ocorreu um erro ao carregar o feedback.",
-                    unexpected
-                )
-            )
+internal suspend fun <Res, Data> executeAiRequest(
+    label: String,
+    bearerToken: String,
+    ioDispatcher: CoroutineDispatcher,
+    tokenRefresher: suspend (String?) -> String?,
+    messages: AiRequestMessages,
+    call: suspend (String) -> Response<Res>,
+    extractSuccess: (Res?) -> Data?,
+    extractError: (Res?) -> AiApiErrorDto?
+): Result<Data> = withContext(ioDispatcher) {
+    try {
+        val initialRawToken = bearerToken.removePrefix("Bearer ").trim()
+        val effectiveToken = initialRawToken.ifBlank {
+            tokenRefresher(null)?.removePrefix("Bearer ")?.trim().orEmpty()
         }
-    }
+        if (effectiveToken.isBlank()) {
+            return@withContext Result.failure(IllegalStateException(messages.unauthorizedMessage))
+        }
 
-    private fun resolveErrorMessage(
-        statusCode: Int,
-        payload: EducationalFeedbackResponse?
-    ): String = when (statusCode) {
-        400 -> payload?.error?.message ?: "Os dados da atividade estão incompletos."
-        401 -> "Sua sessão expirou. Entre novamente para ouvir a Cindy."
-        403 -> "A Cindy só pode falar sobre os perfis da sua família."
-        404 -> "Perfil não encontrado para gerar a conquista."
-        429 -> "Muitas conquistas seguidas! Aguarde alguns segundos e tente novamente."
-        in 500..599 -> payload?.error?.message
-            ?: "A Cindy está descansando. Tente novamente em instantes."
-        else -> payload?.error?.message ?: "Não foi possível gerar sua dica mágica agora."
+        var response = call("Bearer $effectiveToken")
+        if (response.code() == 401) {
+            val refreshed = tokenRefresher(effectiveToken)?.removePrefix("Bearer ")?.trim()
+            if (!refreshed.isNullOrBlank()) {
+                response = call("Bearer $refreshed")
+            }
+        }
+
+        val payload = response.body()
+        val successData = if (response.isSuccessful) extractSuccess(payload) else null
+        logCindyDebug("resposta $label HTTP ${response.code()} sucesso=${successData != null}")
+
+        if (successData != null) {
+            Result.success(successData)
+        } else {
+            val serverMessage = extractError(payload)?.message?.takeIf { it.isNotBlank() }
+                ?: runCatching { response.errorBody()?.string() }.getOrNull()
+                    ?.let(::parseAiErrorMessage)
+            Result.failure(IllegalStateException(resolveAiErrorMessage(response.code(), serverMessage, messages)))
+        }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (timeout: SocketTimeoutException) {
+        logCindyDebug("timeout na resposta $label")
+        Result.failure(IOException(messages.timeoutMessage, timeout))
+    } catch (networkError: IOException) {
+        logCindyDebug("falha de rede na resposta $label: ${networkError.message}")
+        Result.failure(
+            IOException(
+                "Sem conexão no momento. Verifique a internet e tente novamente.",
+                networkError
+            )
+        )
+    } catch (unexpected: Exception) {
+        logCindyDebug("erro inesperado na resposta $label: ${unexpected.message}")
+        Result.failure(
+            IllegalStateException(
+                unexpected.message ?: messages.genericErrorFallback,
+                unexpected
+            )
+        )
     }
+}
+
+internal fun parseAiErrorMessage(rawBody: String?): String? {
+    val trimmed = rawBody?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+    return runCatching {
+        val obj = AiFeedbackNetworkModule.json.parseToJsonElement(trimmed).jsonObject
+        obj["error"]?.jsonObject?.get("message")?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+            ?: obj["message"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+    }.getOrNull()
+}
+
+private fun resolveAiErrorMessage(
+    statusCode: Int,
+    serverMessage: String?,
+    messages: AiRequestMessages
+): String = when (statusCode) {
+    400 -> serverMessage ?: messages.badRequestFallback
+    401 -> messages.unauthorizedMessage
+    403 -> messages.forbiddenMessage
+    404 -> messages.notFoundMessage
+    429 -> messages.rateLimitMessage
+    in 500..599 -> serverMessage ?: messages.serverErrorFallback
+    else -> serverMessage ?: messages.genericErrorFallback
 }

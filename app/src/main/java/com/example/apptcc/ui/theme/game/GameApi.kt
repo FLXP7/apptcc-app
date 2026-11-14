@@ -104,6 +104,20 @@ object GameApi {
         }
     }
 
+    internal suspend fun refreshAccessToken(failedToken: String?): String? = withContext(Dispatchers.IO) {
+        val normalized = failedToken?.removePrefix("Bearer ")?.trim()?.takeIf { it.isNotEmpty() }
+        val current = token?.takeIf { it.isNotBlank() }
+        if (current != null && normalized != null && current != normalized) {
+            return@withContext current
+        }
+        if (!hasRefreshToken()) return@withContext null
+        try {
+            if (refreshSessionLocked(normalized)) token else null
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     private suspend fun request(
         path: String,
         body: JSONObject? = null,

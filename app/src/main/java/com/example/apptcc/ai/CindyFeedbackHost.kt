@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
@@ -37,11 +38,26 @@ fun CindyFeedbackHost(
         }
     }
 
+    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
+    val voiceState by viewModel.voiceState.collectAsState()
+    val voiceEnabled by viewModel.voiceEnabled.collectAsState()
 
     CindyFeedbackDialog(
         uiState = uiState,
         onRetry = viewModel::retry,
-        onDismiss = viewModel::dismiss
+        onDismiss = viewModel::dismiss,
+        voiceState = voiceState,
+        voiceEnabled = voiceEnabled,
+        onAutoPlayVoice = { interactionId, text ->
+            viewModel.ensureAutoVoicePlayed(context, interactionId, text)
+        },
+        onToggleVoiceEnabled = { currentText ->
+            viewModel.toggleVoiceEnabled(context, currentText)
+        },
+        onPlayOrStopVoice = { text ->
+            viewModel.togglePlayOrStopVoice(context, text)
+        },
+        onStopVoice = viewModel::stopVoice
     )
 }

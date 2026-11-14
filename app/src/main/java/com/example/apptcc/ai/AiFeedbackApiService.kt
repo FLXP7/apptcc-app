@@ -24,15 +24,26 @@ interface AiFeedbackApiService {
         @Header("Authorization") authorization: String,
         @Body request: CindyTipRequest
     ): Response<EducationalFeedbackResponse>
+
+    @POST("api/ai/parent-insights")
+    suspend fun fetchParentInsights(
+        @Header("Authorization") authorization: String,
+        @Body request: ParentInsightsRequest
+    ): Response<ParentInsightsResponse>
 }
 
 object AiFeedbackNetworkModule {
-    private const val TIMEOUT_SECONDS = 30L
+    private const val CONNECT_TIMEOUT_SECONDS = 45L
+    private const val READ_TIMEOUT_SECONDS = 90L
+    private const val WRITE_TIMEOUT_SECONDS = 45L
 
     private val baseUrl: String =
         BuildConfig.LUDIKO_API_URL.trimEnd('/') + "/"
 
-    private val jsonConfiguration = Json {
+    internal val apiBaseUrl: String
+        get() = baseUrl
+
+    internal val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
         coerceInputValues = true
@@ -40,19 +51,22 @@ object AiFeedbackNetworkModule {
 
     private val okHttpClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
-            .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .writeTimeout(WRITE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
             .build()
     }
+
+    internal val httpClient: OkHttpClient
+        get() = okHttpClient
 
     val apiService: AiFeedbackApiService by lazy {
         val contentType = "application/json".toMediaType()
         Retrofit.Builder()
             .baseUrl(baseUrl)
             .client(okHttpClient)
-            .addConverterFactory(jsonConfiguration.asConverterFactory(contentType))
+            .addConverterFactory(json.asConverterFactory(contentType))
             .build()
             .create(AiFeedbackApiService::class.java)
     }

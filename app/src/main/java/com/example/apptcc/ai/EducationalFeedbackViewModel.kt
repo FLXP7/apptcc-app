@@ -1,14 +1,17 @@
 package com.example.apptcc.ai
 
-import android.util.Log
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.apptcc.ui.game.GameApi
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.File
 
 sealed interface CindyUiState {
     data object Idle : CindyUiState
@@ -25,9 +28,13 @@ sealed interface CindyUiState {
     ) : CindyUiState
 }
 
-class EducationalFeedbackViewModel(
-    private val repository: EducationalFeedbackRepository = DefaultEducationalFeedbackRepository()
+class EducationalFeedbackViewModel internal constructor(
+    private val repository: EducationalFeedbackRepository,
+    private val scopeOverride: CoroutineScope?,
+    customVoicePlayer: CindyVoicePlayer? = null
 ) : ViewModel() {
+
+    constructor() : this(DefaultEducationalFeedbackRepository(), null, null)
 
     private sealed interface CindyRequest {
         data class Feedback(val payload: EducationalFeedbackRequest) : CindyRequest
@@ -37,9 +44,23 @@ class EducationalFeedbackViewModel(
     private val _uiState = MutableStateFlow<CindyUiState>(CindyUiState.Idle)
     val uiState: StateFlow<CindyUiState> = _uiState.asStateFlow()
 
+    private val _voiceEnabled = MutableStateFlow(true)
+    val voiceEnabled: StateFlow<Boolean> = _voiceEnabled.asStateFlow()
+
+    private val scope: CoroutineScope
+        get() = scopeOverride ?: viewModelScope
+
+    private val voicePlayer: CindyVoicePlayer by lazy {
+        customVoicePlayer ?: CindyVoicePlayer(scope = scope)
+    }
+
+    val voiceState: StateFlow<CindyVoiceState>
+        get() = voicePlayer.state
+
     private var activeJob: Job? = null
     private var lastToken: String? = null
     private var lastRequest: CindyRequest? = null
+    private var lastAutoSpokenInteractionId: String? = null
 
     fun requestFeedback(
         token: String,
@@ -88,13 +109,64 @@ class EducationalFeedbackViewModel(
     fun retry() {
         val token = lastToken ?: return
         val request = lastRequest ?: return
-        Log.d("CindyAI", "tentando novamente a resposta da Cindy")
+        logCindyDebug("tentando novamente a resposta da Cindy")
         execute(token, request)
     }
 
     fun dismiss() {
         activeJob?.cancel()
+        lastAutoSpokenInteractionId = null
+        voicePlayer.parar()
         publish(CindyUiState.Idle)
+    }
+
+    fun ensureAutoVoicePlayed(context: Context, interactionId: String, text: String) {
+        if (!_voiceEnabled.value || lastAutoSpokenInteractionId == interactionId || text.isBlank()) {
+            return
+        }
+        lastAutoSpokenInteractionId = interactionId
+        voicePlayer.falar(context, text, lastToken ?: GameApi.token)
+    }
+
+    internal fun ensureAutoVoicePlayedInDir(cacheDir: File, interactionId: String, text: String) {
+        if (!_voiceEnabled.value || lastAutoSpokenInteractionId == interactionId || text.isBlank()) {
+            return
+        }
+        lastAutoSpokenInteractionId = interactionId
+        voicePlayer.falarEmDiretorio(cacheDir, text, lastToken ?: GameApi.token)
+    }
+
+    fun toggleVoiceEnabled(context: Context, currentText: String?) {
+        val nextEnabled = !_voiceEnabled.value
+        _voiceEnabled.value = nextEnabled
+        if (!nextEnabled) {
+            voicePlayer.parar()
+            return
+        }
+        if (!currentText.isNullOrBlank()) {
+            lastAutoSpokenInteractionId = (_uiState.value as? CindyUiState.Speaking)?.interactionId
+            voicePlayer.falar(context, currentText, lastToken ?: GameApi.token)
+        }
+    }
+
+    fun togglePlayOrStopVoice(context: Context, text: String) {
+        val currentState = voiceState.value
+        if (currentState is CindyVoiceState.Loading || currentState is CindyVoiceState.Playing) {
+            voicePlayer.parar()
+            return
+        }
+        _voiceEnabled.value = true
+        lastAutoSpokenInteractionId = (_uiState.value as? CindyUiState.Speaking)?.interactionId
+        voicePlayer.falar(context, text, lastToken ?: GameApi.token)
+    }
+
+    fun stopVoice() {
+        voicePlayer.parar()
+    }
+
+    override fun onCleared() {
+        voicePlayer.parar()
+        super.onCleared()
     }
 
     private fun send(request: CindyRequest, token: String) {
@@ -105,7 +177,9 @@ class EducationalFeedbackViewModel(
 
     private fun execute(token: String, request: CindyRequest) {
         activeJob?.cancel()
-        activeJob = viewModelScope.launch {
+        lastAutoSpokenInteractionId = null
+        voicePlayer.parar()
+        activeJob = scope.launch {
             publish(CindyUiState.Thinking)
             try {
                 val result = when (request) {
@@ -145,6 +219,6 @@ class EducationalFeedbackViewModel(
             is CindyUiState.Error -> "mensagem=${state.message}"
             else -> "-"
         }
-        Log.d("CindyAI", "estado=${state::class.simpleName} $detail")
+        logCindyDebug("estado=${state::class.simpleName} $detail")
     }
 }

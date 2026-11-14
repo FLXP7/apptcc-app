@@ -26,6 +26,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.ui.graphics.Color
 import com.example.apptcc.R
+import com.example.apptcc.ai.ParentInsightsViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.json.JSONObject
@@ -105,23 +106,46 @@ class ParentAreaState : ViewModel() {
 @Composable
 fun ParentAreaScreen(onBack: () -> Unit, onChooseChild: () -> Unit, onLogout: () -> Unit,
                      state: ParentAreaState = viewModel(),
-                     support: AccountSupportViewModel = viewModel(factory = AccountSupportViewModel.Factory)) {
+                     support: AccountSupportViewModel = viewModel(factory = AccountSupportViewModel.Factory),
+                     insights: ParentInsightsViewModel = viewModel()) {
     val context = LocalContext.current
     val supportUi by support.state.collectAsStateWithLifecycle()
+    val insightsUi by insights.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state.access, state.page) { support.onEvent(AccountSupportEvent.Enter(state.access, state.page)) }
+    LaunchedEffect(state.unlocked, state.selected, state.weeksAgo) {
+        insights.syncContext(state.unlocked, state.selected, state.weeksAgo)
+    }
     LaunchedEffect(support) {
         support.effects.collect { effect ->
             when (effect) {
-                AccountSupportEffect.AccountDeleted -> { state.clearAccess(); Toast.makeText(context, "Conta excluída.", Toast.LENGTH_LONG).show(); onLogout() }
-                is AccountSupportEffect.AccessExpired -> { state.clearAccess(); state.error = effect.message }
+                AccountSupportEffect.AccountDeleted -> {
+                    state.clearAccess()
+                    insights.syncContext(false, null, 0)
+                    Toast.makeText(context, "Conta excluída.", Toast.LENGTH_LONG).show()
+                    onLogout()
+                }
+                is AccountSupportEffect.AccessExpired -> {
+                    state.clearAccess()
+                    insights.syncContext(false, null, 0)
+                    state.error = effect.message
+                }
             }
         }
     }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle, state) {
-        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) state.lock() }
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                state.lock()
+                insights.syncContext(false, null, 0)
+            }
+        }
         lifecycle.addObserver(observer)
-        onDispose { lifecycle.removeObserver(observer); state.lock() }
+        onDispose {
+            lifecycle.removeObserver(observer)
+            state.lock()
+            insights.syncContext(false, null, 0)
+        }
     }
     LaunchedEffect(Unit) {
         if (!state.unlocked && state.pinConfigured == null) state.run { state.pinConfigured = GameApi.parentPinConfigured() }
@@ -168,10 +192,28 @@ fun ParentAreaScreen(onBack: () -> Unit, onChooseChild: () -> Unit, onLogout: ()
                     }
                     if (state.weeksAgo > 0) RoundedActionButton(enabled = !state.busy,
                         onClick = { state.run { state.loadWeek(0) } }) { Text("Voltar à semana atual") }
-                    state.dashboard?.let { panel -> ParentDashboardDesign(panel) }
-                    OutlinedButton(enabled = !state.busy, onClick = {
-                        val child = (0 until children.length()).map { children.getJSONObject(it) }.first { it.getString("_id") == state.selected }
-                        state.childName = child.getString("nome"); state.childYear = child.getString("ano_escolar"); state.open("perfil")
+                    val selectedChild = (0 until children.length()).map { children.getJSONObject(it) }
+                        .firstOrNull { it.getString("_id") == state.selected }
+                    state.dashboard?.let { panel ->
+                        ParentDashboardDesign(panel)
+                        if (selectedChild != null) {
+                            CindyParentInsightsSection(
+                                childId = state.selected,
+                                childName = selectedChild.optString("nome", "Criança"),
+                                schoolYear = selectedChild.optString("ano_escolar"),
+                                weeksAgo = state.weeksAgo,
+                                panel = panel,
+                                uiState = insightsUi,
+                                enabled = !state.busy,
+                                onGenerate = { request -> insights.requestInsights(GameApi.token, request, state.weeksAgo) },
+                                onRetry = insights::retry
+                            )
+                        }
+                    }
+                    OutlinedButton(enabled = !state.busy && selectedChild != null, onClick = {
+                        selectedChild?.let { child ->
+                            state.childName = child.getString("nome"); state.childYear = child.getString("ano_escolar"); state.open("perfil")
+                        }
                     }) { Text("Editar nome e série") }
                 }
                 AccountAction("Configurações da conta", state.busy) { state.open("config") }
