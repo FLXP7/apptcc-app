@@ -1,0 +1,249 @@
+package com.example.apptcc
+
+import androidx.activity.compose.setContent
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.platform.app.InstrumentationRegistry
+import com.example.apptcc.ai.CindyFeedbackDialog
+import com.example.apptcc.ai.CindySpeechFetcher
+import com.example.apptcc.ai.CindyTipRequest
+import com.example.apptcc.ai.CindyVoicePlayer
+import com.example.apptcc.ai.CindyVoiceState
+import com.example.apptcc.ai.EducationalFeedbackContentDto
+import com.example.apptcc.ai.EducationalFeedbackDataDto
+import com.example.apptcc.ai.EducationalFeedbackRepository
+import com.example.apptcc.ai.EducationalFeedbackRequest
+import com.example.apptcc.ai.EducationalFeedbackViewModel
+import com.example.apptcc.ai.OkHttpCindySpeechFetcher
+import com.example.apptcc.ui.theme.AppTccTheme
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+
+class CindyVoiceDeviceTest {
+
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    private val context
+        get() = InstrumentationRegistry.getInstrumentation().targetContext
+
+    @Before
+    fun clearCindyTempFiles() {
+        context.cacheDir.listFiles { file ->
+            file.name.startsWith("cindy_voice_") && file.name.endsWith(".mp3")
+        }?.forEach { it.delete() }
+    }
+
+    @Test
+    fun mediaPlayerPlaysOnDeviceAndCleansTempFile() {
+        val testScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        try {
+            val wavBytes = buildSilentWavBytes(durationMs = 450)
+            val player = CindyVoicePlayer(
+                scope = testScope,
+                fetcher = CindySpeechFetcher { _, _, destination, _ ->
+                    destination.writeBytes(wavBytes)
+                }
+            )
+
+            compose.runOnUiThread {
+                player.falar(context, "Parabéns pela sua conquista!", "tok-device")
+            }
+
+            compose.waitUntil(8_000) {
+                player.state.value is CindyVoiceState.Playing
+            }
+            compose.waitUntil(8_000) {
+                player.state.value is CindyVoiceState.Idle
+            }
+
+            val remaining = context.cacheDir.listFiles { file ->
+                file.name.startsWith("cindy_voice_") && file.name.endsWith(".mp3")
+            }.orEmpty()
+            assertTrue(remaining.isEmpty())
+        } finally {
+            compose.runOnUiThread { testScope.cancel() }
+        }
+    }
+
+    @Test
+    fun composeDialogControlsPlayStopAndMuteWithRealMediaPlayer() {
+        val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val wavBytes = buildSilentWavBytes(durationMs = 1500)
+        val player = CindyVoicePlayer(
+            scope = uiScope,
+            fetcher = CindySpeechFetcher { _, _, destination, _ ->
+                destination.writeBytes(wavBytes)
+            }
+        )
+        val fakeRepo = object : EducationalFeedbackRepository {
+            override suspend fun requestFeedback(
+                bearerToken: String,
+                request: EducationalFeedbackRequest
+            ) = Result.success(sampleData("int-device-1"))
+
+            override suspend fun requestTip(
+                bearerToken: String,
+                request: CindyTipRequest
+            ) = Result.success(sampleData("int-device-2"))
+        }
+        val viewModel = EducationalFeedbackViewModel(
+            repository = fakeRepo,
+            scopeOverride = uiScope,
+            customVoicePlayer = player
+        )
+
+        try {
+            compose.activityRule.scenario.onActivity { activity ->
+                activity.setContent {
+                    AppTccTheme {
+                        AppSafeFrame {
+                            val uiState by viewModel.uiState.collectAsState()
+                            val voiceState by viewModel.voiceState.collectAsState()
+                            val voiceEnabled by viewModel.voiceEnabled.collectAsState()
+                            CindyFeedbackDialog(
+                                uiState = uiState,
+                                onRetry = viewModel::retry,
+                                onDismiss = viewModel::dismiss,
+                                voiceState = voiceState,
+                                voiceEnabled = voiceEnabled,
+                                onAutoPlayVoice = { id, text ->
+                                    viewModel.ensureAutoVoicePlayed(activity, id, text)
+                                },
+                                onToggleVoiceEnabled = { text ->
+                                    viewModel.toggleVoiceEnabled(activity, text)
+                                },
+                                onPlayOrStopVoice = { text ->
+                                    viewModel.togglePlayOrStopVoice(activity, text)
+                                },
+                                onStopVoice = viewModel::stopVoice
+                            )
+                        }
+                    }
+                }
+            }
+
+            compose.runOnUiThread {
+                viewModel.requestFeedback(
+                    token = "tok-device",
+                    childId = "child-1",
+                    activityType = "Jardim dos Números",
+                    score = 10,
+                    maxScore = 10
+                )
+            }
+
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("Você arrasou no teste real!").fetchSemanticsNodes().isNotEmpty()
+            }
+
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("Parar").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText("Parar").assertIsDisplayed().performClick()
+
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("Ouvir").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText("Ouvir").assertIsDisplayed()
+
+            compose.onNodeWithContentDescription("Desativar voz automática").performClick()
+            compose.onNodeWithContentDescription("Ativar voz automática").assertIsDisplayed()
+
+            compose.onNodeWithText("Continuar aventura!").performClick()
+            compose.waitUntil(5_000) {
+                player.state.value is CindyVoiceState.Idle
+            }
+
+            val remaining = context.cacheDir.listFiles { file ->
+                file.name.startsWith("cindy_voice_") && file.name.endsWith(".mp3")
+            }.orEmpty()
+            assertTrue(remaining.isEmpty())
+        } finally {
+            compose.runOnUiThread {
+                player.parar()
+                uiScope.cancel()
+            }
+        }
+    }
+
+    @Test
+    fun renderTtsEndpointRespondsOverHttpsFromSamsung() {
+        val tempFile = File.createTempFile("render_tts_probe_", ".mp3", context.cacheDir)
+        try {
+            val fetcher = OkHttpCindySpeechFetcher(
+                tokenRefresher = { null }
+            )
+            var thrown: Throwable? = null
+            runBlocking {
+                try {
+                    fetcher.fetchToFile(
+                        text = "Olá",
+                        bearerToken = "invalid-token",
+                        destination = tempFile,
+                        onCallCreated = {}
+                    )
+                } catch (error: Throwable) {
+                    thrown = error
+                }
+            }
+            assertTrue(thrown is IllegalStateException)
+            assertEquals("Sua sessão expirou. Entre novamente para ouvir a Cindy.", thrown?.message)
+        } finally {
+            tempFile.delete()
+        }
+    }
+
+    private fun sampleData(id: String) = EducationalFeedbackDataDto(
+        interactionId = id,
+        childId = "child-1",
+        feedback = EducationalFeedbackContentDto(
+            cindyMessage = "Você arrasou no teste real!",
+            encouragementBadge = "Estrela do Samsung",
+            nextStepTip = "Continue explorando os números!",
+            emotionState = "PROUD",
+            starsEarned = 3
+        ),
+        generatedAt = "2026-11-14T22:30:00.000Z"
+    )
+
+    private fun buildSilentWavBytes(
+        sampleRate: Int = 22050,
+        durationMs: Int = 450
+    ): ByteArray {
+        val numSamples = (sampleRate * durationMs) / 1000
+        val dataSize = numSamples * 2
+        val buffer = ByteBuffer.allocate(44 + dataSize).order(ByteOrder.LITTLE_ENDIAN)
+        buffer.put("RIFF".toByteArray(Charsets.US_ASCII))
+        buffer.putInt(36 + dataSize)
+        buffer.put("WAVE".toByteArray(Charsets.US_ASCII))
+        buffer.put("fmt ".toByteArray(Charsets.US_ASCII))
+        buffer.putInt(16)
+        buffer.putShort(1)
+        buffer.putShort(1)
+        buffer.putInt(sampleRate)
+        buffer.putInt(sampleRate * 2)
+        buffer.putShort(2)
+        buffer.putShort(16)
+        buffer.put("data".toByteArray(Charsets.US_ASCII))
+        buffer.putInt(dataSize)
+        return buffer.array()
+    }
+}
