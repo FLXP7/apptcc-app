@@ -303,6 +303,31 @@ class CindyVoiceDeviceTest {
         } finally {
             tempFile.delete()
         }
+
+        val liveToken = InstrumentationRegistry.getArguments().getString("liveTtsToken")
+        if (!liveToken.isNullOrBlank()) {
+            val liveScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+            val player = CindyVoicePlayer(scope = liveScope)
+            try {
+                compose.runOnUiThread {
+                    player.falar(context, "Oi! Teste real no Samsung!", liveToken)
+                }
+                compose.waitUntil(25_000) {
+                    player.state.value is CindyVoiceState.Playing ||
+                        player.state.value is CindyVoiceState.Error
+                }
+                assertTrue(player.state.value is CindyVoiceState.Playing)
+                compose.waitUntil(20_000) {
+                    player.state.value is CindyVoiceState.Idle
+                }
+                assertNoCindyCacheFiles()
+            } finally {
+                compose.runOnUiThread {
+                    player.parar()
+                    liveScope.cancel()
+                }
+            }
+        }
     }
 
     private fun sampleData(id: String) = EducationalFeedbackDataDto(
