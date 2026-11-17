@@ -162,11 +162,12 @@ fun GameWebViewScreen(gameSlug: String, onBack: () -> Unit,
                 CindyFeedbackHost(
                     requestKey = savedScore?.let { partidaId },
                     token = GameApi.token,
-                    childId = child?.id,
+                    childId = result.optString("crianca_id").trim().ifEmpty { child?.id.orEmpty() },
                     activityType = game.title,
                     score = correct,
-                    maxScore = correct + errors,
-                    errorsCount = errors
+                    maxScore = maxOf(1, correct + errors),
+                    errorsCount = errors,
+                    timeSpentSeconds = result.optInt("tempo_segundos", 0)
                 )
             } else if (synchronized) {
                 if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())

@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.apptcc.ui.game.GameApi
 
 @Composable
 fun CindyFeedbackHost(
@@ -19,16 +20,18 @@ fun CindyFeedbackHost(
     timeSpentSeconds: Int = 0,
     viewModel: EducationalFeedbackViewModel = viewModel()
 ) {
-    LaunchedEffect(requestKey, token, childId) {
+    val activeChildId = childId?.trim()?.takeIf { it.isNotEmpty() }
+        ?: GameApi.child?.id?.trim()
+
+    LaunchedEffect(requestKey, token, activeChildId) {
         if (
             requestKey != null &&
-            !token.isNullOrBlank() &&
-            !childId.isNullOrBlank() &&
+            !activeChildId.isNullOrBlank() &&
             maxScore > 0
         ) {
             viewModel.requestFeedback(
-                token = token,
-                childId = childId,
+                token = token.orEmpty(),
+                childId = activeChildId,
                 activityType = activityType,
                 score = score,
                 maxScore = maxScore,

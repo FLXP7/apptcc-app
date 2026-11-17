@@ -79,11 +79,13 @@ fun HomeRoute(
                     },
                     onStopWelcomeVoice = cindyViewModel::stopVoice,
                     onAskCindy = {
-                        val token = GameApi.token
-                        if (!token.isNullOrBlank()) {
+                        val activeChildId = active.id.trim().ifEmpty {
+                            GameApi.child?.id?.trim().orEmpty()
+                        }
+                        if (activeChildId.isNotEmpty()) {
                             cindyViewModel.requestTip(
-                                token = token,
-                                childId = active.id,
+                                token = GameApi.token.orEmpty(),
+                                childId = activeChildId,
                                 childName = state.childName.ifBlank { active.name },
                                 schoolYear = state.schoolYear.ifBlank { active.schoolYear },
                                 points = state.score

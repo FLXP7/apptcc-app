@@ -33,6 +33,8 @@ import com.example.apptcc.ai.VoiceMediaHandle
 import com.example.apptcc.ai.VoiceMediaHandleFactory
 import com.example.apptcc.ai.WeeklyPanelSnapshot
 import com.example.apptcc.ai.buildParentInsightsRequest
+import com.example.apptcc.ui.game.GameApi
+import com.example.apptcc.ui.game.GameChild
 import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -575,6 +577,54 @@ class AiCindyIntegrationTest {
         } finally {
             testScope.cancel()
             tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun educationalFeedbackViewModelEnsuresActiveChildIdInPayload() = runBlocking {
+        val testScope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+        val previousChild = GameApi.child
+        try {
+            var capturedFeedbackRequest: EducationalFeedbackRequest? = null
+            var capturedTipRequest: CindyTipRequest? = null
+            val repo = object : EducationalFeedbackRepository {
+                override suspend fun requestFeedback(
+                    bearerToken: String,
+                    request: EducationalFeedbackRequest
+                ): Result<EducationalFeedbackDataDto> {
+                    capturedFeedbackRequest = request
+                    return Result.success(sampleFeedbackData())
+                }
+
+                override suspend fun requestTip(
+                    bearerToken: String,
+                    request: CindyTipRequest
+                ): Result<EducationalFeedbackDataDto> {
+                    capturedTipRequest = request
+                    return Result.success(sampleFeedbackData())
+                }
+            }
+
+            val vm = EducationalFeedbackViewModel(repo, testScope, null)
+            GameApi.child = null
+            vm.requestFeedback("tok", "   ", "Trem das Sílabas", 5, 5)
+            assertTrue(vm.uiState.value is CindyUiState.Error)
+            assertEquals(null, capturedFeedbackRequest)
+
+            GameApi.child = GameChild(
+                id = "64f1a2b3c4d5e6f7a8b9c0d1",
+                name = "Bia",
+                score = 120,
+                schoolYear = "1ano"
+            )
+            vm.requestFeedback("tok", "   ", "Trem das Sílabas", 5, 5)
+            assertEquals("64f1a2b3c4d5e6f7a8b9c0d1", capturedFeedbackRequest?.childId)
+
+            vm.requestTip("tok", "", "Bia", "1ano", 120)
+            assertEquals("64f1a2b3c4d5e6f7a8b9c0d1", capturedTipRequest?.childId)
+        } finally {
+            GameApi.child = previousChild
+            testScope.cancel()
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.example.apptcc.ai
 
 import android.content.Context
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.apptcc.ui.game.GameApi
@@ -71,9 +72,20 @@ class EducationalFeedbackViewModel internal constructor(
         errorsCount: Int = 0,
         timeSpentSeconds: Int = 0
     ) {
+        val activeChildId = resolveActiveChildId(childId)
+        if (activeChildId.isEmpty()) {
+            logViewModelDebug("bloqueado envio de feedback sem childId ativo na sessão")
+            publish(
+                CindyUiState.Error(
+                    message = "Selecione o perfil da criança para ouvir a Cindy.",
+                    isRetryable = false
+                )
+            )
+            return
+        }
         val request = CindyRequest.Feedback(
             EducationalFeedbackRequest(
-                childId = childId,
+                childId = activeChildId,
                 activityData = ActivityDataDto(
                     activityType = activityType,
                     score = score,
@@ -94,9 +106,20 @@ class EducationalFeedbackViewModel internal constructor(
         points: Int,
         focus: String? = null
     ) {
+        val activeChildId = resolveActiveChildId(childId)
+        if (activeChildId.isEmpty()) {
+            logViewModelDebug("bloqueado pedido de dica sem childId ativo na sessão")
+            publish(
+                CindyUiState.Error(
+                    message = "Selecione o perfil da criança para ouvir a Cindy.",
+                    isRetryable = false
+                )
+            )
+            return
+        }
         val request = CindyRequest.Tip(
             CindyTipRequest(
-                childId = childId,
+                childId = activeChildId,
                 childName = childName,
                 schoolYear = schoolYear,
                 points = points,
@@ -194,6 +217,15 @@ class EducationalFeedbackViewModel internal constructor(
         activeJob?.cancel()
         lastAutoSpokenInteractionId = null
         voicePlayer.parar()
+        val requestChildId = when (request) {
+            is CindyRequest.Feedback -> request.payload.childId
+            is CindyRequest.Tip -> request.payload.childId
+        }
+        val requestKind = when (request) {
+            is CindyRequest.Feedback -> "EDUCATIONAL_FEEDBACK(${request.payload.activityData.activityType})"
+            is CindyRequest.Tip -> "CINDY_TIP(${request.payload.schoolYear})"
+        }
+        logViewModelDebug("disparando requisição contextual childId=$requestChildId tipo=$requestKind")
         activeJob = scope.launch {
             publish(CindyUiState.Thinking)
             try {
@@ -203,6 +235,13 @@ class EducationalFeedbackViewModel internal constructor(
                 }
                 result.fold(
                     onSuccess = { data ->
+                        logViewModelDebug(
+                            "retorno contextualizado childId=${data.childId} interactionId=${data.interactionId} " +
+                                "emotion=${data.feedback.emotionState} stars=${data.feedback.starsEarned} " +
+                                "badge=\"${data.feedback.encouragementBadge}\" " +
+                                "cindyMessage=\"${data.feedback.cindyMessage}\" " +
+                                "nextStepTip=\"${data.feedback.nextStepTip}\""
+                        )
                         publish(
                             CindyUiState.Speaking(
                                 feedback = data.feedback,
@@ -211,6 +250,9 @@ class EducationalFeedbackViewModel internal constructor(
                         )
                     },
                     onFailure = { error ->
+                        logViewModelDebug(
+                            "falha no retorno contextual childId=$requestChildId erro=${error.message}"
+                        )
                         publish(
                             CindyUiState.Error(
                                 message = error.message
@@ -224,6 +266,13 @@ class EducationalFeedbackViewModel internal constructor(
                 throw cancelled
             }
         }
+    }
+
+    private fun resolveActiveChildId(explicitChildId: String): String =
+        explicitChildId.trim().ifEmpty { GameApi.child?.id?.trim().orEmpty() }
+
+    private fun logViewModelDebug(message: String) {
+        runCatching { Log.d("CindyAI", message) }
     }
 
     private fun publish(state: CindyUiState) {
