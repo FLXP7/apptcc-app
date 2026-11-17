@@ -32,6 +32,8 @@ data class ActivityDataDto(
 data class EducationalFeedbackResponse(
     @SerialName("success") val success: Boolean,
     @SerialName("data") val data: EducationalFeedbackDataDto? = null,
+    @SerialName("audioHash") val audioHash: String? = null,
+    @SerialName("fromAudioCache") val fromAudioCache: Boolean = false,
     @SerialName("audioBase64") val audioBase64: String? = null,
     @SerialName("error") val error: AiApiErrorDto? = null
 )
@@ -41,6 +43,8 @@ data class EducationalFeedbackDataDto(
     @SerialName("interactionId") val interactionId: String,
     @SerialName("childId") val childId: String,
     @SerialName("feedback") val feedback: EducationalFeedbackContentDto,
+    @SerialName("audioHash") val audioHash: String? = null,
+    @SerialName("fromAudioCache") val fromAudioCache: Boolean = false,
     @SerialName("audioBase64") val audioBase64: String? = null,
     @SerialName("generatedAt") val generatedAt: String
 )
@@ -52,6 +56,8 @@ data class EducationalFeedbackContentDto(
     @SerialName("nextStepTip") val nextStepTip: String = "",
     @SerialName("emotionState") val emotionState: String = "HAPPY",
     @SerialName("starsEarned") val starsEarned: Int = 3,
+    @SerialName("audioHash") val audioHash: String? = null,
+    @SerialName("fromAudioCache") val fromAudioCache: Boolean = false,
     @SerialName("audioBase64") val audioBase64: String? = null
 )
 

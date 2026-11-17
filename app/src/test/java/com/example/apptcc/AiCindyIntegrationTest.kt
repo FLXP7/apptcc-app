@@ -743,4 +743,71 @@ class AiCindyIntegrationTest {
             tempDir.deleteRecursively()
         }
     }
+
+    @Test
+    fun cindyAudioPlayerCachesByHashAndPlaysDirectlyFromDiskWhenFileExists() = runBlocking {
+        val tempDir = Files.createTempDirectory("cindy_hash_cache_test").toFile()
+        val testScope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+        try {
+            var completedCallback: (() -> Unit)? = null
+            var playedFile: File? = null
+            val audioPlayer = CindyAudioPlayer(
+                scope = testScope,
+                mediaHandleFactory = VoiceMediaHandleFactory {
+                    object : VoiceMediaHandle {
+                        override fun prepareAndPlay(
+                            file: File,
+                            onReady: () -> Unit,
+                            onCompleted: () -> Unit,
+                            onError: () -> Unit
+                        ) {
+                            playedFile = file
+                            completedCallback = onCompleted
+                            onReady()
+                        }
+
+                        override fun stopAndRelease() = Unit
+                    }
+                },
+                ioDispatcher = Dispatchers.Unconfined,
+                mainDispatcher = Dispatchers.Unconfined
+            )
+
+            val hash = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+            val mp3Bytes = byteArrayOf(0x49, 0x44, 0x33, 0x04, 0x55, 0x66)
+            val base64 = java.util.Base64.getEncoder().encodeToString(mp3Bytes)
+
+            audioPlayer.playBase64InDir(
+                cacheDir = tempDir,
+                audioBase64 = base64,
+                audioHash = hash,
+                fromAudioCache = false
+            )
+            assertTrue(audioPlayer.isPlaying.value)
+            val cachedFile = File(tempDir, "cindy_${hash}.mp3")
+            assertTrue(cachedFile.exists())
+            assertEquals(cachedFile.absolutePath, playedFile?.absolutePath)
+
+            requireNotNull(completedCallback).invoke()
+            assertFalse(audioPlayer.isPlaying.value)
+            assertTrue(cachedFile.exists())
+
+            playedFile = null
+            audioPlayer.playBase64InDir(
+                cacheDir = tempDir,
+                audioBase64 = null,
+                audioHash = hash,
+                fromAudioCache = true
+            )
+            assertTrue(audioPlayer.isPlaying.value)
+            assertEquals(cachedFile.absolutePath, playedFile?.absolutePath)
+
+            requireNotNull(completedCallback).invoke()
+            assertFalse(audioPlayer.isPlaying.value)
+            assertTrue(cachedFile.exists())
+        } finally {
+            testScope.cancel()
+            tempDir.deleteRecursively()
+        }
+    }
 }

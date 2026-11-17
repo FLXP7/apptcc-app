@@ -159,7 +159,7 @@ private fun CindySpeakingContent(
 ) {
     val feedback = state.feedback
     val emotion = state.emotion
-    val hasCachedAudio = !state.audioBase64.isNullOrBlank()
+    val hasCachedAudio = !state.audioBase64.isNullOrBlank() || !state.audioHash.isNullOrBlank()
     val isSpeaking =
         agentState == CindyAgentState.Speaking ||
             isBase64Playing ||

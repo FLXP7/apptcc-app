@@ -85,9 +85,22 @@ class DefaultEducationalFeedbackRepository(
             data.audioBase64,
             payload.audioBase64
         ).firstOrNull { !it.isNullOrBlank() }
+        val resolvedHash = listOf(
+            data.feedback.audioHash,
+            data.audioHash,
+            payload.audioHash
+        ).firstOrNull { !it.isNullOrBlank() }
+        val resolvedFromCache =
+            data.feedback.fromAudioCache || data.fromAudioCache || payload.fromAudioCache
         return data.copy(
+            audioHash = resolvedHash,
+            fromAudioCache = resolvedFromCache,
             audioBase64 = resolvedAudio,
-            feedback = data.feedback.copy(audioBase64 = resolvedAudio)
+            feedback = data.feedback.copy(
+                audioHash = resolvedHash,
+                fromAudioCache = resolvedFromCache,
+                audioBase64 = resolvedAudio
+            )
         )
     }
 

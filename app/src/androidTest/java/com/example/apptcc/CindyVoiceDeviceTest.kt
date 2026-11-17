@@ -384,6 +384,52 @@ class CindyVoiceDeviceTest {
         }
     }
 
+    @Test
+    fun localDiskHashCacheReusesMp3FileOnSamsungWithoutRedecoding() {
+        val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val audioPlayer = CindyAudioPlayer(scope = uiScope)
+        val testHash = "11223344556677889900aabbccddeeff"
+        val cachedFile = File(context.cacheDir, "cindy_${testHash}.mp3")
+        cachedFile.delete()
+        val encodedWav = Base64.encodeToString(
+            buildSilentWavBytes(durationMs = 450),
+            Base64.NO_WRAP
+        )
+
+        try {
+            compose.runOnUiThread {
+                audioPlayer.playBase64(
+                    context = context,
+                    audioBase64 = encodedWav,
+                    audioHash = testHash,
+                    fromAudioCache = false
+                )
+            }
+            compose.waitUntil(6_000) { audioPlayer.isPlaying.value }
+            compose.waitUntil(6_000) { !audioPlayer.isPlaying.value }
+            assertTrue(cachedFile.exists())
+            assertTrue(cachedFile.length() > 0L)
+
+            compose.runOnUiThread {
+                audioPlayer.playBase64(
+                    context = context,
+                    audioBase64 = null,
+                    audioHash = testHash,
+                    fromAudioCache = true
+                )
+            }
+            compose.waitUntil(6_000) { audioPlayer.isPlaying.value }
+            compose.waitUntil(6_000) { !audioPlayer.isPlaying.value }
+            assertTrue(cachedFile.exists())
+        } finally {
+            compose.runOnUiThread {
+                audioPlayer.release()
+                uiScope.cancel()
+            }
+            cachedFile.delete()
+        }
+    }
+
     private fun assertNoCindyCacheFiles() {
         val remaining = context.cacheDir.listFiles { file ->
             file.name.startsWith("cindy_voice_") && file.name.endsWith(".mp3")

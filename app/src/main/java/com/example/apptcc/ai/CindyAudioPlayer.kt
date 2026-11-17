@@ -30,11 +30,13 @@ class CindyAudioPlayer internal constructor(
     private val playbackGeneration = AtomicInteger(0)
     private var activeJob: Job? = null
     private var activeMediaHandle: VoiceMediaHandle? = null
-    private var activeTempFile: File? = null
+    private var activeEphemeralFile: File? = null
 
     fun playBase64(
         context: Context,
-        audioBase64: String,
+        audioBase64: String?,
+        audioHash: String? = null,
+        fromAudioCache: Boolean = false,
         onPlaybackStarted: () -> Unit = {},
         onPlaybackCompleted: () -> Unit = {}
     ) {
@@ -47,6 +49,8 @@ class CindyAudioPlayer internal constructor(
         playBase64InDir(
             cacheDir = appContext.cacheDir,
             audioBase64 = audioBase64,
+            audioHash = audioHash,
+            fromAudioCache = fromAudioCache,
             handleFactory = factory,
             onPlaybackStarted = onPlaybackStarted,
             onPlaybackCompleted = onPlaybackCompleted
@@ -55,13 +59,19 @@ class CindyAudioPlayer internal constructor(
 
     internal fun playBase64InDir(
         cacheDir: File,
-        audioBase64: String,
+        audioBase64: String?,
+        audioHash: String? = null,
+        fromAudioCache: Boolean = false,
         handleFactory: VoiceMediaHandleFactory? = mediaHandleFactory,
         onPlaybackStarted: () -> Unit = {},
         onPlaybackCompleted: () -> Unit = {}
     ) {
-        val cleaned = sanitizeBase64Payload(audioBase64)
-        if (cleaned.isEmpty()) {
+        logAudioDebug("Audio Cache Hit (Backend): $fromAudioCache | Hash: $audioHash")
+
+        val safeHash = sanitizeAudioHash(audioHash)
+        val cleanedBase64 = audioBase64?.let(::sanitizeBase64Payload).orEmpty()
+
+        if (safeHash == null && cleanedBase64.isEmpty()) {
             onPlaybackCompleted()
             return
         }
@@ -71,11 +81,22 @@ class CindyAudioPlayer internal constructor(
         val factory = handleFactory ?: error("VoiceMediaHandleFactory obrigatoria")
 
         activeJob = scope.launch(ioDispatcher) {
-            var tempFile: File? = null
+            var ephemeralFile: File? = null
             try {
-                val decodedBytes = decodeBase64Audio(cleaned)
-                if (decodedBytes.isEmpty()) {
-                    logAudioDebug("payload audioBase64 decodificado vazio")
+                if (!cacheDir.exists()) {
+                    cacheDir.mkdirs()
+                }
+
+                val resolvedFile = if (safeHash != null) {
+                    resolveOrWriteHashedCacheFile(cacheDir, safeHash, cleanedBase64)
+                } else {
+                    val temp = writeEphemeralAudioFile(cacheDir, cleanedBase64)
+                    ephemeralFile = temp
+                    activeEphemeralFile = temp
+                    temp
+                }
+
+                if (resolvedFile == null) {
                     withContext(mainDispatcher) {
                         if (playbackGeneration.get() == generation) {
                             _isPlaying.value = false
@@ -85,29 +106,19 @@ class CindyAudioPlayer internal constructor(
                     return@launch
                 }
 
-                if (!cacheDir.exists()) {
-                    cacheDir.mkdirs()
-                }
-                tempFile = File.createTempFile("cindy_voice_", ".mp3", cacheDir)
-                activeTempFile = tempFile
-
-                FileOutputStream(tempFile).use { output ->
-                    output.write(decodedBytes)
-                    output.flush()
-                }
-
-                logAudioDebug(
-                    "payload de áudio decodificado bytes=${decodedBytes.size} arquivo=${tempFile.name}"
-                )
-
                 if (playbackGeneration.get() != generation) {
-                    deleteFileQuietly(tempFile)
+                    if (ephemeralFile != null) {
+                        deleteFileQuietly(ephemeralFile)
+                    }
                     return@launch
                 }
 
+                val isPersistentCache = safeHash != null
                 withContext(mainDispatcher) {
                     if (playbackGeneration.get() != generation) {
-                        scheduleDeleteFile(tempFile)
+                        if (!isPersistentCache) {
+                            scheduleDeleteFile(resolvedFile)
+                        }
                         return@withContext
                     }
 
@@ -119,34 +130,45 @@ class CindyAudioPlayer internal constructor(
                     }
                     activeMediaHandle = handle
 
-                    val fileToPlay = tempFile
                     handle.prepareAndPlay(
-                        file = fileToPlay,
+                        file = resolvedFile,
                         onReady = {
                             if (playbackGeneration.get() == generation) {
                                 _isPlaying.value = true
                                 logAudioDebug(
-                                    "início da reprodução sincronizada da Cindy (bytes=${decodedBytes.size})"
+                                    "início da reprodução sincronizada da Cindy (arquivo=${resolvedFile.name}, bytes=${resolvedFile.length()})"
                                 )
                                 onPlaybackStarted()
                             }
                         },
                         onCompleted = {
                             logAudioDebug("fim da reprodução sincronizada da Cindy (OnCompletionListener)")
-                            finishPlayback(generation, handle, fileToPlay, onPlaybackCompleted)
+                            finishPlayback(
+                                generation = generation,
+                                handle = handle,
+                                file = resolvedFile,
+                                deleteFile = !isPersistentCache,
+                                onPlaybackCompleted = onPlaybackCompleted
+                            )
                         },
                         onError = {
-                            logAudioDebug("falha no MediaPlayer ao reproduzir áudio base64 da Cindy")
-                            finishPlayback(generation, handle, fileToPlay, onPlaybackCompleted)
+                            logAudioDebug("falha no MediaPlayer ao reproduzir ${resolvedFile.name}")
+                            finishPlayback(
+                                generation = generation,
+                                handle = handle,
+                                file = resolvedFile,
+                                deleteFile = true,
+                                onPlaybackCompleted = onPlaybackCompleted
+                            )
                         }
                     )
                 }
             } catch (cancelled: CancellationException) {
-                deleteFileQuietly(tempFile)
+                deleteFileQuietly(ephemeralFile)
                 throw cancelled
             } catch (error: Exception) {
-                deleteFileQuietly(tempFile)
-                logAudioDebug("erro ao decodificar ou reproduzir audioBase64: ${error.message}")
+                deleteFileQuietly(ephemeralFile)
+                logAudioDebug("erro ao reproduzir áudio da Cindy: ${error.message}")
                 withContext(mainDispatcher) {
                     if (playbackGeneration.get() == generation) {
                         _isPlaying.value = false
@@ -171,8 +193,8 @@ class CindyAudioPlayer internal constructor(
             }
         }
 
-        val temp = activeTempFile
-        activeTempFile = null
+        val temp = activeEphemeralFile
+        activeEphemeralFile = null
         if (temp != null) {
             scheduleDeleteFile(temp)
         }
@@ -187,23 +209,106 @@ class CindyAudioPlayer internal constructor(
         stop()
     }
 
+    private fun resolveOrWriteHashedCacheFile(
+        cacheDir: File,
+        safeHash: String,
+        cleanedBase64: String
+    ): File? {
+        val targetFile = File(cacheDir, "cindy_${safeHash}.mp3")
+        if (targetFile.exists() && targetFile.length() > 0L) {
+            runCatching { targetFile.setLastModified(System.currentTimeMillis()) }
+            logAudioDebug(
+                "Audio Cache Hit (Local Disk): true | File: ${targetFile.name} (${targetFile.length()} bytes)"
+            )
+            return targetFile
+        }
+
+        if (cleanedBase64.isEmpty()) {
+            logAudioDebug("Audio Cache Miss (Local Disk) sem payload base64 para hash=$safeHash")
+            return null
+        }
+
+        val decodedBytes = decodeBase64Audio(cleanedBase64)
+        if (decodedBytes.isEmpty()) {
+            logAudioDebug("payload audioBase64 decodificado vazio para hash=$safeHash")
+            return null
+        }
+
+        val stagingFile = File(cacheDir, "cindy_${safeHash}_${System.nanoTime()}.tmp")
+        try {
+            FileOutputStream(stagingFile).use { output ->
+                output.write(decodedBytes)
+                output.flush()
+            }
+            if (targetFile.exists()) {
+                targetFile.delete()
+            }
+            if (!stagingFile.renameTo(targetFile)) {
+                stagingFile.copyTo(targetFile, overwrite = true)
+                stagingFile.delete()
+            }
+        } finally {
+            deleteFileQuietly(stagingFile)
+        }
+
+        pruneExcessDiskCache(cacheDir)
+        logAudioDebug(
+            "Audio Cache Hit (Local Disk): false | Gravado ${targetFile.name} (${decodedBytes.size} bytes)"
+        )
+        return targetFile
+    }
+
+    private fun writeEphemeralAudioFile(cacheDir: File, cleanedBase64: String): File? {
+        val decodedBytes = decodeBase64Audio(cleanedBase64)
+        if (decodedBytes.isEmpty()) {
+            logAudioDebug("payload audioBase64 decodificado vazio")
+            return null
+        }
+        val tempFile = File.createTempFile("cindy_voice_", ".mp3", cacheDir)
+        FileOutputStream(tempFile).use { output ->
+            output.write(decodedBytes)
+            output.flush()
+        }
+        logAudioDebug("payload de áudio decodificado bytes=${decodedBytes.size} arquivo=${tempFile.name}")
+        return tempFile
+    }
+
+    private fun pruneExcessDiskCache(cacheDir: File) {
+        val cachedFiles = cacheDir.listFiles { file ->
+            HASHED_CACHE_FILE_REGEX.matches(file.name)
+        } ?: return
+        if (cachedFiles.size <= MAX_HASHED_CACHE_FILES) return
+        cachedFiles
+            .sortedBy { it.lastModified() }
+            .take(cachedFiles.size - MAX_HASHED_CACHE_FILES)
+            .forEach(::deleteFileQuietly)
+    }
+
     private fun finishPlayback(
         generation: Int,
         handle: VoiceMediaHandle,
         file: File,
+        deleteFile: Boolean,
         onPlaybackCompleted: () -> Unit
     ) {
         if (activeMediaHandle === handle) {
             activeMediaHandle = null
         }
-        if (activeTempFile === file) {
-            activeTempFile = null
+        if (activeEphemeralFile === file) {
+            activeEphemeralFile = null
         }
-        scheduleDeleteFile(file)
+        if (deleteFile) {
+            scheduleDeleteFile(file)
+        }
         if (playbackGeneration.get() == generation) {
             _isPlaying.value = false
             onPlaybackCompleted()
         }
+    }
+
+    private fun sanitizeAudioHash(rawHash: String?): String? {
+        val candidate = rawHash?.trim()?.lowercase() ?: return null
+        return candidate.takeIf { SAFE_HASH_REGEX.matches(it) }
     }
 
     private fun sanitizeBase64Payload(raw: String): String {
@@ -239,5 +344,11 @@ class CindyAudioPlayer internal constructor(
 
     private fun logAudioDebug(message: String) {
         runCatching { Log.d("CindyAI", message) }
+    }
+
+    private companion object {
+        const val MAX_HASHED_CACHE_FILES = 80
+        val SAFE_HASH_REGEX = Regex("^[a-f0-9]{8,64}$")
+        val HASHED_CACHE_FILE_REGEX = Regex("^cindy_[a-f0-9]{8,64}\\.mp3$")
     }
 }
