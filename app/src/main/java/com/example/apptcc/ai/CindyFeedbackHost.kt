@@ -43,17 +43,24 @@ fun CindyFeedbackHost(
 
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
+    val agentState by viewModel.agentState.collectAsState()
     val voiceState by viewModel.voiceState.collectAsState()
+    val isAudioPlaying by viewModel.isAudioPlaying.collectAsState()
     val voiceEnabled by viewModel.voiceEnabled.collectAsState()
 
     CindyFeedbackDialog(
         uiState = uiState,
         onRetry = viewModel::retry,
         onDismiss = viewModel::dismiss,
+        agentState = agentState,
         voiceState = voiceState,
+        isBase64Playing = isAudioPlaying,
         voiceEnabled = voiceEnabled,
         onAutoPlayVoice = { interactionId, text ->
             viewModel.ensureAutoVoicePlayed(context, interactionId, text)
+        },
+        onReplayVoice = {
+            viewModel.replayAudio(context)
         },
         onToggleVoiceEnabled = { currentText ->
             viewModel.toggleVoiceEnabled(context, currentText)

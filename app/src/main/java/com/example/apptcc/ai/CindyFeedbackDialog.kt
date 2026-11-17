@@ -28,6 +28,7 @@ import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material.icons.rounded.Stop
@@ -69,9 +70,12 @@ fun CindyFeedbackDialog(
     uiState: CindyUiState,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
+    agentState: CindyAgentState = CindyAgentState.Idle,
     voiceState: CindyVoiceState = CindyVoiceState.Idle,
+    isBase64Playing: Boolean = false,
     voiceEnabled: Boolean = true,
     onAutoPlayVoice: (String, String) -> Unit = { _, _ -> },
+    onReplayVoice: () -> Unit = {},
     onToggleVoiceEnabled: (String?) -> Unit = {},
     onPlayOrStopVoice: (String) -> Unit = {},
     onStopVoice: () -> Unit = {}
@@ -115,9 +119,12 @@ fun CindyFeedbackDialog(
                 when (state) {
                     is CindyUiState.Speaking -> CindySpeakingContent(
                         state = state,
+                        agentState = agentState,
                         voiceState = voiceState,
+                        isBase64Playing = isBase64Playing,
                         voiceEnabled = voiceEnabled,
                         onAutoPlayVoice = onAutoPlayVoice,
+                        onReplayVoice = onReplayVoice,
                         onToggleVoiceEnabled = onToggleVoiceEnabled,
                         onPlayOrStopVoice = onPlayOrStopVoice,
                         onDismiss = {
@@ -140,15 +147,23 @@ fun CindyFeedbackDialog(
 @Composable
 private fun CindySpeakingContent(
     state: CindyUiState.Speaking,
+    agentState: CindyAgentState,
     voiceState: CindyVoiceState,
+    isBase64Playing: Boolean,
     voiceEnabled: Boolean,
     onAutoPlayVoice: (String, String) -> Unit,
+    onReplayVoice: () -> Unit,
     onToggleVoiceEnabled: (String?) -> Unit,
     onPlayOrStopVoice: (String) -> Unit,
     onDismiss: () -> Unit
 ) {
     val feedback = state.feedback
     val emotion = state.emotion
+    val hasCachedAudio = !state.audioBase64.isNullOrBlank()
+    val isSpeaking =
+        agentState == CindyAgentState.Speaking ||
+            isBase64Playing ||
+            voiceState is CindyVoiceState.Playing
     val spokenText = remember(feedback.cindyMessage, feedback.nextStepTip) {
         listOf(feedback.cindyMessage, feedback.nextStepTip)
             .filter { it.isNotBlank() }
@@ -156,7 +171,7 @@ private fun CindySpeakingContent(
     }
 
     LaunchedEffect(state.interactionId) {
-        if (spokenText.isNotBlank()) {
+        if (hasCachedAudio || spokenText.isNotBlank()) {
             onAutoPlayVoice(state.interactionId, spokenText)
         }
     }
@@ -171,7 +186,7 @@ private fun CindySpeakingContent(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            CindyAvatar(emotion = emotion)
+            CindyAvatar(emotion = emotion, speaking = isSpeaking)
             Surface(
                 modifier = Modifier.weight(1f),
                 color = GameColors.LilacSurface,
@@ -192,18 +207,26 @@ private fun CindySpeakingContent(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Cindy",
+                            text = if (isSpeaking) "Cindy · Falando" else "Cindy",
                             color = GameColors.PurpleDepth,
                             fontFamily = Baloo2FontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 16.sp
                         )
-                        if (spokenText.isNotBlank()) {
+                        if (hasCachedAudio || spokenText.isNotBlank()) {
                             CindyVoiceControls(
                                 voiceState = voiceState,
+                                isSpeaking = isSpeaking,
+                                hasCachedAudio = hasCachedAudio,
                                 voiceEnabled = voiceEnabled,
                                 onToggleVoiceEnabled = { onToggleVoiceEnabled(spokenText) },
-                                onPlayOrStopVoice = { onPlayOrStopVoice(spokenText) }
+                                onPlayOrStopVoice = {
+                                    if (hasCachedAudio) {
+                                        onReplayVoice()
+                                    } else {
+                                        onPlayOrStopVoice(spokenText)
+                                    }
+                                }
                             )
                         }
                     }
@@ -466,13 +489,14 @@ private fun CindyStars(starsEarned: Int) {
 @Composable
 private fun CindyVoiceControls(
     voiceState: CindyVoiceState,
+    isSpeaking: Boolean,
+    hasCachedAudio: Boolean,
     voiceEnabled: Boolean,
     onToggleVoiceEnabled: () -> Unit,
     onPlayOrStopVoice: () -> Unit
 ) {
     val isLoading = voiceState is CindyVoiceState.Loading
-    val isPlaying = voiceState is CindyVoiceState.Playing
-    val isActive = isLoading || isPlaying
+    val isActive = isLoading || isSpeaking
 
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -504,7 +528,7 @@ private fun CindyVoiceControls(
                             fontSize = 12.sp
                         )
                     }
-                    isPlaying -> {
+                    isSpeaking -> {
                         Icon(
                             imageVector = Icons.Rounded.Stop,
                             contentDescription = "Parar voz da Cindy",
@@ -514,6 +538,21 @@ private fun CindyVoiceControls(
                         Text(
                             text = "Parar",
                             color = Color.White,
+                            fontFamily = BricolageGrotesqueFontFamily,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp
+                        )
+                    }
+                    hasCachedAudio -> {
+                        Icon(
+                            imageVector = Icons.Rounded.Replay,
+                            contentDescription = "Ouvir novamente a Cindy",
+                            tint = GameColors.PurpleDepth,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "Ouvir novamente",
+                            color = GameColors.PurpleDepth,
                             fontFamily = BricolageGrotesqueFontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp

@@ -31,18 +31,21 @@ fun CindyAvatar(
     emotion: CindyEmotion,
     modifier: Modifier = Modifier,
     thinking: Boolean = false,
+    speaking: Boolean = false,
     size: Dp = 84.dp
 ) {
     val transition = rememberInfiniteTransition(label = "cindyAvatar")
+    val animating = thinking || speaking
     val pulse by transition.animateFloat(
-        initialValue = if (thinking) 0.94f else 1f,
-        targetValue = if (thinking) 1.07f else 1f,
+        initialValue = if (animating) 0.95f else 1f,
+        targetValue = if (speaking) 1.09f else if (thinking) 1.07f else 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(900, easing = FastOutSlowInEasing),
+            animation = tween(if (speaking) 380 else 900, easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "cindyAvatarPulse"
     )
+    val borderColor = if (speaking) GameColors.Green else GameColors.Purple
 
     Box(
         modifier = modifier
@@ -52,8 +55,14 @@ fun CindyAvatar(
                 brush = Brush.radialGradient(listOf(GameColors.Solar, GameColors.Lilac)),
                 shape = CircleShape
             )
-            .border(3.dp, GameColors.Purple, CircleShape)
-            .semantics { contentDescription = emotion.avatarDescription },
+            .border(3.dp, borderColor, CircleShape)
+            .semantics {
+                contentDescription = if (speaking) {
+                    "${emotion.avatarDescription}, falando"
+                } else {
+                    emotion.avatarDescription
+                }
+            },
         contentAlignment = Alignment.Center
     ) {
         Text(text = emotion.face, fontSize = (size.value * 0.48f).sp, fontWeight = FontWeight.Bold)

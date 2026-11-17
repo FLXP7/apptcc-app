@@ -11,6 +11,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
+import android.util.Base64
+import com.example.apptcc.ai.CindyAgentState
+import com.example.apptcc.ai.CindyAudioPlayer
 import com.example.apptcc.ai.CindyFeedbackDialog
 import com.example.apptcc.ai.CindySpeechFetcher
 import com.example.apptcc.ai.CindyTipRequest
@@ -266,6 +269,116 @@ class CindyVoiceDeviceTest {
         } finally {
             compose.runOnUiThread {
                 player.parar()
+                uiScope.cancel()
+            }
+        }
+    }
+
+    @Test
+    fun base64AudioPlaysSynchronizedSpeakingStateAndReplaysWithoutBackendCall() {
+        val uiScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val encodedWav = Base64.encodeToString(
+            buildSilentWavBytes(durationMs = 600),
+            Base64.NO_WRAP
+        )
+        val audioPlayer = CindyAudioPlayer(scope = uiScope)
+        var backendCalls = 0
+        val fakeRepo = object : EducationalFeedbackRepository {
+            override suspend fun requestFeedback(
+                bearerToken: String,
+                request: EducationalFeedbackRequest
+            ): Result<EducationalFeedbackDataDto> {
+                backendCalls++
+                val base = sampleData("int-base64-$backendCalls")
+                return Result.success(
+                    base.copy(
+                        audioBase64 = encodedWav,
+                        feedback = base.feedback.copy(audioBase64 = encodedWav)
+                    )
+                )
+            }
+
+            override suspend fun requestTip(
+                bearerToken: String,
+                request: CindyTipRequest
+            ) = Result.success(sampleData("unused-tip"))
+        }
+        val viewModel = EducationalFeedbackViewModel(
+            repository = fakeRepo,
+            scopeOverride = uiScope,
+            customVoicePlayer = null,
+            customAudioPlayer = audioPlayer
+        )
+
+        try {
+            compose.activityRule.scenario.onActivity { activity ->
+                activity.setContent {
+                    AppTccTheme {
+                        AppSafeFrame {
+                            val uiState by viewModel.uiState.collectAsState()
+                            val agentState by viewModel.agentState.collectAsState()
+                            val voiceState by viewModel.voiceState.collectAsState()
+                            val isPlaying by viewModel.isAudioPlaying.collectAsState()
+                            val voiceEnabled by viewModel.voiceEnabled.collectAsState()
+                            CindyFeedbackDialog(
+                                uiState = uiState,
+                                onRetry = viewModel::retry,
+                                onDismiss = viewModel::dismiss,
+                                agentState = agentState,
+                                voiceState = voiceState,
+                                isBase64Playing = isPlaying,
+                                voiceEnabled = voiceEnabled,
+                                onAutoPlayVoice = { id, text ->
+                                    viewModel.ensureAutoVoicePlayed(activity, id, text)
+                                },
+                                onReplayVoice = {
+                                    viewModel.replayAudio(activity)
+                                },
+                                onToggleVoiceEnabled = { text ->
+                                    viewModel.toggleVoiceEnabled(activity, text)
+                                },
+                                onPlayOrStopVoice = { text ->
+                                    viewModel.togglePlayOrStopVoice(activity, text)
+                                },
+                                onStopVoice = viewModel::stopVoice
+                            )
+                        }
+                    }
+                }
+            }
+
+            compose.runOnUiThread {
+                viewModel.requestFeedback(
+                    token = "tok-device",
+                    childId = "64f1a2b3c4d5e6f7a8b9c0d1",
+                    activityType = "Jardim dos Números",
+                    score = 10,
+                    maxScore = 10
+                )
+            }
+
+            compose.waitUntil(6_000) {
+                viewModel.agentState.value == CindyAgentState.Speaking
+            }
+            compose.waitUntil(6_000) {
+                viewModel.agentState.value == CindyAgentState.Idle &&
+                    compose.onAllNodesWithText("Ouvir novamente").fetchSemanticsNodes().isNotEmpty()
+            }
+            compose.onNodeWithText("Ouvir novamente").assertIsDisplayed().performClick()
+
+            compose.waitUntil(6_000) {
+                viewModel.agentState.value == CindyAgentState.Speaking
+            }
+            compose.waitUntil(6_000) {
+                viewModel.agentState.value == CindyAgentState.Idle
+            }
+            assertEquals(1, backendCalls)
+
+            compose.onNodeWithText("Continuar aventura!").performClick()
+            assertNoCindyCacheFiles()
+        } finally {
+            compose.runOnUiThread {
+                audioPlayer.release()
                 uiScope.cancel()
             }
         }

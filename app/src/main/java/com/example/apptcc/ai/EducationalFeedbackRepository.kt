@@ -57,7 +57,7 @@ class DefaultEducationalFeedbackRepository(
             tokenRefresher = tokenRefresher,
             messages = ChildMessages,
             call = { header -> apiService.fetchEducationalFeedback(header, request) },
-            extractSuccess = { payload -> payload?.takeIf { it.success }?.data },
+            extractSuccess = ::extractUnifiedFeedbackData,
             extractError = { payload -> payload?.error }
         )
 
@@ -72,9 +72,24 @@ class DefaultEducationalFeedbackRepository(
             tokenRefresher = tokenRefresher,
             messages = ChildMessages,
             call = { header -> apiService.fetchCindyTip(header, request) },
-            extractSuccess = { payload -> payload?.takeIf { it.success }?.data },
+            extractSuccess = ::extractUnifiedFeedbackData,
             extractError = { payload -> payload?.error }
         )
+
+    private fun extractUnifiedFeedbackData(
+        payload: EducationalFeedbackResponse?
+    ): EducationalFeedbackDataDto? {
+        val data = payload?.takeIf { it.success }?.data ?: return null
+        val resolvedAudio = listOf(
+            data.feedback.audioBase64,
+            data.audioBase64,
+            payload.audioBase64
+        ).firstOrNull { !it.isNullOrBlank() }
+        return data.copy(
+            audioBase64 = resolvedAudio,
+            feedback = data.feedback.copy(audioBase64 = resolvedAudio)
+        )
+    }
 
     private companion object {
         val ChildMessages = AiRequestMessages(

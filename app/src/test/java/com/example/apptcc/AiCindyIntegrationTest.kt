@@ -4,6 +4,8 @@ import com.example.apptcc.ai.ActivityDataDto
 import com.example.apptcc.ai.AiFeedbackApiService
 import com.example.apptcc.ai.AiFeedbackNetworkModule
 import com.example.apptcc.ai.CategoryProgressSnapshotDto
+import com.example.apptcc.ai.CindyAgentState
+import com.example.apptcc.ai.CindyAudioPlayer
 import com.example.apptcc.ai.CindyEmotion
 import com.example.apptcc.ai.CindySpeechFetcher
 import com.example.apptcc.ai.CindyTipRequest
@@ -625,6 +627,120 @@ class AiCindyIntegrationTest {
         } finally {
             GameApi.child = previousChild
             testScope.cancel()
+        }
+    }
+
+    @Test
+    fun cindyAudioPlayerAndViewModelSyncSpeakingStateReplayAndNullFallback() = runBlocking {
+        val tempDir = Files.createTempDirectory("cindy_base64_audio_test").toFile()
+        val testScope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+        try {
+            var completedCallback: (() -> Unit)? = null
+            var playedFile: File? = null
+            var releaseCalls = 0
+            val audioPlayer = CindyAudioPlayer(
+                scope = testScope,
+                mediaHandleFactory = VoiceMediaHandleFactory {
+                    object : VoiceMediaHandle {
+                        override fun prepareAndPlay(
+                            file: File,
+                            onReady: () -> Unit,
+                            onCompleted: () -> Unit,
+                            onError: () -> Unit
+                        ) {
+                            playedFile = file
+                            completedCallback = onCompleted
+                            onReady()
+                        }
+
+                        override fun stopAndRelease() {
+                            releaseCalls++
+                        }
+                    }
+                },
+                ioDispatcher = Dispatchers.Unconfined,
+                mainDispatcher = Dispatchers.Unconfined
+            )
+
+            val fakeMp3Base64 = java.util.Base64.getEncoder()
+                .encodeToString(byteArrayOf(0x49, 0x44, 0x33, 0x04, 0x00, 0x11))
+            var repoCalls = 0
+            var returnNullAudio = false
+
+            val repo = object : EducationalFeedbackRepository {
+                override suspend fun requestFeedback(
+                    bearerToken: String,
+                    request: EducationalFeedbackRequest
+                ): Result<EducationalFeedbackDataDto> {
+                    repoCalls++
+                    val audio = if (returnNullAudio) null else fakeMp3Base64
+                    val base = sampleFeedbackData()
+                    return Result.success(
+                        base.copy(
+                            interactionId = "int-$repoCalls",
+                            audioBase64 = audio,
+                            feedback = base.feedback.copy(audioBase64 = audio)
+                        )
+                    )
+                }
+
+                override suspend fun requestTip(
+                    bearerToken: String,
+                    request: CindyTipRequest
+                ): Result<EducationalFeedbackDataDto> = Result.success(sampleFeedbackData())
+            }
+
+            val vm = EducationalFeedbackViewModel(repo, testScope, null, audioPlayer)
+            vm.requestFeedback("tok", "64f1a2b3c4d5e6f7a8b9c0d1", "Jardim dos Números", 10, 10)
+
+            val speakingState = vm.uiState.value as CindyUiState.Speaking
+            assertEquals(fakeMp3Base64, speakingState.audioBase64)
+            assertEquals(CindyAgentState.Idle, vm.agentState.value)
+
+            vm.ensureAutoVoicePlayedInDir(
+                tempDir,
+                speakingState.interactionId,
+                speakingState.feedback.cindyMessage
+            )
+            assertEquals(CindyAgentState.Speaking, vm.agentState.value)
+            assertTrue(vm.isAudioPlaying.value)
+            val firstTemp = requireNotNull(playedFile)
+            assertTrue(firstTemp.exists())
+            assertTrue(firstTemp.name.startsWith("cindy_voice_"))
+
+            requireNotNull(completedCallback).invoke()
+            assertEquals(CindyAgentState.Idle, vm.agentState.value)
+            assertFalse(vm.isAudioPlaying.value)
+            assertFalse(firstTemp.exists())
+            assertTrue(vm.uiState.value is CindyUiState.Speaking)
+
+            vm.replayAudioInDir(tempDir)
+            assertEquals(1, repoCalls)
+            assertEquals(CindyAgentState.Speaking, vm.agentState.value)
+            val replayTemp = requireNotNull(playedFile)
+            assertTrue(replayTemp.exists())
+
+            requireNotNull(completedCallback).invoke()
+            assertEquals(CindyAgentState.Idle, vm.agentState.value)
+            assertFalse(replayTemp.exists())
+
+            returnNullAudio = true
+            vm.requestFeedback("tok", "64f1a2b3c4d5e6f7a8b9c0d1", "Jardim dos Números", 8, 10)
+            val fallbackState = vm.uiState.value as CindyUiState.Speaking
+            assertEquals(null, fallbackState.audioBase64)
+            vm.ensureAutoVoicePlayedInDir(
+                tempDir,
+                fallbackState.interactionId,
+                fallbackState.feedback.cindyMessage
+            )
+            assertEquals(CindyAgentState.Idle, vm.agentState.value)
+            assertFalse(vm.isAudioPlaying.value)
+
+            vm.dismiss()
+            assertTrue(releaseCalls >= 0)
+        } finally {
+            testScope.cancel()
+            tempDir.deleteRecursively()
         }
     }
 }

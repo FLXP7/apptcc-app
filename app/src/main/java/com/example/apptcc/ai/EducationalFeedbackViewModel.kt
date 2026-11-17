@@ -14,12 +14,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.File
 
+enum class CindyAgentState {
+    Idle,
+    Speaking
+}
+
 sealed interface CindyUiState {
     data object Idle : CindyUiState
     data object Thinking : CindyUiState
     data class Speaking(
         val feedback: EducationalFeedbackContentDto,
-        val interactionId: String
+        val interactionId: String,
+        val audioBase64: String? = null
     ) : CindyUiState {
         val emotion: CindyEmotion get() = CindyEmotion.from(feedback.emotionState)
     }
@@ -32,10 +38,17 @@ sealed interface CindyUiState {
 class EducationalFeedbackViewModel internal constructor(
     private val repository: EducationalFeedbackRepository,
     private val scopeOverride: CoroutineScope?,
-    customVoicePlayer: CindyVoicePlayer? = null
+    private val customVoicePlayer: CindyVoicePlayer? = null,
+    private val customAudioPlayer: CindyAudioPlayer? = null
 ) : ViewModel() {
 
-    constructor() : this(DefaultEducationalFeedbackRepository(), null, null)
+    internal constructor(
+        repository: EducationalFeedbackRepository,
+        scopeOverride: CoroutineScope?,
+        customVoicePlayer: CindyVoicePlayer?
+    ) : this(repository, scopeOverride, customVoicePlayer, null)
+
+    constructor() : this(DefaultEducationalFeedbackRepository(), null, null, null)
 
     private sealed interface CindyRequest {
         data class Feedback(val payload: EducationalFeedbackRequest) : CindyRequest
@@ -44,6 +57,9 @@ class EducationalFeedbackViewModel internal constructor(
 
     private val _uiState = MutableStateFlow<CindyUiState>(CindyUiState.Idle)
     val uiState: StateFlow<CindyUiState> = _uiState.asStateFlow()
+
+    private val _agentState = MutableStateFlow(CindyAgentState.Idle)
+    val agentState: StateFlow<CindyAgentState> = _agentState.asStateFlow()
 
     private val _voiceEnabled = MutableStateFlow(true)
     val voiceEnabled: StateFlow<Boolean> = _voiceEnabled.asStateFlow()
@@ -55,8 +71,15 @@ class EducationalFeedbackViewModel internal constructor(
         customVoicePlayer ?: CindyVoicePlayer(scope = scope)
     }
 
+    private val audioPlayer: CindyAudioPlayer by lazy {
+        customAudioPlayer ?: CindyAudioPlayer(scope = scope)
+    }
+
     val voiceState: StateFlow<CindyVoiceState>
         get() = voicePlayer.state
+
+    val isAudioPlaying: StateFlow<Boolean>
+        get() = audioPlayer.isPlaying
 
     private var activeJob: Job? = null
     private var lastToken: String? = null
@@ -132,38 +155,82 @@ class EducationalFeedbackViewModel internal constructor(
     fun retry() {
         val token = lastToken ?: return
         val request = lastRequest ?: return
-        logCindyDebug("tentando novamente a resposta da Cindy")
+        logViewModelDebug("tentando novamente a resposta da Cindy")
         execute(token, request)
     }
 
     fun dismiss() {
         activeJob?.cancel()
         lastAutoSpokenInteractionId = null
-        voicePlayer.parar()
+        stopAllAudio()
         publish(CindyUiState.Idle)
     }
 
     fun ensureAutoVoicePlayed(context: Context, interactionId: String, text: String) {
-        if (!_voiceEnabled.value || lastAutoSpokenInteractionId == interactionId || text.isBlank()) {
+        if (!_voiceEnabled.value || lastAutoSpokenInteractionId == interactionId) {
             return
         }
         lastAutoSpokenInteractionId = interactionId
-        voicePlayer.falar(context, text, lastToken ?: GameApi.token)
+        val cachedAudio = currentCachedAudioBase64()
+        if (!cachedAudio.isNullOrBlank()) {
+            playCachedAudio(context, cachedAudio)
+            return
+        }
+        if (customVoicePlayer != null && text.isNotBlank()) {
+            voicePlayer.falar(context, text, lastToken ?: GameApi.token)
+            return
+        }
+        _agentState.value = CindyAgentState.Idle
     }
 
     internal fun ensureAutoVoicePlayedInDir(cacheDir: File, interactionId: String, text: String) {
-        if (!_voiceEnabled.value || lastAutoSpokenInteractionId == interactionId || text.isBlank()) {
+        if (!_voiceEnabled.value || lastAutoSpokenInteractionId == interactionId) {
             return
         }
         lastAutoSpokenInteractionId = interactionId
-        voicePlayer.falarEmDiretorio(cacheDir, text, lastToken ?: GameApi.token)
+        val cachedAudio = currentCachedAudioBase64()
+        if (!cachedAudio.isNullOrBlank()) {
+            playCachedAudioInDir(cacheDir, cachedAudio)
+            return
+        }
+        if (customVoicePlayer != null && text.isNotBlank()) {
+            voicePlayer.falarEmDiretorio(cacheDir, text, lastToken ?: GameApi.token)
+            return
+        }
+        _agentState.value = CindyAgentState.Idle
+    }
+
+    fun replayAudio(context: Context) {
+        if (stopIfActive()) return
+        val cachedAudio = currentCachedAudioBase64() ?: return
+        _voiceEnabled.value = true
+        logViewModelDebug(
+            "replay local acionado sem nova requisição ao backend (audioBase64Chars=${cachedAudio.length})"
+        )
+        playCachedAudio(context, cachedAudio)
+    }
+
+    internal fun replayAudioInDir(cacheDir: File) {
+        if (stopIfActive()) return
+        val cachedAudio = currentCachedAudioBase64() ?: return
+        _voiceEnabled.value = true
+        logViewModelDebug(
+            "replay local acionado em diretório de teste (audioBase64Chars=${cachedAudio.length})"
+        )
+        playCachedAudioInDir(cacheDir, cachedAudio)
     }
 
     fun toggleVoiceEnabled(context: Context, currentText: String?) {
         val nextEnabled = !_voiceEnabled.value
         _voiceEnabled.value = nextEnabled
         if (!nextEnabled) {
-            voicePlayer.parar()
+            stopAllAudio()
+            return
+        }
+        val cachedAudio = currentCachedAudioBase64()
+        if (!cachedAudio.isNullOrBlank()) {
+            lastAutoSpokenInteractionId = (_uiState.value as? CindyUiState.Speaking)?.interactionId
+            playCachedAudio(context, cachedAudio)
             return
         }
         if (!currentText.isNullOrBlank()) {
@@ -176,6 +243,14 @@ class EducationalFeedbackViewModel internal constructor(
         if (stopIfActive()) return
         _voiceEnabled.value = true
         lastAutoSpokenInteractionId = (_uiState.value as? CindyUiState.Speaking)?.interactionId
+        val cachedAudio = currentCachedAudioBase64()
+        if (!cachedAudio.isNullOrBlank()) {
+            logViewModelDebug(
+                "replay local pelo controle de voz (audioBase64Chars=${cachedAudio.length})"
+            )
+            playCachedAudio(context, cachedAudio)
+            return
+        }
         voicePlayer.falar(context, text, lastToken ?: GameApi.token)
     }
 
@@ -189,21 +264,68 @@ class EducationalFeedbackViewModel internal constructor(
         voicePlayer.falarEmDiretorio(cacheDir, text, lastToken ?: token)
     }
 
+    private fun playCachedAudio(context: Context, audioBase64: String) {
+        voicePlayer.parar()
+        audioPlayer.playBase64(
+            context = context,
+            audioBase64 = audioBase64,
+            onPlaybackStarted = {
+                _agentState.value = CindyAgentState.Speaking
+                logViewModelDebug("estado visual da Cindy sincronizado -> Speaking")
+            },
+            onPlaybackCompleted = {
+                _agentState.value = CindyAgentState.Idle
+                logViewModelDebug("estado visual da Cindy sincronizado -> Idle")
+            }
+        )
+    }
+
+    private fun playCachedAudioInDir(cacheDir: File, audioBase64: String) {
+        voicePlayer.parar()
+        audioPlayer.playBase64InDir(
+            cacheDir = cacheDir,
+            audioBase64 = audioBase64,
+            onPlaybackStarted = {
+                _agentState.value = CindyAgentState.Speaking
+                logViewModelDebug("estado visual da Cindy sincronizado -> Speaking")
+            },
+            onPlaybackCompleted = {
+                _agentState.value = CindyAgentState.Idle
+                logViewModelDebug("estado visual da Cindy sincronizado -> Idle")
+            }
+        )
+    }
+
+    private fun currentCachedAudioBase64(): String? =
+        (_uiState.value as? CindyUiState.Speaking)?.audioBase64?.takeIf { it.isNotBlank() }
+
     private fun stopIfActive(): Boolean {
+        if (audioPlayer.isPlaying.value) {
+            audioPlayer.stop()
+            _agentState.value = CindyAgentState.Idle
+            return true
+        }
         val currentState = voiceState.value
         if (currentState is CindyVoiceState.Loading || currentState is CindyVoiceState.Playing) {
             voicePlayer.parar()
+            _agentState.value = CindyAgentState.Idle
             return true
         }
         return false
     }
 
     fun stopVoice() {
+        stopAllAudio()
+    }
+
+    private fun stopAllAudio() {
+        audioPlayer.release()
         voicePlayer.parar()
+        _agentState.value = CindyAgentState.Idle
     }
 
     override fun onCleared() {
-        voicePlayer.parar()
+        stopAllAudio()
         super.onCleared()
     }
 
@@ -216,7 +338,7 @@ class EducationalFeedbackViewModel internal constructor(
     private fun execute(token: String, request: CindyRequest) {
         activeJob?.cancel()
         lastAutoSpokenInteractionId = null
-        voicePlayer.parar()
+        stopAllAudio()
         val requestChildId = when (request) {
             is CindyRequest.Feedback -> request.payload.childId
             is CindyRequest.Tip -> request.payload.childId
@@ -235,17 +357,23 @@ class EducationalFeedbackViewModel internal constructor(
                 }
                 result.fold(
                     onSuccess = { data ->
+                        val resolvedAudio = data.audioBase64?.takeIf { it.isNotBlank() }
+                            ?: data.feedback.audioBase64?.takeIf { it.isNotBlank() }
+                        val audioChars = resolvedAudio?.length ?: 0
                         logViewModelDebug(
                             "retorno contextualizado childId=${data.childId} interactionId=${data.interactionId} " +
                                 "emotion=${data.feedback.emotionState} stars=${data.feedback.starsEarned} " +
+                                "audioBase64Chars=$audioChars " +
                                 "badge=\"${data.feedback.encouragementBadge}\" " +
                                 "cindyMessage=\"${data.feedback.cindyMessage}\" " +
                                 "nextStepTip=\"${data.feedback.nextStepTip}\""
                         )
+                        _agentState.value = CindyAgentState.Idle
                         publish(
                             CindyUiState.Speaking(
                                 feedback = data.feedback,
-                                interactionId = data.interactionId
+                                interactionId = data.interactionId,
+                                audioBase64 = resolvedAudio
                             )
                         )
                     },
@@ -253,6 +381,7 @@ class EducationalFeedbackViewModel internal constructor(
                         logViewModelDebug(
                             "falha no retorno contextual childId=$requestChildId erro=${error.message}"
                         )
+                        _agentState.value = CindyAgentState.Idle
                         publish(
                             CindyUiState.Error(
                                 message = error.message
@@ -279,7 +408,7 @@ class EducationalFeedbackViewModel internal constructor(
         _uiState.value = state
         val detail = when (state) {
             is CindyUiState.Speaking ->
-                "emotion=${state.feedback.emotionState} interaction=${state.interactionId}"
+                "emotion=${state.feedback.emotionState} interaction=${state.interactionId} hasAudio=${!state.audioBase64.isNullOrBlank()}"
             is CindyUiState.Error -> "mensagem=${state.message}"
             else -> "-"
         }
