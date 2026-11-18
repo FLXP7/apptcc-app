@@ -8,8 +8,10 @@ import okhttp3.OkHttpClient
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
+import retrofit2.http.Path
 import java.util.concurrent.TimeUnit
 
 interface AiFeedbackApiService {
@@ -30,6 +32,12 @@ interface AiFeedbackApiService {
         @Header("Authorization") authorization: String,
         @Body request: ParentInsightsRequest
     ): Response<ParentInsightsResponse>
+
+    @GET("api/ai/audio/{audioHash}")
+    suspend fun fetchCachedAudioByHash(
+        @Header("Authorization") authorization: String,
+        @Path("audioHash") audioHash: String
+    ): Response<CachedAudioRecoveryResponse>
 }
 
 object AiFeedbackNetworkModule {

@@ -28,6 +28,7 @@ fun HomeRoute(
     val cindyIsAudioPlaying by cindyViewModel.isAudioPlaying.collectAsStateWithLifecycle()
     val cindyVoiceEnabled by cindyViewModel.voiceEnabled.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    cindyViewModel.bindCacheContext(context)
     LaunchedEffect(Unit) {
         homeViewModel.syncActiveChild(context)
     }

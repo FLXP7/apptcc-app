@@ -7,7 +7,8 @@ import kotlinx.serialization.Serializable
 data class EducationalFeedbackRequest(
     @SerialName("childId") val childId: String,
     @SerialName("activityData") val activityData: ActivityDataDto,
-    @SerialName("customSystemInstruction") val customSystemInstruction: String? = null
+    @SerialName("customSystemInstruction") val customSystemInstruction: String? = null,
+    @SerialName("cachedAudioHashes") val cachedAudioHashes: List<String> = emptyList()
 )
 
 @Serializable
@@ -16,7 +17,8 @@ data class CindyTipRequest(
     @SerialName("childName") val childName: String,
     @SerialName("schoolYear") val schoolYear: String,
     @SerialName("points") val points: Int = 0,
-    @SerialName("focus") val focus: String? = null
+    @SerialName("focus") val focus: String? = null,
+    @SerialName("cachedAudioHashes") val cachedAudioHashes: List<String> = emptyList()
 )
 
 @Serializable
@@ -34,6 +36,7 @@ data class EducationalFeedbackResponse(
     @SerialName("data") val data: EducationalFeedbackDataDto? = null,
     @SerialName("audioHash") val audioHash: String? = null,
     @SerialName("fromAudioCache") val fromAudioCache: Boolean = false,
+    @SerialName("clientCacheHit") val clientCacheHit: Boolean = false,
     @SerialName("audioBase64") val audioBase64: String? = null,
     @SerialName("error") val error: AiApiErrorDto? = null
 )
@@ -45,6 +48,7 @@ data class EducationalFeedbackDataDto(
     @SerialName("feedback") val feedback: EducationalFeedbackContentDto,
     @SerialName("audioHash") val audioHash: String? = null,
     @SerialName("fromAudioCache") val fromAudioCache: Boolean = false,
+    @SerialName("clientCacheHit") val clientCacheHit: Boolean = false,
     @SerialName("audioBase64") val audioBase64: String? = null,
     @SerialName("generatedAt") val generatedAt: String
 )
@@ -58,7 +62,23 @@ data class EducationalFeedbackContentDto(
     @SerialName("starsEarned") val starsEarned: Int = 3,
     @SerialName("audioHash") val audioHash: String? = null,
     @SerialName("fromAudioCache") val fromAudioCache: Boolean = false,
+    @SerialName("clientCacheHit") val clientCacheHit: Boolean = false,
     @SerialName("audioBase64") val audioBase64: String? = null
+)
+
+@Serializable
+data class CachedAudioPayloadDto(
+    @SerialName("audioHash") val audioHash: String = "",
+    @SerialName("audioBase64") val audioBase64: String? = null
+)
+
+@Serializable
+data class CachedAudioRecoveryResponse(
+    @SerialName("success") val success: Boolean,
+    @SerialName("audioHash") val audioHash: String? = null,
+    @SerialName("audioBase64") val audioBase64: String? = null,
+    @SerialName("data") val data: CachedAudioPayloadDto? = null,
+    @SerialName("error") val error: AiApiErrorDto? = null
 )
 
 @Serializable

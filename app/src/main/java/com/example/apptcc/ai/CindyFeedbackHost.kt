@@ -20,6 +20,8 @@ fun CindyFeedbackHost(
     timeSpentSeconds: Int = 0,
     viewModel: EducationalFeedbackViewModel = viewModel()
 ) {
+    val context = LocalContext.current
+    viewModel.bindCacheContext(context)
     val activeChildId = childId?.trim()?.takeIf { it.isNotEmpty() }
         ?: GameApi.child?.id?.trim()
 
@@ -41,7 +43,6 @@ fun CindyFeedbackHost(
         }
     }
 
-    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
     val agentState by viewModel.agentState.collectAsState()
     val voiceState by viewModel.voiceState.collectAsState()

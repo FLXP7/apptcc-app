@@ -23,6 +23,11 @@ interface EducationalFeedbackRepository {
         bearerToken: String,
         request: CindyTipRequest
     ): Result<EducationalFeedbackDataDto>
+
+    suspend fun fetchAudioByHash(
+        bearerToken: String,
+        audioHash: String
+    ): Result<String> = Result.failure(UnsupportedOperationException("Recuperação de áudio não suportada."))
 }
 
 internal data class AiRequestMessages(
@@ -56,7 +61,14 @@ class DefaultEducationalFeedbackRepository(
             ioDispatcher = ioDispatcher,
             tokenRefresher = tokenRefresher,
             messages = ChildMessages,
-            call = { header -> apiService.fetchEducationalFeedback(header, request) },
+            call = { header ->
+                val enrichedRequest = if (request.cachedAudioHashes.isNotEmpty()) {
+                    request
+                } else {
+                    request.copy(cachedAudioHashes = readCachedHashesFromStore())
+                }
+                apiService.fetchEducationalFeedback(header, enrichedRequest)
+            },
             extractSuccess = ::extractUnifiedFeedbackData,
             extractError = { payload -> payload?.error }
         )
@@ -71,10 +83,40 @@ class DefaultEducationalFeedbackRepository(
             ioDispatcher = ioDispatcher,
             tokenRefresher = tokenRefresher,
             messages = ChildMessages,
-            call = { header -> apiService.fetchCindyTip(header, request) },
+            call = { header ->
+                val enrichedRequest = if (request.cachedAudioHashes.isNotEmpty()) {
+                    request
+                } else {
+                    request.copy(cachedAudioHashes = readCachedHashesFromStore())
+                }
+                apiService.fetchCindyTip(header, enrichedRequest)
+            },
             extractSuccess = ::extractUnifiedFeedbackData,
             extractError = { payload -> payload?.error }
         )
+
+    override suspend fun fetchAudioByHash(
+        bearerToken: String,
+        audioHash: String
+    ): Result<String> =
+        executeAiRequest(
+            label = "audio-recovery",
+            bearerToken = bearerToken,
+            ioDispatcher = ioDispatcher,
+            tokenRefresher = tokenRefresher,
+            messages = ChildMessages,
+            call = { header -> apiService.fetchCachedAudioByHash(header, audioHash) },
+            extractSuccess = { payload ->
+                payload?.takeIf { it.success }?.let { body ->
+                    body.audioBase64?.takeIf { it.isNotBlank() }
+                        ?: body.data?.audioBase64?.takeIf { it.isNotBlank() }
+                }
+            },
+            extractError = { payload -> payload?.error }
+        )
+
+    private fun readCachedHashesFromStore(): List<String> =
+        CindyLocalAudioCacheStore.readCachedHashes()
 
     private fun extractUnifiedFeedbackData(
         payload: EducationalFeedbackResponse?
@@ -92,13 +134,17 @@ class DefaultEducationalFeedbackRepository(
         ).firstOrNull { !it.isNullOrBlank() }
         val resolvedFromCache =
             data.feedback.fromAudioCache || data.fromAudioCache || payload.fromAudioCache
+        val resolvedClientCacheHit =
+            data.feedback.clientCacheHit || data.clientCacheHit || payload.clientCacheHit
         return data.copy(
             audioHash = resolvedHash,
             fromAudioCache = resolvedFromCache,
+            clientCacheHit = resolvedClientCacheHit,
             audioBase64 = resolvedAudio,
             feedback = data.feedback.copy(
                 audioHash = resolvedHash,
                 fromAudioCache = resolvedFromCache,
+                clientCacheHit = resolvedClientCacheHit,
                 audioBase64 = resolvedAudio
             )
         )

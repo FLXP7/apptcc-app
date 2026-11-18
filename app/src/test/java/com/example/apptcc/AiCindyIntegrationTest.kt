@@ -3,9 +3,11 @@ package com.example.apptcc
 import com.example.apptcc.ai.ActivityDataDto
 import com.example.apptcc.ai.AiFeedbackApiService
 import com.example.apptcc.ai.AiFeedbackNetworkModule
+import com.example.apptcc.ai.CachedAudioRecoveryResponse
 import com.example.apptcc.ai.CategoryProgressSnapshotDto
 import com.example.apptcc.ai.CindyAgentState
 import com.example.apptcc.ai.CindyAudioPlayer
+import com.example.apptcc.ai.CindyAudioRecoveryFetcher
 import com.example.apptcc.ai.CindyEmotion
 import com.example.apptcc.ai.CindySpeechFetcher
 import com.example.apptcc.ai.CindyTipRequest
@@ -87,6 +89,11 @@ class AiCindyIntegrationTest {
             authorization: String,
             request: ParentInsightsRequest
         ): Response<ParentInsightsResponse> = insightsResponder(authorization, request)
+
+        override suspend fun fetchCachedAudioByHash(
+            authorization: String,
+            audioHash: String
+        ): Response<CachedAudioRecoveryResponse> = error("unexpected audio recovery call")
     }
 
     private fun sampleFeedbackData(emotion: String = "PROUD") = EducationalFeedbackDataDto(
@@ -805,6 +812,112 @@ class AiCindyIntegrationTest {
             requireNotNull(completedCallback).invoke()
             assertFalse(audioPlayer.isPlaying.value)
             assertTrue(cachedFile.exists())
+        } finally {
+            testScope.cancel()
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun getLocalCachedHashesClientCacheHitAndSelfHealingRecoveryWork() = runBlocking {
+        val tempDir = Files.createTempDirectory("cindy_client_negotiation_test").toFile()
+        val testScope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+        try {
+            val validHash = "abcdef0123456789abcdef0123456789"
+            val missingHash = "1234567890abcdef1234567890abcdef"
+            val sampleMp3 = byteArrayOf(0x49, 0x44, 0x33, 0x04, 0x77, 0x22)
+            val sampleBase64 = java.util.Base64.getEncoder().encodeToString(sampleMp3)
+
+            File(tempDir, "cindy_${validHash}.mp3").writeBytes(sampleMp3)
+            File(tempDir, "cindy_empty00000000.mp3").writeBytes(ByteArray(0))
+            File(tempDir, "outro_arquivo.mp3").writeBytes(sampleMp3)
+
+            var recoveryCalls = 0
+            var completedCallback: (() -> Unit)? = null
+            val audioPlayer = CindyAudioPlayer(
+                scope = testScope,
+                mediaHandleFactory = VoiceMediaHandleFactory {
+                    object : VoiceMediaHandle {
+                        override fun prepareAndPlay(
+                            file: File,
+                            onReady: () -> Unit,
+                            onCompleted: () -> Unit,
+                            onError: () -> Unit
+                        ) {
+                            completedCallback = onCompleted
+                            onReady()
+                        }
+
+                        override fun stopAndRelease() = Unit
+                    }
+                },
+                ioDispatcher = Dispatchers.Unconfined,
+                mainDispatcher = Dispatchers.Unconfined,
+                defaultCacheDir = tempDir,
+                recoveryFetcher = CindyAudioRecoveryFetcher { hash, _ ->
+                    recoveryCalls++
+                    if (hash == missingHash) sampleBase64 else null
+                }
+            )
+
+            assertEquals(listOf(validHash), audioPlayer.getLocalCachedHashes())
+
+            var sentHashes: List<String> = emptyList()
+            val repo = object : EducationalFeedbackRepository {
+                override suspend fun requestFeedback(
+                    bearerToken: String,
+                    request: EducationalFeedbackRequest
+                ): Result<EducationalFeedbackDataDto> {
+                    sentHashes = request.cachedAudioHashes
+                    val base = sampleFeedbackData()
+                    return Result.success(
+                        base.copy(
+                            interactionId = "int-client-hit",
+                            audioHash = validHash,
+                            fromAudioCache = true,
+                            clientCacheHit = true,
+                            audioBase64 = null,
+                            feedback = base.feedback.copy(
+                                audioHash = validHash,
+                                fromAudioCache = true,
+                                clientCacheHit = true,
+                                audioBase64 = null
+                            )
+                        )
+                    )
+                }
+
+                override suspend fun requestTip(
+                    bearerToken: String,
+                    request: CindyTipRequest
+                ): Result<EducationalFeedbackDataDto> = Result.success(sampleFeedbackData())
+            }
+
+            val vm = EducationalFeedbackViewModel(repo, testScope, null, audioPlayer)
+            vm.requestFeedback("tok", "64f1a2b3c4d5e6f7a8b9c0d1", "Trem das Sílabas", 10, 10)
+            assertEquals(listOf(validHash), sentHashes)
+
+            val hitState = vm.uiState.value as CindyUiState.Speaking
+            assertEquals(true, hitState.clientCacheHit)
+            assertEquals(null, hitState.audioBase64)
+
+            vm.ensureAutoVoicePlayedInDir(tempDir, hitState.interactionId, hitState.feedback.cindyMessage)
+            assertEquals(CindyAgentState.Speaking, vm.agentState.value)
+            assertEquals(0, recoveryCalls)
+            requireNotNull(completedCallback).invoke()
+            assertEquals(CindyAgentState.Idle, vm.agentState.value)
+
+            audioPlayer.playCindyAudioInDir(
+                cacheDir = tempDir,
+                audioHash = missingHash,
+                audioBase64 = null,
+                fromAudioCache = true,
+                bearerToken = "tok"
+            )
+            assertEquals(1, recoveryCalls)
+            assertTrue(File(tempDir, "cindy_${missingHash}.mp3").exists())
+            assertTrue(audioPlayer.isPlaying.value)
+            requireNotNull(completedCallback).invoke()
         } finally {
             testScope.cancel()
             tempDir.deleteRecursively()

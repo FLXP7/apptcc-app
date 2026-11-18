@@ -409,12 +409,13 @@ class CindyVoiceDeviceTest {
             compose.waitUntil(6_000) { !audioPlayer.isPlaying.value }
             assertTrue(cachedFile.exists())
             assertTrue(cachedFile.length() > 0L)
+            assertTrue(audioPlayer.getLocalCachedHashes(context.cacheDir).contains(testHash))
 
             compose.runOnUiThread {
-                audioPlayer.playBase64(
+                audioPlayer.playCindyAudio(
                     context = context,
-                    audioBase64 = null,
                     audioHash = testHash,
+                    audioBase64 = null,
                     fromAudioCache = true
                 )
             }
