@@ -5,7 +5,9 @@ import com.example.apptcc.ai.AiFeedbackApiService
 import com.example.apptcc.ai.AiFeedbackNetworkModule
 import com.example.apptcc.ai.CachedAudioRecoveryResponse
 import com.example.apptcc.ai.CategoryProgressSnapshotDto
+import com.example.apptcc.ai.CindyActivity
 import com.example.apptcc.ai.CindyAgentState
+import com.example.apptcc.ai.CindyAnimationState
 import com.example.apptcc.ai.CindyAudioPlayer
 import com.example.apptcc.ai.CindyAudioRecoveryFetcher
 import com.example.apptcc.ai.CindyEmotion
@@ -23,6 +25,7 @@ import com.example.apptcc.ai.EducationalFeedbackRepository
 import com.example.apptcc.ai.EducationalFeedbackRequest
 import com.example.apptcc.ai.EducationalFeedbackResponse
 import com.example.apptcc.ai.EducationalFeedbackViewModel
+import com.example.apptcc.ai.EducationalViewModel
 import com.example.apptcc.ai.OkHttpCindySpeechFetcher
 import com.example.apptcc.ai.ParentInsightsDataDto
 import com.example.apptcc.ai.ParentInsightsDto
@@ -918,6 +921,107 @@ class AiCindyIntegrationTest {
             assertTrue(File(tempDir, "cindy_${missingHash}.mp3").exists())
             assertTrue(audioPlayer.isPlaying.value)
             requireNotNull(completedCallback).invoke()
+        } finally {
+            testScope.cancel()
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun educationalViewModelSyncsAnimationStateAcrossThinkingEmotionAndMediaPlayerLifecycle() = runBlocking {
+        val tempDir = Files.createTempDirectory("cindy_anim_sync_test").toFile()
+        val testScope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+        try {
+            assertEquals(CindyEmotion.HAPPY, CindyEmotion.from("happy"))
+            assertEquals(CindyEmotion.EXCITED, CindyEmotion.from("EXCITED"))
+            assertEquals(CindyEmotion.THINKING, CindyEmotion.from("THINKING"))
+            assertEquals(CindyEmotion.NEUTRAL, CindyEmotion.from("NEUTRAL"))
+            assertEquals(CindyEmotion.CELEBRATING, CindyEmotion.from("CELEBRATING"))
+            assertEquals(CindyEmotion.NEUTRAL, CindyEmotion.from("UNKNOWN_VALUE"))
+
+            var completedCallback: (() -> Unit)? = null
+            val audioPlayer = CindyAudioPlayer(
+                scope = testScope,
+                mediaHandleFactory = VoiceMediaHandleFactory {
+                    object : VoiceMediaHandle {
+                        override fun prepareAndPlay(
+                            file: File,
+                            onReady: () -> Unit,
+                            onCompleted: () -> Unit,
+                            onError: () -> Unit
+                        ) {
+                            completedCallback = onCompleted
+                            onReady()
+                        }
+
+                        override fun stopAndRelease() = Unit
+                    }
+                },
+                ioDispatcher = Dispatchers.Unconfined,
+                mainDispatcher = Dispatchers.Unconfined
+            )
+
+            val pendingResponse = CompletableDeferred<Result<EducationalFeedbackDataDto>>()
+            val repo = object : EducationalFeedbackRepository {
+                override suspend fun requestFeedback(
+                    bearerToken: String,
+                    request: EducationalFeedbackRequest
+                ): Result<EducationalFeedbackDataDto> = pendingResponse.await()
+
+                override suspend fun requestTip(
+                    bearerToken: String,
+                    request: CindyTipRequest
+                ): Result<EducationalFeedbackDataDto> = pendingResponse.await()
+            }
+
+            val vm: EducationalViewModel = EducationalViewModel(repo, testScope, null, audioPlayer)
+            assertEquals(
+                CindyAnimationState(CindyEmotion.NEUTRAL, CindyActivity.IDLE),
+                vm.animationState.value
+            )
+
+            vm.requestFeedback("tok", "64f1a2b3c4d5e6f7a8b9c0d1", "Jardim dos Números", 10, 10)
+            assertEquals(
+                CindyAnimationState(CindyEmotion.THINKING, CindyActivity.THINKING),
+                vm.animationState.value
+            )
+
+            val mp3Base64 = java.util.Base64.getEncoder()
+                .encodeToString(byteArrayOf(0x49, 0x44, 0x33, 0x04, 0x22, 0x33))
+            val base = sampleFeedbackData("EXCITED")
+            pendingResponse.complete(
+                Result.success(
+                    base.copy(
+                        interactionId = "int-anim-1",
+                        audioBase64 = mp3Base64,
+                        feedback = base.feedback.copy(audioBase64 = mp3Base64)
+                    )
+                )
+            )
+
+            assertEquals(
+                CindyAnimationState(CindyEmotion.EXCITED, CindyActivity.IDLE),
+                vm.animationState.value
+            )
+
+            val speaking = vm.uiState.value as CindyUiState.Speaking
+            vm.ensureAutoVoicePlayedInDir(tempDir, speaking.interactionId, speaking.feedback.cindyMessage)
+            assertEquals(
+                CindyAnimationState(CindyEmotion.EXCITED, CindyActivity.SPEAKING),
+                vm.animationState.value
+            )
+
+            requireNotNull(completedCallback).invoke()
+            assertEquals(
+                CindyAnimationState(CindyEmotion.EXCITED, CindyActivity.IDLE),
+                vm.animationState.value
+            )
+
+            vm.dismiss()
+            assertEquals(
+                CindyAnimationState(CindyEmotion.NEUTRAL, CindyActivity.IDLE),
+                vm.animationState.value
+            )
         } finally {
             testScope.cancel()
             tempDir.deleteRecursively()

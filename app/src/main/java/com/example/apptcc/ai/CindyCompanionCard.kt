@@ -30,7 +30,8 @@ import com.example.apptcc.ui.theme.GameColors
 fun CindyCompanionCard(
     onAsk: () -> Unit,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    activity: CindyActivity = CindyActivity.IDLE
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -45,7 +46,11 @@ fun CindyCompanionCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                CindyAvatar(emotion = CindyEmotion.HAPPY, size = 56.dp)
+                CindyAvatar(
+                    emotion = CindyEmotion.HAPPY,
+                    activity = activity,
+                    size = 64.dp
+                )
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = "Cindy",

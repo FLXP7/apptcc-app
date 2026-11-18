@@ -12,8 +12,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import android.util.Base64
+import com.example.apptcc.ai.CindyActivity
 import com.example.apptcc.ai.CindyAgentState
 import com.example.apptcc.ai.CindyAudioPlayer
+import com.example.apptcc.ai.CindyEmotion
 import com.example.apptcc.ai.CindyFeedbackDialog
 import com.example.apptcc.ai.CindySpeechFetcher
 import com.example.apptcc.ai.CindyTipRequest
@@ -316,6 +318,7 @@ class CindyVoiceDeviceTest {
                     AppTccTheme {
                         AppSafeFrame {
                             val uiState by viewModel.uiState.collectAsState()
+                            val animationState by viewModel.animationState.collectAsState()
                             val agentState by viewModel.agentState.collectAsState()
                             val voiceState by viewModel.voiceState.collectAsState()
                             val isPlaying by viewModel.isAudioPlaying.collectAsState()
@@ -324,6 +327,7 @@ class CindyVoiceDeviceTest {
                                 uiState = uiState,
                                 onRetry = viewModel::retry,
                                 onDismiss = viewModel::dismiss,
+                                animationState = animationState,
                                 agentState = agentState,
                                 voiceState = voiceState,
                                 isBase64Playing = isPlaying,
@@ -358,10 +362,15 @@ class CindyVoiceDeviceTest {
             }
 
             compose.waitUntil(6_000) {
-                viewModel.agentState.value == CindyAgentState.Speaking
+                viewModel.agentState.value == CindyAgentState.Speaking &&
+                    viewModel.animationState.value.activity == CindyActivity.SPEAKING &&
+                    viewModel.animationState.value.emotion == CindyEmotion.PROUD &&
+                    compose.onAllNodesWithText("Cindy Falando...").fetchSemanticsNodes().isNotEmpty()
             }
             compose.waitUntil(6_000) {
                 viewModel.agentState.value == CindyAgentState.Idle &&
+                    viewModel.animationState.value.activity == CindyActivity.IDLE &&
+                    compose.onAllNodesWithText("Cindy Falando...").fetchSemanticsNodes().isEmpty() &&
                     compose.onAllNodesWithText("Ouvir novamente").fetchSemanticsNodes().isNotEmpty()
             }
             compose.onNodeWithText("Ouvir novamente").assertIsDisplayed().performClick()

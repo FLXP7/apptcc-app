@@ -44,6 +44,7 @@ fun CindyFeedbackHost(
     }
 
     val uiState by viewModel.uiState.collectAsState()
+    val animationState by viewModel.animationState.collectAsState()
     val agentState by viewModel.agentState.collectAsState()
     val voiceState by viewModel.voiceState.collectAsState()
     val isAudioPlaying by viewModel.isAudioPlaying.collectAsState()
@@ -53,6 +54,7 @@ fun CindyFeedbackHost(
         uiState = uiState,
         onRetry = viewModel::retry,
         onDismiss = viewModel::dismiss,
+        animationState = animationState,
         agentState = agentState,
         voiceState = voiceState,
         isBase64Playing = isAudioPlaying,

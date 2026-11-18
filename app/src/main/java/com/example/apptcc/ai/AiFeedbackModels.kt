@@ -86,19 +86,3 @@ data class AiApiErrorDto(
     @SerialName("code") val code: String = "",
     @SerialName("message") val message: String = ""
 )
-
-enum class CindyEmotion {
-    HAPPY,
-    EXCITED,
-    PROUD,
-    THINKING,
-    SUPPORTIVE,
-    CELEBRATING;
-
-    companion object {
-        fun from(raw: String?): CindyEmotion {
-            val normalized = raw?.trim()?.uppercase() ?: return HAPPY
-            return entries.firstOrNull { it.name == normalized } ?: HAPPY
-        }
-    }
-}

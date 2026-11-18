@@ -64,6 +64,9 @@ class EducationalFeedbackViewModel internal constructor(
     private val _agentState = MutableStateFlow(CindyAgentState.Idle)
     val agentState: StateFlow<CindyAgentState> = _agentState.asStateFlow()
 
+    private val _animationState = MutableStateFlow(CindyAnimationState())
+    val animationState: StateFlow<CindyAnimationState> = _animationState.asStateFlow()
+
     private val _voiceEnabled = MutableStateFlow(true)
     val voiceEnabled: StateFlow<Boolean> = _voiceEnabled.asStateFlow()
 
@@ -71,7 +74,23 @@ class EducationalFeedbackViewModel internal constructor(
         get() = scopeOverride ?: viewModelScope
 
     private val voicePlayer: CindyVoicePlayer by lazy {
-        customVoicePlayer ?: CindyVoicePlayer(scope = scope)
+        (customVoicePlayer ?: CindyVoicePlayer(scope = scope)).also { player ->
+            scope.launch {
+                player.state.collect { current ->
+                    when (current) {
+                        is CindyVoiceState.Playing -> {
+                            updateVisualState(currentActiveEmotion(), CindyActivity.SPEAKING)
+                        }
+                        is CindyVoiceState.Idle, is CindyVoiceState.Error -> {
+                            if (!audioPlayer.isPlaying.value && _animationState.value.activity == CindyActivity.SPEAKING) {
+                                updateVisualState(currentActiveEmotion(), CindyActivity.IDLE)
+                            }
+                        }
+                        is CindyVoiceState.Loading -> Unit
+                    }
+                }
+            }
+        }
     }
 
     private val audioPlayer: CindyAudioPlayer by lazy {
@@ -174,6 +193,7 @@ class EducationalFeedbackViewModel internal constructor(
         activeJob?.cancel()
         lastAutoSpokenInteractionId = null
         stopAllAudio()
+        updateVisualState(CindyEmotion.NEUTRAL, CindyActivity.IDLE)
         publish(CindyUiState.Idle)
     }
 
@@ -191,7 +211,7 @@ class EducationalFeedbackViewModel internal constructor(
             voicePlayer.falar(context, text, lastToken ?: GameApi.token)
             return
         }
-        _agentState.value = CindyAgentState.Idle
+        updateVisualState(currentActiveEmotion(), CindyActivity.IDLE)
     }
 
     internal fun ensureAutoVoicePlayedInDir(cacheDir: File, interactionId: String, text: String) {
@@ -208,7 +228,7 @@ class EducationalFeedbackViewModel internal constructor(
             voicePlayer.falarEmDiretorio(cacheDir, text, lastToken ?: GameApi.token)
             return
         }
-        _agentState.value = CindyAgentState.Idle
+        updateVisualState(currentActiveEmotion(), CindyActivity.IDLE)
     }
 
     fun replayAudio(context: Context) {
@@ -281,6 +301,7 @@ class EducationalFeedbackViewModel internal constructor(
 
     private fun playCachedAudio(context: Context, speaking: CindyUiState.Speaking) {
         voicePlayer.parar()
+        val activeEmotion = speaking.emotion
         audioPlayer.playCindyAudio(
             context = context,
             audioHash = speaking.audioHash,
@@ -288,11 +309,11 @@ class EducationalFeedbackViewModel internal constructor(
             fromAudioCache = speaking.fromAudioCache,
             bearerToken = lastToken ?: GameApi.token,
             onPlaybackStarted = {
-                _agentState.value = CindyAgentState.Speaking
+                updateVisualState(activeEmotion, CindyActivity.SPEAKING)
                 logViewModelDebug("estado visual da Cindy sincronizado -> Speaking")
             },
             onPlaybackCompleted = {
-                _agentState.value = CindyAgentState.Idle
+                updateVisualState(activeEmotion, CindyActivity.IDLE)
                 logViewModelDebug("estado visual da Cindy sincronizado -> Idle")
             }
         )
@@ -300,6 +321,7 @@ class EducationalFeedbackViewModel internal constructor(
 
     private fun playCachedAudioInDir(cacheDir: File, speaking: CindyUiState.Speaking) {
         voicePlayer.parar()
+        val activeEmotion = speaking.emotion
         audioPlayer.playCindyAudioInDir(
             cacheDir = cacheDir,
             audioHash = speaking.audioHash,
@@ -307,11 +329,11 @@ class EducationalFeedbackViewModel internal constructor(
             fromAudioCache = speaking.fromAudioCache,
             bearerToken = lastToken ?: GameApi.token,
             onPlaybackStarted = {
-                _agentState.value = CindyAgentState.Speaking
+                updateVisualState(activeEmotion, CindyActivity.SPEAKING)
                 logViewModelDebug("estado visual da Cindy sincronizado -> Speaking")
             },
             onPlaybackCompleted = {
-                _agentState.value = CindyAgentState.Idle
+                updateVisualState(activeEmotion, CindyActivity.IDLE)
                 logViewModelDebug("estado visual da Cindy sincronizado -> Idle")
             }
         )
@@ -323,13 +345,13 @@ class EducationalFeedbackViewModel internal constructor(
     private fun stopIfActive(): Boolean {
         if (audioPlayer.isPlaying.value) {
             audioPlayer.stop()
-            _agentState.value = CindyAgentState.Idle
+            updateVisualState(currentActiveEmotion(), CindyActivity.IDLE)
             return true
         }
         val currentState = voiceState.value
         if (currentState is CindyVoiceState.Loading || currentState is CindyVoiceState.Playing) {
             voicePlayer.parar()
-            _agentState.value = CindyAgentState.Idle
+            updateVisualState(currentActiveEmotion(), CindyActivity.IDLE)
             return true
         }
         return false
@@ -342,7 +364,7 @@ class EducationalFeedbackViewModel internal constructor(
     private fun stopAllAudio() {
         audioPlayer.release()
         voicePlayer.parar()
-        _agentState.value = CindyAgentState.Idle
+        updateVisualState(currentActiveEmotion(), CindyActivity.IDLE)
     }
 
     override fun onCleared() {
@@ -370,6 +392,7 @@ class EducationalFeedbackViewModel internal constructor(
         }
         logViewModelDebug("disparando requisição contextual childId=$requestChildId tipo=$requestKind")
         activeJob = scope.launch {
+            updateVisualState(CindyEmotion.THINKING, CindyActivity.THINKING)
             publish(CindyUiState.Thinking)
             try {
                 val localHashes = audioPlayer.getLocalCachedHashesAsync()
@@ -399,6 +422,7 @@ class EducationalFeedbackViewModel internal constructor(
                             ?: data.feedback.audioHash?.takeIf { it.isNotBlank() }
                         val resolvedFromCache = data.fromAudioCache || data.feedback.fromAudioCache
                         val resolvedClientCacheHit = data.clientCacheHit || data.feedback.clientCacheHit
+                        val resolvedEmotion = CindyEmotion.from(data.feedback.emotionState)
                         val audioChars = resolvedAudio?.length ?: 0
                         logViewModelDebug(
                             "Hash: $resolvedHash | ClientCacheHit: $resolvedClientCacheHit | Base64 Received: ${resolvedAudio != null}"
@@ -414,7 +438,7 @@ class EducationalFeedbackViewModel internal constructor(
                                 "cindyMessage=\"${data.feedback.cindyMessage}\" " +
                                 "nextStepTip=\"${data.feedback.nextStepTip}\""
                         )
-                        _agentState.value = CindyAgentState.Idle
+                        updateVisualState(resolvedEmotion, CindyActivity.IDLE)
                         publish(
                             CindyUiState.Speaking(
                                 feedback = data.feedback,
@@ -430,7 +454,7 @@ class EducationalFeedbackViewModel internal constructor(
                         logViewModelDebug(
                             "falha no retorno contextual childId=$requestChildId erro=${error.message}"
                         )
-                        _agentState.value = CindyAgentState.Idle
+                        updateVisualState(CindyEmotion.SUPPORTIVE, CindyActivity.IDLE)
                         publish(
                             CindyUiState.Error(
                                 message = error.message
@@ -443,6 +467,23 @@ class EducationalFeedbackViewModel internal constructor(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             }
+        }
+    }
+
+    private fun currentActiveEmotion(): CindyEmotion =
+        (_uiState.value as? CindyUiState.Speaking)?.emotion ?: _animationState.value.emotion
+
+    private fun updateVisualState(emotion: CindyEmotion, activity: CindyActivity) {
+        val next = CindyAnimationState(emotion = emotion, activity = activity)
+        val changed = _animationState.value != next
+        _animationState.value = next
+        _agentState.value = if (activity == CindyActivity.SPEAKING) {
+            CindyAgentState.Speaking
+        } else {
+            CindyAgentState.Idle
+        }
+        if (changed) {
+            logCindyAnimationTransition(activity, emotion)
         }
     }
 

@@ -49,9 +49,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -70,6 +67,7 @@ fun CindyFeedbackDialog(
     uiState: CindyUiState,
     onRetry: () -> Unit,
     onDismiss: () -> Unit,
+    animationState: CindyAnimationState = CindyAnimationState(),
     agentState: CindyAgentState = CindyAgentState.Idle,
     voiceState: CindyVoiceState = CindyVoiceState.Idle,
     isBase64Playing: Boolean = false,
@@ -85,7 +83,7 @@ fun CindyFeedbackDialog(
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) {
+            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
                 onStopVoice()
             }
         }
@@ -119,6 +117,7 @@ fun CindyFeedbackDialog(
                 when (state) {
                     is CindyUiState.Speaking -> CindySpeakingContent(
                         state = state,
+                        animationState = animationState,
                         agentState = agentState,
                         voiceState = voiceState,
                         isBase64Playing = isBase64Playing,
@@ -147,6 +146,7 @@ fun CindyFeedbackDialog(
 @Composable
 private fun CindySpeakingContent(
     state: CindyUiState.Speaking,
+    animationState: CindyAnimationState,
     agentState: CindyAgentState,
     voiceState: CindyVoiceState,
     isBase64Playing: Boolean,
@@ -161,9 +161,11 @@ private fun CindySpeakingContent(
     val emotion = state.emotion
     val hasCachedAudio = !state.audioBase64.isNullOrBlank() || !state.audioHash.isNullOrBlank()
     val isSpeaking =
-        agentState == CindyAgentState.Speaking ||
+        animationState.activity == CindyActivity.SPEAKING ||
+            agentState == CindyAgentState.Speaking ||
             isBase64Playing ||
             voiceState is CindyVoiceState.Playing
+    val currentActivity = if (isSpeaking) CindyActivity.SPEAKING else CindyActivity.IDLE
     val spokenText = remember(feedback.cindyMessage, feedback.nextStepTip) {
         listOf(feedback.cindyMessage, feedback.nextStepTip)
             .filter { it.isNotBlank() }
@@ -186,28 +188,23 @@ private fun CindySpeakingContent(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            CindyAvatar(emotion = emotion, speaking = isSpeaking)
-            Surface(
+            CindyAvatar(
+                emotion = emotion,
+                activity = currentActivity,
+                size = 92.dp
+            )
+            CindySpeechBubble(
+                message = feedback.cindyMessage,
+                activity = currentActivity,
                 modifier = Modifier.weight(1f),
-                color = GameColors.LilacSurface,
-                shape = RoundedCornerShape(
-                    topStart = 6.dp,
-                    topEnd = 22.dp,
-                    bottomEnd = 22.dp,
-                    bottomStart = 22.dp
-                )
-            ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
+                headerContent = {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = if (isSpeaking) "Cindy · Falando" else "Cindy",
+                            text = "Cindy",
                             color = GameColors.PurpleDepth,
                             fontFamily = Baloo2FontFamily,
                             fontWeight = FontWeight.Bold,
@@ -230,15 +227,8 @@ private fun CindySpeakingContent(
                             )
                         }
                     }
-                    Text(
-                        text = feedback.cindyMessage,
-                        color = GameColors.Ink,
-                        fontFamily = ComicNeeFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp,
-                        lineHeight = 22.sp,
-                        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }
-                    )
+                },
+                footerContent = {
                     if (voiceState is CindyVoiceState.Error) {
                         Text(
                             text = voiceState.message,
@@ -249,7 +239,7 @@ private fun CindySpeakingContent(
                         )
                     }
                 }
-            }
+            )
         }
 
         Surface(
@@ -348,7 +338,11 @@ private fun CindyThinkingContent() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        CindyAvatar(emotion = CindyEmotion.THINKING, thinking = true)
+        CindyAvatar(
+            emotion = CindyEmotion.THINKING,
+            activity = CindyActivity.THINKING,
+            size = 104.dp
+        )
 
         Text(
             text = "Cindy está pensando...",
@@ -403,7 +397,11 @@ private fun CindyErrorContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        CindyAvatar(emotion = CindyEmotion.SUPPORTIVE)
+        CindyAvatar(
+            emotion = CindyEmotion.SUPPORTIVE,
+            activity = CindyActivity.IDLE,
+            size = 92.dp
+        )
 
         Text(
             text = "Quase lá!",

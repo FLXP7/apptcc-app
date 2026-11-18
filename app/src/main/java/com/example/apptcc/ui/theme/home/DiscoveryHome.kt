@@ -118,7 +118,17 @@ private fun DiscoveryHome(state: HomeUiState, year: String, onConfig: () -> Unit
             )
         }
         item { DiscoveryScore(state.score, onScore) }
-        item { CindyCompanionCard(onAsk = onAskCindy, modifier = Modifier.padding(horizontal = 20.dp)) }
+        item {
+            CindyCompanionCard(
+                onAsk = onAskCindy,
+                modifier = Modifier.padding(horizontal = 20.dp),
+                activity = if (welcomeVoiceState is CindyVoiceState.Playing) {
+                    com.example.apptcc.ai.CindyActivity.SPEAKING
+                } else {
+                    com.example.apptcc.ai.CindyActivity.IDLE
+                }
+            )
+        }
         item {
             Row(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically) {
@@ -147,7 +157,7 @@ private fun DiscoveryWelcome(
     val lifecycleOwner = LocalLifecycleOwner.current
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP) {
+            if (event == Lifecycle.Event.ON_PAUSE || event == Lifecycle.Event.ON_STOP) {
                 onStopVoice()
             }
         }

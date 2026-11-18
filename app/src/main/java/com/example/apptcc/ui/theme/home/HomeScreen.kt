@@ -23,6 +23,7 @@ fun HomeRoute(
     val state by homeViewModel.uiState.collectAsStateWithLifecycle()
     val cindyViewModel: EducationalFeedbackViewModel = viewModel()
     val cindyState by cindyViewModel.uiState.collectAsStateWithLifecycle()
+    val cindyAnimationState by cindyViewModel.animationState.collectAsStateWithLifecycle()
     val cindyAgentState by cindyViewModel.agentState.collectAsStateWithLifecycle()
     val cindyVoiceState by cindyViewModel.voiceState.collectAsStateWithLifecycle()
     val cindyIsAudioPlaying by cindyViewModel.isAudioPlaying.collectAsStateWithLifecycle()
@@ -111,6 +112,7 @@ fun HomeRoute(
             uiState = cindyState,
             onRetry = cindyViewModel::retry,
             onDismiss = cindyViewModel::dismiss,
+            animationState = cindyAnimationState,
             agentState = cindyAgentState,
             voiceState = cindyVoiceState,
             isBase64Playing = cindyIsAudioPlaying,
