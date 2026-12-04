@@ -54,7 +54,7 @@ import kotlin.math.sin
 
 private val StageClipShape = RoundedCornerShape(30.dp)
 private val InkOutlineColor = Color(0xFF262033)
-private val RimLightWarm = Color(0x88FFFDF7)    ''
+private val RimLightWarm = Color(0x88FFFDF7)
 private val RimLightCool = Color(0x70E0F7FF)
 private val OcclusionShadowColor = Color(0x30262033)
 private val DeepOcclusionColor = Color(0x45262033)
