@@ -6,7 +6,6 @@ import org.junit.Test
 import java.net.HttpURLConnection
 import java.net.URL
 
-/** Runs against the public API from the actual device, without account mutations. */
 class OnlineApiSmokeTest {
     private fun get(path: String): JSONObject {
         val connection = URL(BuildConfig.LUDIKO_API_URL + path).openConnection() as HttpURLConnection
@@ -26,11 +25,14 @@ class OnlineApiSmokeTest {
         val years = get("/api/jogos/series").getJSONArray("data")
         assertEquals(5, years.length())
         for (i in 0 until years.length()) {
-            assertEquals("${i + 1}ano", years.getJSONObject(i).getString("id"))
-            assertTrue(years.getJSONObject(i).getInt("total_jogos") > 0)
+            val year = "${i + 1}ano"
+            assertEquals(year, years.getJSONObject(i).getString("id"))
+            assertEquals(10, years.getJSONObject(i).getInt("total_jogos"))
         }
-        val games = get("/api/jogos?ano=4ano").getJSONArray("data")
-        assertEquals(9, games.length())
-        for (i in 0 until games.length()) assertEquals("4ano", games.getJSONObject(i).getString("ano_escolar"))
+        for (year in listOf("3ano", "4ano", "5ano")) {
+            val games = get("/api/jogos?ano=$year").getJSONArray("data")
+            assertEquals(10, games.length())
+            for (i in 0 until games.length()) assertEquals(year, games.getJSONObject(i).getString("ano_escolar"))
+        }
     }
 }
