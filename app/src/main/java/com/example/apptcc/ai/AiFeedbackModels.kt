@@ -63,7 +63,8 @@ data class EducationalFeedbackContentDto(
     @SerialName("audioHash") val audioHash: String? = null,
     @SerialName("fromAudioCache") val fromAudioCache: Boolean = false,
     @SerialName("clientCacheHit") val clientCacheHit: Boolean = false,
-    @SerialName("audioBase64") val audioBase64: String? = null
+    @SerialName("audioBase64") val audioBase64: String? = null,
+    @SerialName("fallback") val fallback: Boolean = false
 )
 
 @Serializable

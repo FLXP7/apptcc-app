@@ -1,324 +1,77 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>O Caldeirão dos Alquimistas</title>
-<style>
-  :root{
-    --amarelo:#ffe27a;
-    --amarelo-escuro:#c9962c;
-    --coral:#ffb3ba;
-    --coral-escuro:#c85a4a;
-    --verde-ok:#2e8555;
-    --verde-ok-escuro:#164b2e;
-    --roxo:#542299;
-    --tinta:#28180e;
-    --tinta-suave:#4a3525;
-  }
-  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-    font-family: 'Nunito', sans-serif;
-    color: var(--tinta);
-    background: url('images/fundobase.jpeg') no-repeat center center fixed;
-    background-size: cover;
-  }
-  h1,h2,h3{ font-family:'Fredoka', sans-serif; margin:0; }
-
-  .app{
-    width: 100%;
-    height: 100vh;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 14px 28px 10px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    position: relative;
-    z-index: 1;
-  }
-
-  /* HUD SUPERIOR BASEADO NA IMAGEM DE REFERÊNCIA */
-  header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding: 4px 0;
-  }
-  .grupo-esquerda {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  .botao-icone {
-    background: none;
-    border: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 56px;
-    height: 56px;
-    padding: 0;
-    transition: transform .15s;
-  }
-  .botao-icone:hover { transform: scale(1.1); }
-  .botao-icone:active { transform: scale(0.92); }
-  .botao-icone img {
-    width: 52px;
-    height: 52px;
-    object-fit: contain;
-    display: block;
-  }
-  .placar-pontos {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: #ffffff;
-    border-radius: 28px;
-    padding: 8px 22px;
-    font-family: 'Fredoka', sans-serif;
-    font-weight: 600;
-    font-size: 1.35rem;
-    color: #1a1a1a;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
-  }
-  .placar-pontos .estrela { font-size: 1.5rem; line-height: 1; }
-
-  .vidas {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-  }
-  .coracao {
-    display: inline-flex;
-    align-items: center;
-    transition: transform .3s;
-  }
-  .coracao img {
-    width: 48px;
-    height: 48px;
-    object-fit: contain;
-    display: block;
-    filter: drop-shadow(0 2px 5px rgba(0,0,0,0.18));
-  }
-  .coracao.perdido {
-    filter: grayscale(1) opacity(0.25);
-    transform: scale(0.85);
-  }
-
-  .barra-fases { display: flex; gap: 8px; padding: 0 4px; }
-  .marcador-fase {
-    flex: 1;
-    height: 12px;
-    border-radius: 20px;
-    background: rgba(255,255,255,0.6);
-    overflow: hidden;
-    border: 2px solid rgba(255,255,255,0.9);
-  }
-  .marcador-fase .preenchido {
-    height: 100%;
-    width: 0%;
-    border-radius: 20px;
-    background: linear-gradient(90deg, var(--amarelo-escuro), var(--roxo));
-    transition: width .5s cubic-bezier(.4,1.6,.6,1);
-  }
-
-  /* ÁREA LIVRE SEM CAIXA BRANCA FECHADA */
-  .painel {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-evenly;
-    min-height: 0;
-    padding: 4px 0;
-    background: transparent;
-    border: none;
-    box-shadow: none;
-  }
-  .titulo-fase {
-    font-size: 1.25rem;
-    color: var(--roxo);
-    text-align: center;
-    font-family: 'Fredoka';
-    font-weight: 700;
-    text-shadow: 0 1px 2px rgba(255,255,255,0.9);
-  }
-  .receita {
-    font-size: 1rem;
-    font-weight: 800;
-    color: var(--tinta-suave);
-    text-align: center;
-    max-width: 820px;
-    margin: 0 auto;
-    text-shadow: 0 1px 2px rgba(255,255,255,0.9);
-  }
-
-  /* CALDEIRÃO INTEGRADO */
-  .caldeirao {
-    background: radial-gradient(circle at 50% 10%, #4c267a, #230d42);
-    border: 4px solid #ffffff;
-    border-radius: 28px;
-    padding: 24px 20px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    font-family: 'Fredoka';
-    font-size: 1.3rem;
-    font-weight: 600;
-    color: #fff8eb;
-    min-height: 115px;
-    max-width: 880px;
-    margin: 0 auto;
-    width: 100%;
-    box-shadow: 0 10px 24px rgba(0,0,0,0.25);
-    transition: transform .15s;
-  }
-  .caldeirao.tremendo { animation: tremor .35s; }
-  @keyframes tremor {
-    10%{transform:translateX(-8px) rotate(-1deg);} 30%{transform:translateX(7px) rotate(1deg);}
-    50%{transform:translateX(-6px);} 70%{transform:translateX(5px);} 100%{transform:translateX(0);}
-  }
-  .palavra-fixa { padding: 4px 2px; }
-
-  .slot {
-    min-width: 95px;
-    min-height: 50px;
-    background: rgba(255,255,255,0.14);
-    border: 3px dashed rgba(255,255,255,0.7);
-    border-radius: 18px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 4px 14px;
-    transition: all .2s;
-    cursor: pointer;
-  }
-  .slot.destaque { border-color: var(--amarelo); box-shadow: 0 0 0 4px rgba(255,226,122,0.4); }
-  .slot.preenchido { border-style: solid; border-color: #3ddc84; background: rgba(61,220,132,0.28); }
-  .slot.errado { border-color: #ff5c6c; background: rgba(255,92,108,0.3); animation: tremor .35s; }
-
-  .ficha {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: #2c1650;
-    font-weight: 800;
-    font-family: 'Fredoka';
-    background: #ffffff;
-    padding: 4px 14px;
-    border-radius: 12px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-  }
-  .ficha-no-slot { font-size: 1.15rem; }
-
-  .bandeja-titulo {
-    font-size: 0.95rem;
-    font-weight: 800;
-    color: var(--tinta);
-    margin: 2px 0 6px;
-    text-align: center;
-    font-family: 'Fredoka';
-    text-shadow: 0 1px 2px rgba(255,255,255,0.9);
-  }
-  .bandeja {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    justify-content: center;
-    padding: 2px 0;
-  }
-  .ingrediente {
-    padding: 12px 22px;
-    border-radius: 20px;
-    background: rgba(255, 255, 255, 0.96);
-    color: #4a2800;
-    border: 2px solid var(--amarelo-escuro);
-    font-family: 'Fredoka';
-    font-weight: 700;
-    font-size: 1.15rem;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.16);
-    cursor: pointer;
-    user-select: none;
-    transition: transform .15s, box-shadow .15s;
-    touch-action: none;
-  }
-  .ingrediente:hover { transform: scale(1.06); }
-  .ingrediente.selecionado {
-    background: var(--amarelo);
-    transform: translateY(-4px) scale(1.1);
-    box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px var(--amarelo-escuro);
-  }
-  .ingrediente.usado { opacity: 0.22; pointer-events: none; }
-
-  .linha-acoes {
-    display: flex;
-    gap: 14px;
-    justify-content: center;
-    margin-top: 4px;
-    flex-wrap: wrap;
-  }
-  button.acao {
-    font-family: 'Fredoka';
-    font-weight: 700;
-    font-size: 1.05rem;
-    padding: 12px 28px;
-    border-radius: 40px;
-    border: none;
-    cursor: pointer;
-    box-shadow: 0 5px 0 rgba(0,0,0,0.18);
-    transition: transform .12s, box-shadow .12s;
-  }
-  button.acao:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,0.18); }
-  .btn-verificar { background: linear-gradient(160deg, #c8ffdf, #3ddc84); color: #0a3d22; }
-  .btn-reiniciar { background: linear-gradient(160deg, #ffe3e8, #ff8090); color: #4a1019; }
-  .btn-continuar { background: linear-gradient(160deg, #fff3cf, var(--amarelo)); color: #4a2f00; }
-
-  .feedback {
-    text-align: center;
-    font-family: 'Fredoka';
-    font-size: 1.15rem;
-    font-weight: 700;
-    min-height: 1.8rem;
-    margin-top: 2px;
-    text-shadow: 0 1px 2px rgba(255,255,255,0.9);
-  }
-  .feedback.ok { color: var(--verde-ok-escuro); }
-  .feedback.erro { color: #a12b39; }
-
-  .confete { position: fixed; top: -20px; width: 10px; height: 16px; border-radius: 3px; z-index: 1000; pointer-events: none; animation: cair linear forwards; }
-  @keyframes cair { to { transform: translateY(110vh) rotate(720deg); opacity: 0.2; } }
-
-  .tela-final, .tela-gameover {
-    text-align: center;
-    background: #fffbf2;
-    border-radius: 28px;
-    padding: 34px 24px;
-    max-width: 440px;
-    margin: auto;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.35);
-  }
-  .tela-final h2 { color: var(--roxo); }
-  .tela-gameover h2 { color: var(--coral-escuro); }
-  .tela-final p, .tela-gameover p { font-weight: 700; color: #3b281c; }
-  .tela-final .estrelas { font-size: 2.8rem; margin: 12px 0; }
-</style>
-<link rel="stylesheet" href="../../fourth-year.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Oficina das Letras Gêmeas — 4º Ano</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../ludiko-theme.css">
 </head>
 <body>
-
-<div class="app" id="app"></div>
-
-<script src="../../game-runtime.js"></script>
-<script src="../../game-session.js"></script>
-<script src="gl1.js"></script>
+  <div id="game-container">
+    <header id="hud">
+      <div class="hud-left">
+        <button type="button" id="btn-home" class="btn-icon" aria-label="Tela Inicial" title="Tela Inicial">
+          <img src="image/home.png" alt="Início">
+        </button>
+        <button type="button" id="btn-sound" class="btn-icon" aria-label="Alternar Som" title="Alternar Som">
+          <img src="image/sound.png" alt="Som">
+        </button>
+      </div>
+      <div class="hud-center">
+        <div class="score-capsule">
+          <svg class="pixel-star" viewBox="0 0 16 16" width="24" height="24" aria-hidden="true">
+            <path fill="#1d1736" d="M6 0h4v2H6zM4 2h2v2H4zM10 2h2v2h-2zM2 4h2v2H2zM12 4h2v2h-2zM0 6h2v4H0zM14 6h2v4h-2zM2 10h2v2H2zM12 10h2v2h-2zM4 12h2v2H4zM10 12h2v2h-2zM6 14h4v2H6z"/>
+            <path fill="#ffca28" d="M6 2h4v2H6zM4 4h8v2H4zM2 6h12v4H2zM4 10h8v2H4zM6 12h4v2H6z"/>
+            <path fill="#fff59d" d="M6 2h2v2H6zM4 4h4v2H4zM2 6h4v2H2z"/>
+            <path fill="#f57c00" d="M8 12h2v2H8zM10 10h2v2h-2zM12 6h2v4h-2z"/>
+          </svg>
+          <span id="score-val">0</span> pts
+          <span class="hud-divider" aria-hidden="true">•</span>
+          <span id="phase-indicator">Fase 1/4</span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div id="lives-container" aria-label="Vidas restantes">
+          <img src="image/heart.png" class="heart-icon" alt="Vida">
+          <img src="image/heart.png" class="heart-icon" alt="Vida">
+          <img src="image/heart.png" class="heart-icon" alt="Vida">
+        </div>
+      </div>
+    </header>
+    <main id="play-area">
+      <div class="card-prompt">
+        <h2 id="rule-title">Carregando ortografia...</h2>
+        <div class="sentence-display" id="sentence-container"></div>
+      </div>
+      <div class="options-zone" id="options-container"></div>
+    </main>
+    <aside id="clip-container">
+      <img src="image/logo.png" id="clip-mascot" alt="Mascote Clip" title="Clique para ouvir o Clip">
+      <div class="speech-bubble" id="clip-speech">
+        <p id="clip-text">Olá! Vamos aprender a grafia correta das palavras?</p>
+      </div>
+    </aside>
+    <div id="end-overlay" class="overlay hidden">
+      <div class="modal-card">
+        <h2 id="modal-title">Parabéns!</h2>
+        <p id="modal-message">Você completou a Oficina das Letras Gêmeas!</p>
+        <div class="modal-score-box">
+          <span>Pontuação Final:</span>
+          <strong id="final-score">0</strong>
+        </div>
+        <div class="modal-buttons">
+          <button type="button" id="btn-popup-restart" class="btn-ludiko btn-yellow">🔄 Reiniciar Jogo</button>
+          <button type="button" id="btn-popup-home" class="btn-ludiko btn-purple">🏠 Tela Inicial</button>
+        </div>
+      </div>
+    </div>
+    <div id="rotate-suggestion" class="rotate-screen">
+      <p>🔄 Por favor, vire o seu dispositivo para a posição horizontal para jogar melhor!</p>
+    </div>
+  </div>
+  <script src="../../game-runtime.js"></script>
+  <script src="../../game-session.js"></script>
+  <script src="gl1.js"></script>
 </body>
 </html>

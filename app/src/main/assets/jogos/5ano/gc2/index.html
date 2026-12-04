@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Vozes da Encruzilhada — 5º Ano</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../ludiko-theme.css">
+</head>
+<body>
+  <div id="game-viewport">
+
+    <header id="hud-bar">
+      <div class="hud-left">
+        <button id="btn-home" class="hud-btn" title="Reiniciar Crônica Histórica" aria-label="Reiniciar Crônica Histórica">
+          <img src="image/home.png" alt="Home">
+        </button>
+        <button id="btn-sound" class="hud-btn" title="Ouvir o Clip novamente" aria-label="Ouvir o Clip novamente">
+          <img src="image/sound.png" alt="Som">
+        </button>
+      </div>
+
+      <div class="hud-center">
+        <div class="status-pill">Relato <span id="stage-num">1</span>/4 | Memória Cívica: <strong id="score-val">0</strong> pts</div>
+      </div>
+
+      <div id="lives-panel" aria-label="Vidas restantes">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 1">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 2">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 3">
+      </div>
+    </header>
+
+
+    <section id="civic-pillars">
+      <div class="pillar-box">
+        <span class="pillar-name">🤝 COESÃO SOCIAL</span>
+        <div class="pillar-track"><div class="pillar-bar" id="bar-cohesion" style="width: 50%;"></div></div>
+      </div>
+      <div class="pillar-box">
+        <span class="pillar-name">⚒️ DIREITOS TRABALHISTAS</span>
+        <div class="pillar-track"><div class="pillar-bar" id="bar-labor" style="width: 50%;"></div></div>
+      </div>
+      <div class="pillar-box">
+        <span class="pillar-name">🏛️ PATRIMÔNIO CULTURAL</span>
+        <div class="pillar-track"><div class="pillar-bar" id="bar-heritage" style="width: 50%;"></div></div>
+      </div>
+      <div class="pillar-box">
+        <span class="pillar-name">⚖️ JUSTIÇA CÍVICA</span>
+        <div class="pillar-track"><div class="pillar-bar" id="bar-justice" style="width: 50%;"></div></div>
+      </div>
+    </section>
+
+
+    <main id="card-table">
+      <div id="swipe-hint-left" class="swipe-preview left-hint">⬅ Manter Restrições</div>
+
+      <div id="story-card" title="Arraste a carta para a esquerda ou direita, ou use os botões abaixo!">
+        <div class="card-era" id="card-era">BRASIL • DÉCADA DE 1930</div>
+        <h2 class="card-character" id="card-character">Operária Têxtil &amp; Sufragista</h2>
+        <p class="card-story" id="card-story">Carregando relato histórico...</p>
+        <div class="card-drag-tip">⇄ Arraste a carta para decidir o rumo da história</div>
+      </div>
+
+      <div id="swipe-hint-right" class="swipe-preview right-hint">Garantir Direitos ➡</div>
+    </main>
+
+
+    <div id="decision-controls">
+      <button id="btn-choice-left" class="choice-btn left-btn">⬅ Manter Restrições</button>
+      <button id="btn-choice-right" class="choice-btn right-btn">Garantir Direitos ➡</button>
+    </div>
+
+
+    <aside id="clip-anchor">
+      <div id="clip-body" title="Clique no Clip para repetir a história!">
+        <img src="image/logo.png" id="clip-img" alt="Clip">
+      </div>
+      <div id="clip-bubble">
+        <p id="clip-voice-text">Arraste a carta histórica para a esquerda ou para a direita para tomar uma decisão e equilibrar os pilares da cidadania!</p>
+      </div>
+    </aside>
+
+
+    <div id="end-overlay" class="hidden">
+      <div class="modal-card">
+        <img src="image/logo.png" class="modal-clip" alt="Clip">
+        <h2 id="modal-title">Guardião da Cidadania!</h2>
+        <p id="modal-desc"></p>
+        <div class="modal-actions">
+          <button id="btn-popup-restart" class="modal-btn btn-restart">🔄 Reiniciar Jogo</button>
+          <button id="btn-popup-home" class="modal-btn btn-home-link">🏠 Tela Inicial</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../game-runtime.js"></script>
+  <script src="../../game-session.js"></script>
+  <script src="gc2.js"></script>
+</body>
+</html>

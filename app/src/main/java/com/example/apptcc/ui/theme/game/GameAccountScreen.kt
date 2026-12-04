@@ -3,7 +3,9 @@ package com.example.apptcc.ui.game
 import android.app.DatePickerDialog
 import android.content.Context
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -16,7 +18,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.apptcc.ui.home.AvatarBadge
+import com.example.apptcc.avatar.AvatarSeedLoader
+import com.example.apptcc.avatar.LudikoAvatarPortraitBadge
+import com.example.apptcc.avatar.resolveAvatarDrawableKeys
 import com.example.apptcc.ui.theme.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -357,6 +361,8 @@ private fun ProfilesListSection(
     onSelect: (GameChild) -> Unit,
     onAddChild: () -> Unit
 ) {
+    val context = LocalContext.current
+    val avatarCatalog = remember(context) { AvatarSeedLoader.loadBundledOrFallback(context).shopCatalog }
     val available = remember(children, requiredChildId) {
         children.filter { requiredChildId == null || it.id == requiredChildId }
     }
@@ -369,7 +375,12 @@ private fun ProfilesListSection(
             onClick = { onSelect(selected) }
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                AvatarBadge(selected.avatar)
+                LudikoAvatarPortraitBadge(
+                    equippedDrawableKeysOrderedByZIndex = resolveAvatarDrawableKeys(selected.equippedAvatarItems, avatarCatalog),
+                    shape = CircleShape,
+                    contentDescription = "Avatar de ${selected.name}",
+                    modifier = Modifier.size(48.dp).border(1.5.dp, LudikoLilacBorder, CircleShape)
+                )
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text(selected.name, style = MaterialTheme.typography.titleMedium)

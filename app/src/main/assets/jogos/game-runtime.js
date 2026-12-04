@@ -1,4 +1,3 @@
-/* Pausa compartilhada: preserva os temporizadores e interrompe sons ao perder foco. */
 (() => {
   const timeout = window.setTimeout.bind(window), clear = window.clearTimeout.bind(window);
   const timers = new Map(), contexts = new Set(), media = new Set();
@@ -59,7 +58,7 @@
     window.Audio.prototype = Original.prototype;
   }
   const silence = () => {
-    window.speechSynthesis?.cancel();
+    window.speechSynthesis?.cancel?.();
     document.querySelectorAll('audio,video').forEach(e => media.add(e));
     media.forEach(e => { e.pause(); });
     contexts.forEach(c => { if (c.state !== 'closed') c.suspend().catch(() => {}); });
@@ -85,43 +84,26 @@
       this.pause(); stopped = true; timers.forEach(task => clear(task.native)); timers.clear(); silence();
     }
   };
-  // O aplicativo sempre usa o narrador infantil nativo, mesmo com Web Speech disponível.
-  if (window.AndroidBridge?.speak) {
+  if (window.AndroidBridge?.speak && !window.speechSynthesis) {
     let utterance = null, voiceId = 0;
-    if (!window.SpeechSynthesisUtterance) window.SpeechSynthesisUtterance = class {
-      constructor(text) { this.text = text; this.lang = 'pt-BR'; this.rate = .88; this.pitch = 1.10; this.volume = 1; }
-    };
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; this.rate = 1; this.pitch = 1; } };
     window.LudikoSpeech = { complete(id, failed) {
       if (String(voiceId) !== String(id) || !utterance) return;
       const current = utterance; utterance = null;
       (failed ? current.onerror : current.onend)?.();
     } };
-    const narration = {
-      get speaking() { return !!utterance; }, get pending() { return !!utterance; },
-      get paused() { return paused || stopped; }, getVoices() { return []; },
+    window.speechSynthesis = {
+      get speaking() { return !!utterance; },
+      getVoices() { return []; },
+      resume() {},
+      pause() {},
       cancel() { const old = utterance; utterance = null; voiceId++; window.AndroidBridge.stopSpeech(); old?.onend?.(); },
       speak(value) {
         this.cancel();
         if (paused || stopped) { value.onerror?.(); return; }
         utterance = value;
-        const rate = Number(value.rate);
-        window.AndroidBridge.speak(String(value.text), Number.isFinite(rate) ? Math.min(.88, Math.max(.78, rate)) : .88, 1.10, String(++voiceId));
+        window.AndroidBridge.speak(String(value.text), Number(value.rate || 1), Number(value.pitch || 1), String(++voiceId));
       }
-    };
-    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: narration });
-  } else if (window.speechSynthesis) {
-    // A prévia web usa a mesma direção de voz quando há uma voz local em português.
-    const synthesis = window.speechSynthesis;
-    const speak = synthesis.speak.bind(synthesis);
-    synthesis.speak = value => {
-      if (paused || stopped) { value.onerror?.(); return; }
-      const voices = synthesis.getVoices().filter(v => /^pt(?:[-_]|$)/i.test(v.lang) && v.localService);
-      const voice = voices.find(v => /^pt[-_]BR$/i.test(v.lang)) || voices[0];
-      value.lang = 'pt-BR';
-      value.rate = Math.min(.88, Math.max(.78, Number(value.rate) || .88));
-      value.pitch = 1.10;
-      if (voice) value.voice = voice;
-      speak(value);
     };
   }
   const configureHome = () => {

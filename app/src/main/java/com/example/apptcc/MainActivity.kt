@@ -22,6 +22,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         GameApi.init(applicationContext)
+        GameApi.warmupHealth()
         setContent { AppTccTheme { AppNavigation() } }
     }
 }
@@ -41,6 +42,7 @@ fun AppNavigation() {
     var restoring by remember { mutableStateOf(GameApi.token == null && GameApi.hasRefreshToken()) }
     var startRoute by remember { mutableStateOf(if (GameApi.token != null) "escolher_area" else "welcome") }
     LaunchedEffect(Unit) {
+        GameApi.warmupHealth()
         if (restoring) {
             if (GameApi.restoreSession()) startRoute = "escolher_area"
             restoring = false
@@ -93,8 +95,15 @@ fun AppNavigation() {
                 }
                 composable("game/{slug}", arguments = listOf(navArgument("slug") { type = NavType.StringType })) { entry ->
                     val model: HomeViewModel = viewModel(viewModelStoreOwner = nav.getBackStackEntry("home_aluno"))
-                    GameWebViewScreen(entry.arguments?.getString("slug") ?: return@composable,
-                        onBack = { nav.popBackStack() }, onGameFinished = { name, score -> model.setPlayerScore(name, score); nav.popBackStack() })
+                    GameWebViewScreen(
+                        gameSlug = entry.arguments?.getString("slug") ?: return@composable,
+                        onBack = { nav.popBackStack() },
+                        onGameFinished = { name, score -> model.setPlayerScore(name, score); nav.popBackStack() },
+                        onNavigateToAvatarWithHighlight = { achievementId, previewItemId ->
+                            model.openAvatarWithHighlight(achievementId, previewItemId)
+                            nav.popBackStack("home_aluno", inclusive = false)
+                        }
+                    )
                 }
                 composable("config_perfil") {
                     ChildSettingsScreen(onBack = { nav.popBackStack() }, onChoose = { nav.navigate("aluno_route") },

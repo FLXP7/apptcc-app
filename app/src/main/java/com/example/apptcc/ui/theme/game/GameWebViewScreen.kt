@@ -12,9 +12,12 @@ import androidx.compose.material3.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.rounded.Pause
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.apptcc.ai.CindyFeedbackHost
+import com.example.apptcc.avatar.GameRewardManager
+import com.example.apptcc.avatar.PostMatchAchievementOverlay
+import com.example.apptcc.ui.theme.Baloo2FontFamily
 import com.example.apptcc.ui.theme.GameColors
-import com.example.apptcc.ui.theme.ComicNeeFontFamily
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -34,9 +37,20 @@ import java.util.UUID
 @SuppressLint("SetJavaScriptEnabled")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GameWebViewScreen(gameSlug: String, onBack: () -> Unit,
-                      onGameFinished: (name: String, total: Int) -> Unit) {
+fun GameWebViewScreen(
+    gameSlug: String,
+    onBack: () -> Unit,
+    onGameFinished: (name: String, total: Int) -> Unit,
+    onNavigateToAvatarWithHighlight: (achievementId: String?, previewItemId: String?) -> Unit = { _, _ -> },
+    rewardManager: GameRewardManager = GameRewardManager.shared
+) {
     val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        rewardManager.initializeSeedFromContext(context)
+    }
+    val rewardState by rewardManager.rewardState.collectAsStateWithLifecycle()
+    var rewardEvaluatedForMatch by remember { mutableStateOf(false) }
+    var navigatingToAvatar by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var child by remember { mutableStateOf(GameApi.child) }
     var webView by remember { mutableStateOf<WebView?>(null) }
@@ -132,8 +146,8 @@ fun GameWebViewScreen(gameSlug: String, onBack: () -> Unit,
     Scaffold(containerColor = GameColors.LilacSurface, topBar = {
         TopAppBar(title = {
             Column {
-                Text(game.title, fontFamily = com.example.apptcc.ui.theme.Baloo2FontFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp)
-                Text("Jogando com ${child!!.name}", fontFamily = com.example.apptcc.ui.theme.BricolageGrotesqueFontFamily, fontSize = 13.sp, color = GameColors.Muted)
+                Text(game.title, fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp)
+                Text("Jogando com ${child!!.name}", fontFamily = Baloo2FontFamily, fontSize = 13.sp, color = GameColors.Muted)
             }
         }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White, titleContentColor = GameColors.Ink), navigationIcon = {
             GameHomeButton(onClick = { leave() }, enabled = !leaving)
@@ -156,18 +170,51 @@ fun GameWebViewScreen(gameSlug: String, onBack: () -> Unit,
             }
             if (submitted != null) {
                 val result = submitted!!
+                val completed = result.getBoolean("concluido")
                 val correct = result.getInt("acertos")
                 val errors = result.getInt("erros")
-                GameResultPanel(result.getBoolean("concluido"), correct, errors, savedScore, onBack = { leave() })
+                val durationSecs = result.optInt("tempo_segundos", 0)
+                val activeAlunoId = result.optString("crianca_id").trim().ifEmpty { child?.id.orEmpty() }
+
+                LaunchedEffect(partidaId, completed) {
+                    if (completed && !rewardEvaluatedForMatch) {
+                        rewardEvaluatedForMatch = true
+                        rewardManager.bindSession(activeAlunoId, GameApi.token)
+                        GameRewardManager.buildReportFromWebGame(
+                            gameSlug = game.slug,
+                            completed = true,
+                            correctAnswers = correct,
+                            mistakes = errors,
+                            durationSeconds = durationSecs
+                        )?.let(rewardManager::submitMatchAndEvaluate)
+                    }
+                }
+
+                Box(Modifier.fillMaxSize()) {
+                    GameResultPanel(completed, correct, errors, savedScore, onBack = { leave() })
+                    PostMatchAchievementOverlay(
+                        rewardState = rewardState,
+                        onContinuePlayingClick = rewardManager::dismissRewardOverlay,
+                        onNavigateToAvatarWithHighlight = { achievementId, previewItemId ->
+                            navigatingToAvatar = true
+                            rewardManager.dismissRewardOverlay()
+                            onNavigateToAvatarWithHighlight(achievementId, previewItemId)
+                        }
+                    )
+                }
+
                 CindyFeedbackHost(
-                    requestKey = savedScore?.let { partidaId },
+                    requestKey = partidaId,
                     token = GameApi.token,
-                    childId = result.optString("crianca_id").trim().ifEmpty { child?.id.orEmpty() },
+                    childId = activeAlunoId,
                     activityType = game.title,
                     score = correct,
                     maxScore = maxOf(1, correct + errors),
                     errorsCount = errors,
-                    timeSpentSeconds = result.optInt("tempo_segundos", 0)
+                    timeSpentSeconds = durationSecs,
+                    showDialog = !rewardState.isVisible &&
+                        (!completed || rewardEvaluatedForMatch) &&
+                        !navigatingToAvatar
                 )
             } else if (synchronized) {
                 if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())

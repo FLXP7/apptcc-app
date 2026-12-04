@@ -23,7 +23,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.apptcc.ui.theme.Baloo2FontFamily
-import com.example.apptcc.ui.theme.ComicNeeFontFamily
 import com.example.apptcc.ui.theme.GameColors
 
 @Composable
@@ -62,8 +61,8 @@ fun CindyCompanionCard(
                     Text(
                         text = "Sua amiga de aventuras",
                         color = GameColors.Muted,
-                        fontFamily = ComicNeeFontFamily,
-                        fontWeight = FontWeight.Bold,
+                        fontFamily = Baloo2FontFamily,
+                        fontWeight = FontWeight.SemiBold,
                         fontSize = 13.sp
                     )
                 }
@@ -72,8 +71,8 @@ fun CindyCompanionCard(
             Text(
                 text = "Quer uma dica para aprender brincando? A Cindy pensa junto com você!",
                 color = GameColors.Ink,
-                fontFamily = ComicNeeFontFamily,
-                fontWeight = FontWeight.Bold,
+                fontFamily = Baloo2FontFamily,
+                fontWeight = FontWeight.SemiBold,
                 fontSize = 15.sp,
                 lineHeight = 20.sp
             )

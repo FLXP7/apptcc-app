@@ -1,0 +1,499 @@
+:root {
+  --ludiko-purple: #6c3ce9;
+  --ludiko-purple-shadow: #4a24ab;
+  --ludiko-card-bg: rgba(255, 255, 255, 0.94);
+  --ludiko-lavender-bg: #ede3f8;
+  --ludiko-mint-bg: #dff2e6;
+  --ludiko-sky-bg: #d9edf7;
+  --ludiko-yellow-bg: #fdf3d7;
+  --ludiko-peach-bg: #fde4cf;
+  --ludiko-border-dark: #2d264b;
+  --ludiko-text-dark: #2d264b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  font-family: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+}
+
+html, body {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #f4f8fd;
+  color: var(--ludiko-text-dark);
+}
+
+#game-viewport {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  background-image: url('image/background.png');
+  background-size: cover;
+  background-position: center;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+#game-viewport::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(244, 248, 253, 0.55) 0%,
+    rgba(255, 255, 255, 0.42) 55%,
+    rgba(247, 244, 255, 0.55) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+#bio-flow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 14;
+}
+
+#hud-bar {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5vh 3vw;
+  height: 11vh;
+  background: linear-gradient(180deg, rgba(226, 232, 240, 0.55), transparent);
+  z-index: 30;
+}
+
+.hud-left {
+  display: flex;
+  gap: 1.4vw;
+}
+
+.hud-btn {
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #cbd5e1;
+  border-radius: 14px;
+  width: 6.2vh;
+  height: 6.2vh;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 4px 10px rgba(45, 38, 75, 0.12);
+}
+
+.hud-btn:hover {
+  transform: scale(1.12);
+}
+
+.hud-btn img {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+}
+
+.mission-pill, .status-pill, .case-counter {
+  background: var(--ludiko-yellow-bg);
+  border: 2.5px solid var(--ludiko-border-dark);
+  color: var(--ludiko-text-dark);
+  padding: 6px 22px;
+  border-radius: 30px;
+  font-size: clamp(0.95rem, 1.6vw, 1.25rem);
+  font-weight: 800;
+  box-shadow: 0 4px 0 var(--ludiko-border-dark);
+}
+
+#lives-panel {
+  display: flex;
+  gap: 0.8vw;
+}
+
+.heart-icon {
+  width: 5.2vh;
+  height: 5.2vh;
+  object-fit: contain;
+  transition: all 0.35s ease;
+  filter: drop-shadow(0 3px 6px rgba(244, 63, 94, 0.2));
+}
+
+.heart-icon.lost {
+  opacity: 0.22;
+  transform: scale(0.65) rotate(-18deg);
+  filter: grayscale(100%);
+}
+
+#body-control-deck {
+  position: relative;
+  margin: 0 auto;
+  width: clamp(320px, 90vw, 1060px);
+  background: linear-gradient(145deg, rgba(240, 249, 255, 0.95), rgba(245, 243, 255, 0.95));
+  backdrop-filter: blur(10px);
+  border: 3px solid #bae6fd;
+  border-radius: 26px;
+  padding: 1.4vh 2vw;
+  box-shadow: 0 12px 30px rgba(100, 116, 139, 0.18);
+  z-index: 20;
+}
+
+.mission-header {
+  text-align: center;
+  color: var(--ludiko-text-dark);
+  background: var(--ludiko-yellow-bg);
+  border: 2px solid #f5d061;
+  border-radius: 999px;
+  padding: 5px 18px;
+  display: table;
+  margin: 0 auto 1.2vh;
+  font-weight: 800;
+  font-size: clamp(0.9rem, 1.4vw, 1.12rem);
+}
+
+#organs-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.1vw;
+}
+
+@media (max-width: 760px) {
+  #organs-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.organ-station {
+  background: rgba(255, 255, 255, 0.94);
+  border: 2.5px solid #93c5fd;
+  border-radius: 20px;
+  padding: 10px 12px;
+  text-align: center;
+  color: var(--ludiko-text-dark);
+  box-shadow: 0 6px 14px rgba(148, 163, 184, 0.14);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.organ-station.organ-hover {
+  transform: scale(1.05);
+  border-color: #f59e0b;
+  background: #fffbeb;
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.35);
+}
+
+.organ-station.organ-stabilized {
+  border-color: #10b981;
+  background: #ecfdf5;
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.3);
+}
+
+.organ-badge {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #0369a1;
+  background: var(--ludiko-sky-bg);
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 999px;
+  letter-spacing: 0.4px;
+  margin-bottom: 4px;
+}
+
+.organ-title {
+  font-size: clamp(0.88rem, 1.3vw, 1.08rem);
+  font-weight: 900;
+  color: var(--ludiko-text-dark);
+  margin-bottom: 6px;
+}
+
+.vital-meter {
+  width: 100%;
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 5px;
+  border: 1px solid #cbd5e1;
+}
+
+.vital-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #fde68a, #34d399);
+  transition: width 0.35s ease;
+}
+
+.organ-hint {
+  font-size: 0.72rem;
+  color: #475569;
+  font-weight: 700;
+}
+
+#bloodstream-arena {
+  position: relative;
+  width: 100vw;
+  height: 50vh;
+  z-index: 25;
+}
+
+.bio-molecule {
+  position: absolute;
+  min-width: 128px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 30% 25%, #ffffff 10%, #bae6fd 58%, #93c5fd 100%);
+  border: 3px solid #60a5fa;
+  color: var(--ludiko-text-dark);
+  font-size: clamp(0.88rem, 1.3vw, 1.08rem);
+  font-weight: 800;
+  text-align: center;
+  cursor: grab;
+  box-shadow: 0 8px 20px rgba(100, 116, 139, 0.18), inset 0 0 10px rgba(255, 255, 255, 0.85);
+  touch-action: none;
+  transition: transform 0.16s ease;
+}
+
+.bio-molecule:hover {
+  transform: scale(1.04);
+}
+
+.bio-molecule:active {
+  cursor: grabbing;
+}
+
+.bio-molecule.toxin-type {
+  background: radial-gradient(circle at 30% 25%, #fff7ed 10%, #fed7aa 60%, #fdba74 100%);
+  border-color: #fb923c;
+  color: #7c2d12;
+}
+
+#clip-anchor {
+  position: absolute;
+  bottom: 2vh;
+  left: 2.5vw;
+  display: flex;
+  align-items: flex-end;
+  gap: 1.2vw;
+  z-index: 35;
+  pointer-events: none;
+}
+
+#clip-body {
+  pointer-events: auto;
+  width: clamp(95px, 12vw, 155px);
+  height: clamp(115px, 16vh, 185px);
+  cursor: pointer;
+  animation: clipFloat 3.8s ease-in-out infinite;
+}
+
+#clip-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(100, 116, 139, 0.18));
+}
+
+#clip-bubble {
+  pointer-events: auto;
+  max-width: clamp(250px, 42vw, 520px);
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--ludiko-text-dark);
+  padding: 12px 18px;
+  border-radius: 22px 22px 22px 4px;
+  border: 2.5px solid #bae6fd;
+  box-shadow: 0 8px 20px rgba(100, 116, 139, 0.12);
+  margin-bottom: 2vh;
+}
+
+#clip-voice-text {
+  font-size: clamp(0.9rem, 1.3vw, 1.08rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+#end-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(45, 38, 75, 0.42);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.modal-card {
+  background: var(--ludiko-card-bg);
+  border: 3px solid var(--ludiko-border-dark);
+  border-radius: 28px;
+  padding: 4vh 4vw;
+  text-align: center;
+  color: var(--ludiko-text-dark);
+  max-width: 460px;
+  width: 90%;
+  box-shadow: 0 10px 0 var(--ludiko-border-dark);
+}
+
+.modal-clip {
+  width: 105px;
+  height: 105px;
+  object-fit: contain;
+  margin-bottom: 10px;
+}
+
+#modal-title {
+  color: var(--ludiko-purple);
+  font-size: 1.8rem;
+  font-weight: 900;
+  margin-bottom: 10px;
+}
+
+#modal-desc {
+  color: #475569;
+  font-size: 1.08rem;
+  font-weight: 700;
+  margin-bottom: 22px;
+  line-height: 1.4;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+
+.modal-btn {
+  padding: 12px 22px;
+  border-radius: 30px;
+  border: 2px solid var(--ludiko-border-dark);
+  font-size: clamp(0.9rem, 1.3vw, 1.1rem);
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.modal-btn.btn-restart {
+  background: var(--ludiko-purple);
+  color: #fff;
+  box-shadow: 0 5px 0 var(--ludiko-purple-shadow);
+}
+
+.modal-btn.btn-home-link {
+  background: #ffb703;
+  color: var(--ludiko-text-dark);
+  box-shadow: 0 5px 0 #d48b00;
+}
+
+.modal-btn:hover {
+  transform: scale(1.05);
+}
+
+.hidden {
+  display: none !important;
+}
+
+@keyframes clipFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px) rotate(1.5deg); }
+}
+
+@media (max-height: 540px) {
+  #hud-bar {
+    height: 14vh;
+    padding: 1vh 2.5vw;
+  }
+  .hud-btn, .icon-btn, .hud-icon-btn {
+    width: 9vh;
+    height: 9vh;
+  }
+  .heart, .heart-icon, .heart-life {
+    width: 7.5vh;
+    height: 7.5vh;
+  }
+  #clip-anchor, #clip-stage, #clip-companion {
+    bottom: 1vh;
+    left: 1.5vw;
+    gap: 0.8vw;
+  }
+  #clip-body, #clip-character, #clip-avatar-wrapper {
+    width: 82px;
+    height: 96px;
+  }
+  #clip-bubble, #clip-dialogue-box, #clip-speech-bubble {
+    max-width: 52vw;
+    padding: 8px 12px;
+    margin-bottom: 0.8vh;
+  }
+  #clip-voice-text, #clip-speech, #clip-text {
+    font-size: 0.82rem;
+    line-height: 1.25;
+  }
+}
+
+@media (max-width: 600px) {
+  #hud-bar {
+    padding: 1vh 2vw;
+  }
+  .status-pill, .mission-pill, .case-counter {
+    font-size: 0.78rem;
+    padding: 4px 10px;
+  }
+  #clip-anchor, #clip-stage, #clip-companion {
+    left: 2vw;
+    right: 2vw;
+    bottom: 1vh;
+    max-width: 96vw;
+  }
+  #clip-body, #clip-character, #clip-avatar-wrapper {
+    width: 78px;
+    height: 92px;
+    flex-shrink: 0;
+  }
+  #clip-bubble, #clip-dialogue-box, #clip-speech-bubble {
+    max-width: calc(92vw - 86px);
+    padding: 8px 12px;
+    margin-bottom: 0.5vh;
+  }
+  #clip-voice-text, #clip-speech, #clip-text {
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+  .word-bubble, .gear-piece, .weight-token, .bio-molecule {
+    transform: scale(0.84);
+    transform-origin: center;
+  }
+  #decision-controls {
+    margin-bottom: 16vh;
+  }
+}
+
+#rotate-suggestion {
+  display: none;
+  position: fixed;
+  top: 11.5vh;
+  right: 2vw;
+  background: var(--ludiko-yellow-bg);
+  color: var(--ludiko-text-dark);
+  border: 2px solid var(--ludiko-border-dark);
+  padding: 4px 10px;
+  border-radius: 14px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  z-index: 45;
+  pointer-events: none;
+}
+
+@media (max-width: 480px) and (orientation: portrait) {
+  #rotate-suggestion {
+    display: block;
+  }
+}

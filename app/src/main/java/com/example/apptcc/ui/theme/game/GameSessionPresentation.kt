@@ -24,8 +24,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.apptcc.R
 import com.example.apptcc.ui.theme.Baloo2FontFamily
-import com.example.apptcc.ui.theme.BricolageGrotesqueFontFamily
-import com.example.apptcc.ui.theme.ComicNeeFontFamily
 import com.example.apptcc.ui.theme.GameClayButton
 import com.example.apptcc.ui.theme.GameColors
 
@@ -37,14 +35,14 @@ fun GameResultPanel(completed: Boolean, correct: Int, errors: Int, totalPoints: 
         Text(if (completed) "Uma aventura concluída!" else "Cada tentativa ensina!", color = GameColors.Ink,
             fontFamily = Baloo2FontFamily, fontSize = 32.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Text(if (completed) "Você fez novas descobertas. Vamos explorar mais?" else "Você pode voltar e descobrir mais no seu ritmo.",
-            color = GameColors.Muted, fontFamily = ComicNeeFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, textAlign = TextAlign.Center)
+            color = GameColors.Muted, fontFamily = Baloo2FontFamily, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, textAlign = TextAlign.Center)
         Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = Color.White) {
             Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(Icons.Rounded.CheckCircle, null, tint = GameColors.Green, modifier = Modifier.size(32.dp))
                     Column {
-                        Text("$correct acertos", color = GameColors.Ink, fontFamily = BricolageGrotesqueFontFamily, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                        Text("$errors tentativas para aprender", color = GameColors.Muted, fontFamily = ComicNeeFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        Text("$correct acertos", color = GameColors.Ink, fontFamily = Baloo2FontFamily, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+                        Text("$errors tentativas para aprender", color = GameColors.Muted, fontFamily = Baloo2FontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
                     }
                 }
                 HorizontalDivider(color = GameColors.LilacSurface)
@@ -53,9 +51,9 @@ fun GameResultPanel(completed: Boolean, correct: Int, errors: Int, totalPoints: 
                     Icon(Icons.Rounded.Star, null, tint = GameColors.Orange, modifier = Modifier.size(32.dp))
                     Column {
                         Text(if (totalPoints != null) "$totalPoints pontos acumulados" else "Guardando sua partida…",
-                            color = GameColors.Ink, fontFamily = BricolageGrotesqueFontFamily, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                            color = GameColors.Ink, fontFamily = Baloo2FontFamily, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         Text(if (totalPoints != null) "Conquistas salvas!" else "Sua partida pode ser reenviada quando houver conexão.",
-                            color = GameColors.Muted, fontFamily = ComicNeeFontFamily, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                            color = GameColors.Muted, fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Medium, fontSize = 14.sp)
                     }
                 }
             }
@@ -71,10 +69,10 @@ fun GamePausePanel(onResume: () -> Unit, onBack: () -> Unit) {
         Image(painterResource(R.drawable.aluno_icon), null, Modifier.height(130.dp).width(90.dp))
         Text("Sua aventura pode esperar.", color = GameColors.Ink, fontFamily = Baloo2FontFamily,
             fontSize = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        Text("Quando quiser, continuamos daqui.", color = GameColors.Muted, fontFamily = ComicNeeFontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, textAlign = TextAlign.Center)
+        Text("Quando quiser, continuamos daqui.", color = GameColors.Muted, fontFamily = Baloo2FontFamily, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, textAlign = TextAlign.Center)
         GameClayButton("Continuar jogando", onResume, showPlay = true)
         TextButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
-            Text("Voltar aos jogos", color = GameColors.AdultBlue, fontFamily = BricolageGrotesqueFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+            Text("Voltar aos jogos", color = GameColors.AdultBlue, fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)
         }
     }
 }

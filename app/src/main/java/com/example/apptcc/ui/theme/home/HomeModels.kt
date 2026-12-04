@@ -16,6 +16,8 @@ data class HomeUiState(
     val loading: Boolean = false,
     val error: String? = null,
     val editingAvatar: Boolean = false,
+    val pendingHighlightAchievementId: String? = null,
+    val pendingPreviewItemId: String? = null,
     val activeChild: GameChild? = null
 )
 

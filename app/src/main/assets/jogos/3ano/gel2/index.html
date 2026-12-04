@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ligue os Pares — 3º Ano</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../ludiko-theme.css">
+</head>
+<body>
+  <main id="game">
+
+    <header id="hud">
+      <div class="hud-left">
+        <button id="btn-home" class="icon-btn" aria-label="Voltar ao início">
+          <img src="assets/home.png" alt="Início">
+        </button>
+        <button id="btn-som" class="icon-btn" aria-label="Repetir a orientação falada">
+          <img src="assets/somicone.png" alt="Repetir som">
+        </button>
+        <div id="score" class="pill">
+          <img src="assets/estrela.png" alt="Estrela">
+          <span><span id="score-num">0</span> pts</span>
+        </div>
+      </div>
+      <div id="lives" aria-label="Vidas">
+        <img src="assets/vida.png" alt="Vida" class="heart">
+        <img src="assets/vida.png" alt="Vida" class="heart">
+        <img src="assets/vida.png" alt="Vida" class="heart">
+      </div>
+    </header>
+
+    <section id="stage">
+      <p id="progress">Rodada 1 de 5</p>
+      <h1 id="titulo">Animais e como se deslocam</h1>
+      <p id="dica">Toque em um item e depois no que combina com ele.</p>
+
+      <div id="tabuleiro">
+        <div class="coluna">
+          <p class="cab" id="cab-a"></p>
+          <div class="lista" id="col-a"></div>
+        </div>
+        <div class="coluna">
+          <p class="cab" id="cab-b"></p>
+          <div class="lista" id="col-b"></div>
+        </div>
+      </div>
+
+      <p id="feedback" aria-live="polite"></p>
+    </section>
+
+    <div id="overlay-start" class="overlay">
+      <div class="card">
+        <h2>Ligue os Pares</h2>
+        <p>Toque em um item e depois no que combina com ele.<br>
+           Cada erro tira uma vida. Você tem 3 vidas!</p>
+        <button id="btn-start" class="big-btn">Jogar</button>
+      </div>
+    </div>
+
+    <div id="overlay-end" class="overlay hidden">
+      <div class="card">
+        <h2 id="end-title"></h2>
+        <p id="end-text"></p>
+        <div id="end-stars"></div>
+        <button id="btn-restart" class="big-btn">Jogar de novo</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="../../game-runtime.js"></script>
+  <script src="../../game-session.js"></script>
+  <script src="gel2.js"></script>
+</body>
+</html>

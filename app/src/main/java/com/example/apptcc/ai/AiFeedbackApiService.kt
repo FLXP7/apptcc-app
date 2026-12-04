@@ -41,9 +41,10 @@ interface AiFeedbackApiService {
 }
 
 object AiFeedbackNetworkModule {
-    private const val CONNECT_TIMEOUT_SECONDS = 45L
-    private const val READ_TIMEOUT_SECONDS = 90L
-    private const val WRITE_TIMEOUT_SECONDS = 45L
+    private const val CONNECT_TIMEOUT_SECONDS = 15L
+    private const val READ_TIMEOUT_SECONDS = 25L
+    private const val WRITE_TIMEOUT_SECONDS = 15L
+    private const val CALL_TIMEOUT_SECONDS = 30L
 
     private val baseUrl: String =
         BuildConfig.LUDIKO_API_URL.trimEnd('/') + "/"
@@ -62,6 +63,7 @@ object AiFeedbackNetworkModule {
             .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .writeTimeout(WRITE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+            .callTimeout(CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
             .build()
     }

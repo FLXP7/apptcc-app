@@ -11,7 +11,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -25,29 +24,28 @@ import androidx.compose.ui.unit.sp
 fun ChangePasswordScreen(onBackClick: () -> Unit) {
     val context = LocalContext.current
 
-    // Estados para armazenar as senhas
     var oldPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
 
-    // Estados para alternar a visibilidade de cada campo de senha
     var oldPasswordVisible by remember { mutableStateOf(false) }
     var newPasswordVisible by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
 
     var errorMessage by remember { mutableStateOf("") }
 
-    val azulBorda = Color(0xFFBBDBE8)
-    val azulBotao = Color(0xFFBBDBE8)
-
     Scaffold(
+        containerColor = LudikoSurface,
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = LudikoSurface, titleContentColor = LudikoInkPrimary),
                 title = {
                     Text(
                         text = "Redefinição de senha",
+                        fontFamily = Baloo2FontFamily,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
+                        color = LudikoInkPrimary,
                         modifier = Modifier.padding(top = 16.dp)
                     )
                 },
@@ -59,7 +57,7 @@ fun ChangePasswordScreen(onBackClick: () -> Unit) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Voltar",
-                            tint = lightGray
+                            tint = LudikoInkSecondary
                         )
                     }
                 }
@@ -74,15 +72,13 @@ fun ChangePasswordScreen(onBackClick: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-
-            // Campo para digitar a senha antiga
             OutlinedTextField(
                 value = oldPassword,
                 onValueChange = {
                     oldPassword = it
                     if (errorMessage.isNotEmpty()) errorMessage = ""
                 },
-                placeholder = { Text("Senha antiga", color = lightGray) },
+                placeholder = { Text("Senha antiga", fontFamily = Baloo2FontFamily, color = lightGray) },
                 singleLine = true,
                 visualTransformation = if (oldPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
@@ -95,23 +91,24 @@ fun ChangePasswordScreen(onBackClick: () -> Unit) {
                 },
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = AzulPricipal,
-                    unfocusedBorderColor = AzulSecundario,
-                    cursorColor = AzulPricipal
+                    focusedContainerColor = LudikoInputSurface,
+                    unfocusedContainerColor = LudikoInputSurface,
+                    focusedBorderColor = LudikoTealPrimary,
+                    unfocusedBorderColor = LudikoTealBorder,
+                    cursorColor = LudikoTealPrimary
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 24.dp)
             )
 
-            // Campo para digitar a nova senha
             OutlinedTextField(
                 value = newPassword,
                 onValueChange = {
                     newPassword = it
                     if (errorMessage.isNotEmpty()) errorMessage = ""
                 },
-                placeholder = { Text("Nova senha", color = lightGray) },
+                placeholder = { Text("Nova senha", fontFamily = Baloo2FontFamily, color = lightGray) },
                 singleLine = true,
                 visualTransformation = if (newPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
@@ -124,23 +121,24 @@ fun ChangePasswordScreen(onBackClick: () -> Unit) {
                 },
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = AzulPricipal,
-                    unfocusedBorderColor = AzulSecundario,
-                    cursorColor = AzulPricipal
+                    focusedContainerColor = LudikoInputSurface,
+                    unfocusedContainerColor = LudikoInputSurface,
+                    focusedBorderColor = LudikoTealPrimary,
+                    unfocusedBorderColor = LudikoTealBorder,
+                    cursorColor = LudikoTealPrimary
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 24.dp)
             )
 
-            // Campo para confirmar a nova senha informada
             OutlinedTextField(
                 value = confirmPassword,
                 onValueChange = {
                     confirmPassword = it
                     if (errorMessage.isNotEmpty()) errorMessage = ""
                 },
-                placeholder = { Text("Confirme a nova senha", color = lightGray) },
+                placeholder = { Text("Confirme a nova senha", fontFamily = Baloo2FontFamily, color = lightGray) },
                 singleLine = true,
                 visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
@@ -153,20 +151,22 @@ fun ChangePasswordScreen(onBackClick: () -> Unit) {
                 },
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = AzulPricipal,
-                    unfocusedBorderColor = AzulSecundario,
-                    cursorColor = AzulPricipal
+                    focusedContainerColor = LudikoInputSurface,
+                    unfocusedContainerColor = LudikoInputSurface,
+                    focusedBorderColor = LudikoTealPrimary,
+                    unfocusedBorderColor = LudikoTealBorder,
+                    cursorColor = LudikoTealPrimary
                 ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 16.dp)
             )
 
-            // Mensagem de validação de erro em tempo real
             if (errorMessage.isNotEmpty()) {
                 Text(
                     text = errorMessage,
-                    color = Color.Red,
+                    color = LudikoError,
+                    fontFamily = Baloo2FontFamily,
                     fontSize = 14.sp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
@@ -177,7 +177,6 @@ fun ChangePasswordScreen(onBackClick: () -> Unit) {
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
-            // Ação de confirmação e validação dos requisitos da senha
             Button(
                 onClick = {
                     val passwordRegex = "^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[@#$%^&+=!*()_+\\-=\\[\\]{};':\",.<>/?]).{8,}$".toRegex()
@@ -199,7 +198,7 @@ fun ChangePasswordScreen(onBackClick: () -> Unit) {
                         }
                     }
                 },
-                colors = ButtonDefaults.buttonColors(containerColor = AzulPricipal),
+                colors = ButtonDefaults.buttonColors(containerColor = AzulPricipal, contentColor = LudikoInkPrimary),
                 shape = RoundedCornerShape(28.dp),
                 modifier = Modifier
                     .width(220.dp)
@@ -208,8 +207,9 @@ fun ChangePasswordScreen(onBackClick: () -> Unit) {
             ) {
                 Text(
                     text = "Confirmar",
+                    fontFamily = Baloo2FontFamily,
                     fontSize = 20.sp,
-                    color = Gray,
+                    color = LudikoInkPrimary,
                     fontWeight = FontWeight.Bold
                 )
             }

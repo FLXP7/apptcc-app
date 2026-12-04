@@ -1,7 +1,7 @@
 package com.example.apptcc.ui.theme
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,33 +16,50 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.style.TextAlign
-import com.example.apptcc.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.*
-import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.apptcc.R
 
 val AccountColors = lightColorScheme(
-    primary = IdentidadeRoxo, onPrimary = Color.White,
-    primaryContainer = IdentidadeAzulSuave, onPrimaryContainer = Color(0xFF1E293B),
-    secondary = IdentidadeAzul, secondaryContainer = IdentidadeRoxoSuave,
-    tertiary = IdentidadeVerde, tertiaryContainer = IdentidadeVerdeSuave,
-    background = White, surface = White,
-    onSurface = Color(0xFF1E293B), onSurfaceVariant = Gray,
-    outline = IdentidadeAzul, outlineVariant = AzulSecundario, error = Color(0xFFDC2626)
+    primary = LudikoLilacPrimary,
+    onPrimary = LudikoSurface,
+    primaryContainer = LudikoLilacSoft,
+    onPrimaryContainer = LudikoInkPrimary,
+    secondary = LudikoTealPrimary,
+    onSecondary = LudikoSurface,
+    secondaryContainer = LudikoTealSoft,
+    onSecondaryContainer = LudikoTealInk,
+    tertiary = LudikoGreenStrong,
+    onTertiary = LudikoSurface,
+    tertiaryContainer = LudikoGreenSoft,
+    onTertiaryContainer = LudikoGreenDeep,
+    background = LudikoSurface,
+    onBackground = LudikoInkPrimary,
+    surface = LudikoSurface,
+    onSurface = LudikoInkPrimary,
+    surfaceVariant = LudikoTealSurface,
+    onSurfaceVariant = LudikoInkSecondary,
+    outline = LudikoTealBorder,
+    outlineVariant = LudikoTealBorderSoft,
+    error = LudikoError,
+    onError = LudikoSurface,
+    errorContainer = LudikoErrorBg,
+    onErrorContainer = LudikoErrorDeep
 )
 
 @Composable
 fun AccountLayout(title: String, subtitle: String, onBack: (() -> Unit)?, step: Int? = null,
                   busy: Boolean = false, compactHeader: Boolean = false, banner: Int? = null,
-                  panelColor: Color = Color.White, headerColor: Color = Color.White,
+                  panelColor: Color = LudikoSurface, headerColor: Color = LudikoSurface,
                   content: @Composable ColumnScope.() -> Unit) {
     MaterialTheme(colorScheme = AccountColors, typography = Typography) {
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
@@ -51,7 +68,7 @@ fun AccountLayout(title: String, subtitle: String, onBack: (() -> Unit)?, step: 
             Row(Modifier.fillMaxWidth().background(headerColor, RoundedCornerShape(18.dp)), verticalAlignment = Alignment.CenterVertically) {
                 if (onBack != null) IconButton(onClick = onBack, enabled = !busy) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Voltar", tint = MaterialTheme.colorScheme.onSurface) }
                 if (compactHeader) {
-                    Text(title, Modifier.weight(1f), textAlign = TextAlign.Center, fontFamily = BricolageGrotesqueFontFamily, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                    Text(title, Modifier.weight(1f), textAlign = TextAlign.Center, fontFamily = Baloo2FontFamily, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     if (onBack != null) Spacer(Modifier.width(48.dp))
                 } else {
                     Image(painterResource(R.drawable.titulo), "Ludiko", Modifier.weight(1f).height(90.dp), contentScale = ContentScale.Fit)
@@ -65,13 +82,13 @@ fun AccountLayout(title: String, subtitle: String, onBack: (() -> Unit)?, step: 
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Box(Modifier.fillMaxWidth().height(5.dp).background(
                             when {
-                                completedStep -> IdentidadeVerde
-                                currentStep -> IdentidadeRoxo
-                                else -> Color(0xFFE2E8F0)
+                                completedStep -> LudikoGreenStrong
+                                currentStep -> LudikoLilacPrimary
+                                else -> LudikoTealBorderSoft
                             }, RoundedCornerShape(3.dp)))
-                        Text(label, fontFamily = BricolageGrotesqueFontFamily, fontSize = 11.sp,
-                            color = if (currentStep) IdentidadeRoxoForte else if (completedStep) IdentidadeVerdeForte else MaterialTheme.colorScheme.onSurfaceVariant,
-                            fontWeight = if (currentStep || completedStep) FontWeight.Bold else FontWeight.Normal)
+                        Text(label, fontFamily = Baloo2FontFamily, fontSize = 11.sp,
+                            color = if (currentStep) LudikoLilacDeep else if (completedStep) LudikoGreenDeep else MaterialTheme.colorScheme.onSurfaceVariant,
+                            fontWeight = if (currentStep || completedStep) FontWeight.Bold else FontWeight.Medium)
                     }
                 }
             }
@@ -80,8 +97,8 @@ fun AccountLayout(title: String, subtitle: String, onBack: (() -> Unit)?, step: 
                 if (!compactHeader) Text(title, fontFamily = Baloo2FontFamily, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
-            Surface(shape = RoundedCornerShape(if (panelColor == Color.White) 0.dp else 24.dp), color = panelColor) {
-                Column(Modifier.fillMaxWidth().padding(if (panelColor == Color.White) 4.dp else 18.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
+            Surface(shape = RoundedCornerShape(if (panelColor == LudikoSurface) 0.dp else 24.dp), color = panelColor) {
+                Column(Modifier.fillMaxWidth().padding(if (panelColor == LudikoSurface) 4.dp else 18.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
             }
             Text("Uma conta do responsável. Um espaço para cada criança.", style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 12.dp))
@@ -96,22 +113,25 @@ fun AccountField(value: String, onChange: (String) -> Unit, label: String, error
                  transformation: VisualTransformation = VisualTransformation.None, onDone: () -> Unit = {}) {
     var visible by remember { mutableStateOf(false) }
     val focus = LocalFocusManager.current
-    OutlinedTextField(value = value, onValueChange = onChange, label = { Text(label, fontFamily = BricolageGrotesqueFontFamily) },
+    OutlinedTextField(value = value, onValueChange = onChange, label = { Text(label, fontFamily = Baloo2FontFamily) },
         modifier = Modifier.fillMaxWidth(), singleLine = true, enabled = enabled,
         shape = RoundedCornerShape(16.dp), isError = error != null,
         colors = OutlinedTextFieldDefaults.colors(
-            unfocusedBorderColor = Color(0xFFBFDBFE),
-            focusedBorderColor = IdentidadeAzul,
-            focusedLabelColor = IdentidadeAzulForte,
-            unfocusedLabelColor = Gray
+            focusedContainerColor = LudikoInputSurface,
+            unfocusedContainerColor = LudikoInputSurface,
+            unfocusedBorderColor = LudikoTealBorder,
+            focusedBorderColor = LudikoTealPrimary,
+            focusedLabelColor = LudikoTealDeep,
+            unfocusedLabelColor = LudikoInkSecondary,
+            cursorColor = LudikoTealPrimary
         ),
-        supportingText = if (error != null || hint != null) {{ Text(error ?: hint.orEmpty(), fontFamily = BricolageGrotesqueFontFamily) }} else null,
+        supportingText = if (error != null || hint != null) {{ Text(error ?: hint.orEmpty(), fontFamily = Baloo2FontFamily) }} else null,
         keyboardOptions = KeyboardOptions(keyboardType = if (password) KeyboardType.Password else type,
             imeAction = if (last) ImeAction.Done else ImeAction.Next),
         keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }, onDone = { focus.clearFocus(); onDone() }),
         visualTransformation = if (password && !visible) PasswordVisualTransformation() else transformation,
         trailingIcon = if (password) {{ IconButton(onClick = { visible = !visible }) {
-            Icon(if (visible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (visible) "Ocultar senha" else "Mostrar senha", tint = IdentidadeAzul)
+            Icon(if (visible) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility, if (visible) "Ocultar senha" else "Mostrar senha", tint = LudikoTealPrimary)
         } }} else null)
 }
 
@@ -119,11 +139,11 @@ fun AccountField(value: String, onChange: (String) -> Unit, label: String, error
 fun AccountAction(label: String, busy: Boolean = false, onClick: () -> Unit) {
     val focus = LocalFocusManager.current
     Button(onClick = { focus.clearFocus(); onClick() }, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(24.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = IdentidadeLaranja, contentColor = Color.White,
-            disabledContainerColor = IdentidadeLaranjaSuave, disabledContentColor = Gray),
+        colors = ButtonDefaults.buttonColors(containerColor = LudikoOrange, contentColor = LudikoInkPrimary,
+            disabledContainerColor = LudikoDisabledSurface, disabledContentColor = LudikoInkSecondary),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp, pressedElevation = 1.dp)) {
-        if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
-        else Text(label, fontFamily = BricolageGrotesqueFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+        if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = LudikoInkPrimary, strokeWidth = 2.dp)
+        else Text(label, fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)
     }
 }
 
@@ -132,15 +152,15 @@ fun RoundedActionButton(onClick: () -> Unit, modifier: Modifier = Modifier.fillM
                         enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
     Button(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 48.dp),
         shape = RoundedCornerShape(24.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = IdentidadeRoxoSuave, contentColor = IdentidadeRoxoForte,
-            disabledContainerColor = Color(0xFFF1F5F9), disabledContentColor = lightGray),
+        colors = ButtonDefaults.buttonColors(containerColor = LudikoLilacSoft, contentColor = LudikoLilacDeep,
+            disabledContainerColor = LudikoDisabledSurface, disabledContentColor = LudikoInkMuted),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp), content = content)
 }
 
 @Composable
 fun AccountError(message: String?) {
     if (message != null) Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(16.dp)) {
-        Text(message, modifier = Modifier.fillMaxWidth().padding(14.dp), color = MaterialTheme.colorScheme.onErrorContainer, fontFamily = BricolageGrotesqueFontFamily)
+        Text(message, modifier = Modifier.fillMaxWidth().padding(14.dp), color = MaterialTheme.colorScheme.onErrorContainer, fontFamily = Baloo2FontFamily)
     }
 }
 

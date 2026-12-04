@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Radar de Caça aos Dados — 5º Ano</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../ludiko-theme.css">
+</head>
+<body>
+  <div id="game-viewport">
+
+    <header id="hud-bar">
+      <div class="hud-left">
+        <button id="btn-home" class="hud-btn" title="Reiniciar Radar">
+          <img src="image/home.png" alt="Home">
+        </button>
+        <button id="btn-sound" class="hud-btn" title="Ouvir o Clip novamente">
+          <img src="image/sound.png" alt="Som">
+        </button>
+      </div>
+
+      <div class="hud-center">
+        <div class="status-pill">Setor <span id="stage-num">1</span>/4 | Dados: <strong id="score-val">0</strong> pts</div>
+      </div>
+
+      <div id="lives-panel">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 1">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 2">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 3">
+      </div>
+    </header>
+
+
+    <main id="sonar-deck">
+      <div class="mission-banner" id="radar-mission">RADAR 1: Pilote a sonda até o ponto exato do gráfico!</div>
+
+      <div class="canvas-wrapper">
+        <canvas id="chart-radar-canvas"></canvas>
+      </div>
+
+
+      <div id="sonar-controls">
+        <div class="axis-slider-box">
+          <label for="axis-x">EIXO HORIZONTAL (Hora/Dia): <strong id="val-x">1</strong></label>
+          <input type="range" id="axis-x" min="0" max="5" step="1" value="0">
+        </div>
+
+        <div class="axis-slider-box">
+          <label for="axis-y">EIXO VERTICAL (Medida): <strong id="val-y">10</strong></label>
+          <input type="range" id="axis-y" min="0" max="60" step="5" value="10">
+        </div>
+
+        <button id="btn-ping-sonar" class="primary-btn">📡 Disparar Sonar</button>
+      </div>
+    </main>
+
+
+    <aside id="clip-anchor">
+      <div id="clip-body" title="Clique no Clip para repetir a coordenada!">
+        <img src="image/logo.png" id="clip-img" alt="Clip">
+      </div>
+      <div id="clip-bubble">
+        <p id="clip-voice-text">Mova os controles dos eixos horizontal e vertical (ou clique direto no gráfico) para posicionar a mira da sonda e dispare o sonar!</p>
+      </div>
+    </aside>
+
+
+    <div id="end-overlay" class="hidden">
+      <div class="modal-card">
+        <img src="image/logo.png" class="modal-clip" alt="Clip">
+        <h2 id="modal-title">Navegador de Dados!</h2>
+        <p id="modal-desc"></p>
+        <div class="modal-actions">
+          <button id="btn-popup-restart" class="modal-btn btn-restart">🔄 Reiniciar Jogo</button>
+          <button id="btn-popup-home" class="modal-btn btn-home-link">🏠 Tela Inicial</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../game-runtime.js"></script>
+  <script src="../../game-session.js"></script>
+  <script src="gm3.js"></script>
+</body>
+</html>

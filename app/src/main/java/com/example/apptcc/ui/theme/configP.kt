@@ -28,8 +28,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.apptcc.ui.theme.AzulPricipal
 import com.example.apptcc.ui.theme.AzulTexto
+import com.example.apptcc.ui.theme.Baloo2FontFamily
 import com.example.apptcc.ui.theme.Black
 import com.example.apptcc.ui.theme.Gray
+import com.example.apptcc.ui.theme.LudikoTealInk
 import com.example.apptcc.ui.theme.Red
 import com.example.apptcc.ui.theme.White
 import com.example.apptcc.ui.theme.lightGray
@@ -46,17 +48,15 @@ fun ConfigPScreen(
     onLogoutClick: () -> Unit,
     onDeleteAccountClick: () -> Unit
 ) {
-    // Controladores visuais para as caixas de diálogo de aviso
     var showChangeAccountDialog by remember { mutableStateOf(false) }
     var showLogoutDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
 
-    // Diálogo de confirmação para alternar de conta
     if (showChangeAccountDialog) {
         AlertDialog(
             onDismissRequest = { showChangeAccountDialog = false },
-            title = { Text(text = "Mudar de conta", fontWeight = FontWeight.Bold) },
-            text = { Text(text = "Tem certeza de que deseja alternar para o perfil de criança?") },
+            title = { Text(text = "Mudar de conta", fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold) },
+            text = { Text(text = "Tem certeza de que deseja alternar para o perfil de criança?", fontFamily = Baloo2FontFamily) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -64,23 +64,22 @@ fun ConfigPScreen(
                         onChangeToChildAccountClick()
                     }
                 ) {
-                    Text(text = "Confirmar", fontWeight = FontWeight.Bold, color = Red)
+                    Text(text = "Confirmar", fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold, color = Red)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showChangeAccountDialog = false }) {
-                    Text(text = "Cancelar", color = lightGray)
+                    Text(text = "Cancelar", fontFamily = Baloo2FontFamily, color = lightGray)
                 }
             }
         )
     }
 
-    // Diálogo de confirmação para sair do perfil atual
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            title = { Text(text = "Sair da conta", fontWeight = FontWeight.Bold) },
-            text = { Text(text = "Deseja realmente desconectar e sair da conta do responsável?") },
+            title = { Text(text = "Sair da conta", fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold) },
+            text = { Text(text = "Deseja realmente desconectar e sair da conta do responsável?", fontFamily = Baloo2FontFamily) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -88,23 +87,22 @@ fun ConfigPScreen(
                         onLogoutClick()
                     }
                 ) {
-                    Text(text = "Sair", fontWeight = FontWeight.Bold, color = Red)
+                    Text(text = "Sair", fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold, color = Red)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showLogoutDialog = false }) {
-                    Text(text = "Cancelar", color = lightGray)
+                    Text(text = "Cancelar", fontFamily = Baloo2FontFamily, color = lightGray)
                 }
             }
         )
     }
 
-    // Diálogo crítico de aviso antes de apagar os dados do utilizador
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text(text = "Excluir conta", fontWeight = FontWeight.Bold) },
-            text = { Text(text = "Esta ação é irreversível e removerá permanentemente todos os dados associados. Tem certeza?") },
+            title = { Text(text = "Excluir conta", fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold) },
+            text = { Text(text = "Esta ação é irreversível e removerá permanentemente todos os dados associados. Tem certeza?", fontFamily = Baloo2FontFamily) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -112,12 +110,12 @@ fun ConfigPScreen(
                         onDeleteAccountClick()
                     }
                 ) {
-                    Text(text = "Excluir permanentemente", fontWeight = FontWeight.Bold, color = Red)
+                    Text(text = "Excluir permanentemente", fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold, color = Red)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
-                    Text(text = "Cancelar", color = Gray)
+                    Text(text = "Cancelar", fontFamily = Baloo2FontFamily, color = Gray)
                 }
             }
         )
@@ -129,6 +127,7 @@ fun ConfigPScreen(
                 title = {
                     Text(
                         text = "Configurações",
+                        fontFamily = Baloo2FontFamily,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
                         color = Black
@@ -139,7 +138,7 @@ fun ConfigPScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Voltar",
-                            tint = lightGray
+                            tint = Gray
                         )
                     }
                 },
@@ -159,7 +158,6 @@ fun ConfigPScreen(
         ) {
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Imagem ilustrativa de cabeçalho voltada para os responsáveis
             Image(
                 painter = painterResource(id = com.example.apptcc.R.drawable.avisopais),
                 contentDescription = "Aviso para os pais",
@@ -172,7 +170,6 @@ fun ConfigPScreen(
 
             Spacer(modifier = Modifier.weight(1f))
 
-            // Painel central que agrupa a lista de opções de ajustes
             Card(
                 shape = RoundedCornerShape(24.dp),
                 colors = CardDefaults.cardColors(
@@ -208,7 +205,7 @@ fun ConfigPScreen(
                     )
                     ConfigItem(
                         icon = Icons.Default.QuestionAnswer,
-                        title = "Fale connosco", // Nota: mantido termo local "connosco" conforme solicitado nas regras de idioma
+                        title = "Fale connosco",
                         onClick = onContactUsClick,
                         showDivider = false
                     )
@@ -217,7 +214,6 @@ fun ConfigPScreen(
 
             Spacer(modifier = Modifier.weight(1.3f))
 
-            // Opções finais localizadas na parte inferior do ecrã
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -225,7 +221,6 @@ fun ConfigPScreen(
                 horizontalAlignment = Alignment.Start,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                // Linha clicável para sair do sistema
                 Row(
                     modifier = Modifier
                         .clickable { showLogoutDialog = true }
@@ -241,13 +236,13 @@ fun ConfigPScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = "Sair da conta",
+                        fontFamily = Baloo2FontFamily,
                         color = lightGray,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Medium
                     )
                 }
 
-                // Linha clicável para eliminar a conta
                 Row(
                     modifier = Modifier
                         .clickable { showDeleteDialog = true }
@@ -257,15 +252,16 @@ fun ConfigPScreen(
                     Icon(
                         imageVector = Icons.Default.Delete,
                         contentDescription = null,
-                        tint = Color(0xFFE57373),
+                        tint = Red,
                         modifier = Modifier.size(22.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
                     Text(
                         text = "Excluir conta",
-                        color = Color(0xFFE57373),
+                        fontFamily = Baloo2FontFamily,
+                        color = Red,
                         fontSize = 18.sp,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
@@ -273,7 +269,6 @@ fun ConfigPScreen(
     }
 }
 
-// Estrutura padrão para cada linha clicável do menu de configurações
 @Composable
 fun ConfigItem(
     icon: ImageVector,
@@ -303,15 +298,17 @@ fun ConfigItem(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = title,
+                    fontFamily = Baloo2FontFamily,
                     fontSize = 16.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Gray
+                    fontWeight = FontWeight.Bold,
+                    color = Black
                 )
                 if (subtitle != null) {
                     Text(
                         text = subtitle,
+                        fontFamily = Baloo2FontFamily,
                         fontSize = 12.sp,
-                        color = lightGray
+                        color = LudikoTealInk
                     )
                 }
             }
@@ -321,7 +318,6 @@ fun ConfigItem(
                 tint = AzulTexto
             )
         }
-        // Aplica uma linha divisória discreta se solicitado
         if (showDivider) {
             HorizontalDivider(
                 modifier = Modifier.padding(horizontal = 16.dp),

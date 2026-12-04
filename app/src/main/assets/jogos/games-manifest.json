@@ -167,6 +167,66 @@
       "rota_web": "2ano/missao-2/index.html"
     },
     {
+      "slug": "3ano-gel1",
+      "titulo": "Quiz de Conhecimentos",
+      "emoji": "🌍",
+      "categoria_slug": "gerais",
+      "pontos_por_acerto": 10,
+      "ordem": 1,
+      "ano_escolar": "3ano",
+      "rota_web": "3ano/gel1/index.html"
+    },
+    {
+      "slug": "3ano-gel2",
+      "titulo": "Ligue os Pares",
+      "emoji": "🔗",
+      "categoria_slug": "gerais",
+      "pontos_por_acerto": 10,
+      "ordem": 2,
+      "ano_escolar": "3ano",
+      "rota_web": "3ano/gel2/index.html"
+    },
+    {
+      "slug": "3ano-gel3",
+      "titulo": "Jogo da Memória",
+      "emoji": "🧠",
+      "categoria_slug": "gerais",
+      "pontos_por_acerto": 10,
+      "ordem": 3,
+      "ano_escolar": "3ano",
+      "rota_web": "3ano/gel3/index.html"
+    },
+    {
+      "slug": "3ano-mat1",
+      "titulo": "Desafio das Operações",
+      "emoji": "➕",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 10,
+      "ordem": 1,
+      "ano_escolar": "3ano",
+      "rota_web": "3ano/mat1/index.html"
+    },
+    {
+      "slug": "3ano-mat2",
+      "titulo": "Ordem dos Números",
+      "emoji": "🔢",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 10,
+      "ordem": 2,
+      "ano_escolar": "3ano",
+      "rota_web": "3ano/mat2/index.html"
+    },
+    {
+      "slug": "3ano-mat3",
+      "titulo": "Partes Iguais",
+      "emoji": "⭐",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 10,
+      "ordem": 3,
+      "ano_escolar": "3ano",
+      "rota_web": "3ano/mat3/index.html"
+    },
+    {
       "slug": "3ano-missao-3",
       "titulo": "Expedição das Tabuadas",
       "emoji": "🧭",
@@ -178,74 +238,122 @@
       "rota_web": "3ano/missao-3/index.html"
     },
     {
-      "slug": "4ano-gc1",
-      "titulo": "A Bússola do Explorador Solar",
-      "categoria_slug": "gerais",
+      "slug": "3ano-port1",
+      "titulo": "Caça-Palavras",
+      "emoji": "🔎",
+      "categoria_slug": "portugues",
+      "pontos_por_acerto": 10,
+      "ordem": 1,
+      "ano_escolar": "3ano",
+      "rota_web": "3ano/port1/index.html"
+    },
+    {
+      "slug": "3ano-port2",
+      "titulo": "Monte a Frase",
+      "emoji": "📝",
+      "categoria_slug": "portugues",
       "pontos_por_acerto": 10,
       "ordem": 2,
+      "ano_escolar": "3ano",
+      "rota_web": "3ano/port2/index.html"
+    },
+    {
+      "slug": "3ano-port3",
+      "titulo": "Estoure os Balões",
+      "emoji": "🎈",
+      "categoria_slug": "portugues",
+      "pontos_por_acerto": 10,
+      "ordem": 3,
+      "ano_escolar": "3ano",
+      "rota_web": "3ano/port3/index.html"
+    },
+    {
+      "slug": "4ano-gc1",
+      "titulo": "Laboratório Vivo do Clip",
+      "emoji": "🔬",
+      "categoria_slug": "gerais",
+      "pontos_por_acerto": 10,
+      "ordem": 1,
       "ano_escolar": "4ano",
       "rota_web": "4ano/gc1/index.html"
     },
     {
       "slug": "4ano-gc2",
-      "titulo": "A Teia do Equilíbrio Ecológico",
+      "titulo": "Túnel da Memória e Migrações",
+      "emoji": "🏛️",
       "categoria_slug": "gerais",
       "pontos_por_acerto": 10,
-      "ordem": 3,
+      "ordem": 2,
       "ano_escolar": "4ano",
       "rota_web": "4ano/gc2/index.html"
     },
     {
       "slug": "4ano-gc3",
-      "titulo": "A Caravana do Tempo",
+      "titulo": "Bússola Campo e Cidade",
+      "emoji": "🧭",
       "categoria_slug": "gerais",
       "pontos_por_acerto": 10,
-      "ordem": 4,
+      "ordem": 3,
       "ano_escolar": "4ano",
       "rota_web": "4ano/gc3/index.html"
     },
     {
       "slug": "4ano-gl1",
-      "titulo": "O Caldeirão dos Alquimistas",
+      "titulo": "Oficina das Letras Gêmeas",
+      "emoji": "🔤",
       "categoria_slug": "portugues",
       "pontos_por_acerto": 10,
-      "ordem": 2,
+      "ordem": 1,
       "ano_escolar": "4ano",
       "rota_web": "4ano/gl1/index.html"
     },
     {
       "slug": "4ano-gl2",
-      "titulo": "O Detector de Notícias Cósmicas",
+      "titulo": "Fábrica de Diálogos do Clip",
+      "emoji": "💬",
       "categoria_slug": "portugues",
       "pontos_por_acerto": 10,
-      "ordem": 3,
+      "ordem": 2,
       "ano_escolar": "4ano",
       "rota_web": "4ano/gl2/index.html"
     },
     {
       "slug": "4ano-gl3",
-      "titulo": "O Palco de Luz e Sombras",
+      "titulo": "Cápsula do Tempo Verbal e Coletivos",
+      "emoji": "⏳",
       "categoria_slug": "portugues",
       "pontos_por_acerto": 10,
-      "ordem": 4,
+      "ordem": 3,
       "ano_escolar": "4ano",
       "rota_web": "4ano/gl3/index.html"
     },
     {
-      "slug": "4ano-gm2",
-      "titulo": "Laboratório de Frações e Medidas - 4º Ano",
+      "slug": "4ano-gm1",
+      "titulo": "Feirinha das Frações e Moedas",
+      "emoji": "🪙",
       "categoria_slug": "matematica",
       "pontos_por_acerto": 10,
-      "ordem": 3,
+      "ordem": 1,
+      "ano_escolar": "4ano",
+      "rota_web": "4ano/gm1/index.html"
+    },
+    {
+      "slug": "4ano-gm2",
+      "titulo": "Construtor de Cercas na Malha",
+      "emoji": "📐",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 10,
+      "ordem": 2,
       "ano_escolar": "4ano",
       "rota_web": "4ano/gm2/index.html"
     },
     {
       "slug": "4ano-gm3",
-      "titulo": "Desafio Geométrico - 4º Ano",
+      "titulo": "Mapa do Tesouro em Colunas",
+      "emoji": "🗺️",
       "categoria_slug": "matematica",
       "pontos_por_acerto": 10,
-      "ordem": 4,
+      "ordem": 3,
       "ano_escolar": "4ano",
       "rota_web": "4ano/gm3/index.html"
     },
@@ -259,6 +367,96 @@
       "ordem": 10,
       "ano_escolar": "4ano",
       "rota_web": "4ano/missao-4/index.html"
+    },
+    {
+      "slug": "5ano-gc1",
+      "titulo": "Bioquímica em Colapso",
+      "emoji": "🧬",
+      "categoria_slug": "gerais",
+      "pontos_por_acerto": 10,
+      "ordem": 1,
+      "ano_escolar": "5ano",
+      "rota_web": "5ano/gc1/index.html"
+    },
+    {
+      "slug": "5ano-gc2",
+      "titulo": "Vozes da Encruzilhada",
+      "emoji": "📜",
+      "categoria_slug": "gerais",
+      "pontos_por_acerto": 10,
+      "ordem": 2,
+      "ano_escolar": "5ano",
+      "rota_web": "5ano/gc2/index.html"
+    },
+    {
+      "slug": "5ano-gc3",
+      "titulo": "Terraform Brasil",
+      "emoji": "🌎",
+      "categoria_slug": "gerais",
+      "pontos_por_acerto": 10,
+      "ordem": 3,
+      "ano_escolar": "5ano",
+      "rota_web": "5ano/gc3/index.html"
+    },
+    {
+      "slug": "5ano-gl1",
+      "titulo": "O Rasgo Estelar da Notícia",
+      "emoji": "✨",
+      "categoria_slug": "portugues",
+      "pontos_por_acerto": 10,
+      "ordem": 1,
+      "ano_escolar": "5ano",
+      "rota_web": "5ano/gl1/index.html"
+    },
+    {
+      "slug": "5ano-gl2",
+      "titulo": "Engenharia Sintática com o Clip",
+      "emoji": "⚙️",
+      "categoria_slug": "portugues",
+      "pontos_por_acerto": 10,
+      "ordem": 2,
+      "ano_escolar": "5ano",
+      "rota_web": "5ano/gl2/index.html"
+    },
+    {
+      "slug": "5ano-gl3",
+      "titulo": "Operação Fita Corrompida",
+      "emoji": "📼",
+      "categoria_slug": "portugues",
+      "pontos_por_acerto": 10,
+      "ordem": 3,
+      "ano_escolar": "5ano",
+      "rota_web": "5ano/gl3/index.html"
+    },
+    {
+      "slug": "5ano-gm1",
+      "titulo": "Mercado Flutuante com o Clip",
+      "emoji": "⚖️",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 10,
+      "ordem": 1,
+      "ano_escolar": "5ano",
+      "rota_web": "5ano/gm1/index.html"
+    },
+    {
+      "slug": "5ano-gm2",
+      "titulo": "Arquiteto da Malha Viva",
+      "emoji": "🏗️",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 10,
+      "ordem": 2,
+      "ano_escolar": "5ano",
+      "rota_web": "5ano/gm2/index.html"
+    },
+    {
+      "slug": "5ano-gm3",
+      "titulo": "Radar de Caça aos Dados",
+      "emoji": "📡",
+      "categoria_slug": "matematica",
+      "pontos_por_acerto": 10,
+      "ordem": 3,
+      "ano_escolar": "5ano",
+      "rota_web": "5ano/gm3/index.html"
     },
     {
       "slug": "5ano-missao-5",

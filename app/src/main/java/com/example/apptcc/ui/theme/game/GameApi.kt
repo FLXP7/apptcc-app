@@ -2,19 +2,32 @@ package com.example.apptcc.ui.game
 
 import android.content.Context
 import com.example.apptcc.BuildConfig
+import com.example.apptcc.avatar.AvatarCategory
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.util.concurrent.atomic.AtomicBoolean
 
-data class GameChild(val id: String, val name: String, val score: Int, val schoolYear: String, val avatar: ChildAvatar = ChildAvatar())
+data class GameChild(
+    val id: String,
+    val name: String,
+    val score: Int,
+    val schoolYear: String,
+    val avatar: ChildAvatar = ChildAvatar(),
+    val equippedAvatarItems: Map<AvatarCategory, String> = emptyMap()
+)
 
 data class AvailableGame(val slug: String, val path: String, val year: String, val title: String = "Sua aventura")
 
@@ -23,6 +36,8 @@ class ParentAccessExpired(message: String) : IllegalStateException(message)
 object GameApi {
     private val syncLock = Mutex()
     private val refreshLock = Mutex()
+    private val warmupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val warmupInFlight = AtomicBoolean(false)
     private val _logoutEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val logoutEvents: SharedFlow<Unit> = _logoutEvents.asSharedFlow()
     var baseUrl: String = BuildConfig.LUDIKO_API_URL.trimEnd('/')
@@ -33,6 +48,34 @@ object GameApi {
 
     fun init(context: Context) {
         SecureSessionStore.init(context)
+    }
+
+    fun warmupHealth() {
+        if (!warmupInFlight.compareAndSet(false, true)) return
+        warmupScope.launch {
+            try {
+                pingHealth(8_000)
+            } finally {
+                warmupInFlight.set(false)
+            }
+        }
+    }
+
+    internal suspend fun pingHealth(timeoutMs: Int = 8_000): Boolean = withContext(Dispatchers.IO) {
+        var connection: HttpURLConnection? = null
+        try {
+            connection = (URL(baseUrl.trimEnd('/') + "/health").openConnection() as HttpURLConnection).apply {
+                connectTimeout = timeoutMs
+                readTimeout = timeoutMs
+                instanceFollowRedirects = false
+                requestMethod = "GET"
+            }
+            connection.responseCode in 200..299
+        } catch (_: Exception) {
+            false
+        } finally {
+            connection?.disconnect()
+        }
     }
 
     internal fun saveRefreshToken(value: String?) = SecureSessionStore.saveRefreshToken(value)
@@ -231,11 +274,40 @@ object GameApi {
         return profiles()
     }
 
+    private fun parseEquippedAvatarItems(raw: JSONObject?): Map<AvatarCategory, String> {
+        if (raw == null) return emptyMap()
+        val result = linkedMapOf<AvatarCategory, String>()
+        val keys = raw.keys()
+        while (keys.hasNext()) {
+            val key = keys.next()
+            val category = AvatarCategory.fromRaw(key) ?: continue
+            val value = raw.optString(key).trim()
+            if (value.isNotEmpty() && !raw.isNull(key)) {
+                result[category] = value
+            }
+        }
+        return result
+    }
+
+    fun updateChildEquippedAvatar(childId: String, equipped: Map<AvatarCategory, String>) {
+        if (equipped.isEmpty()) return
+        child?.takeIf { it.id == childId }?.let {
+            child = it.copy(equippedAvatarItems = equipped.toMap())
+        }
+    }
+
     suspend fun profiles(): List<GameChild> {
         val data = request("jogos/perfis").getJSONArray("data")
         return (0 until data.length()).map { index ->
             val item = data.getJSONObject(index)
-            GameChild(item.getString("_id"), item.getString("nome"), item.optJSONObject("pontuacao")?.optInt("total_pontos") ?: 0, item.getString("ano_escolar"), ChildAvatar.fromJson(item.optJSONObject("avatar")))
+            GameChild(
+                id = item.getString("_id"),
+                name = item.getString("nome"),
+                score = item.optJSONObject("pontuacao")?.optInt("total_pontos") ?: 0,
+                schoolYear = item.getString("ano_escolar"),
+                avatar = ChildAvatar.fromJson(item.optJSONObject("avatar")),
+                equippedAvatarItems = parseEquippedAvatarItems(item.optJSONObject("equippedItemsByCategory"))
+            )
         }
     }
 
@@ -254,6 +326,161 @@ object GameApi {
         return GameChild(item.getString("_id"), item.getString("nome"), 0, item.getString("ano_escolar"))
     }
 
+    internal fun reconcileCatalogWithBundledManifest(
+        data: JSONObject,
+        bundled: JSONArray,
+        year: String
+    ): Map<String, AvailableGame> {
+        val resolved = linkedMapOf<String, AvailableGame>()
+        val bundledForYear = (0 until bundled.length())
+            .map { bundled.getJSONObject(it) }
+            .filter { it.optString("ano_escolar") == year }
+        val bundledBySlug = bundledForYear.associateBy { it.getString("slug") }
+        val blocked = mutableSetOf<String>()
+        data.optJSONArray("jogos_bloqueados")?.let { arr ->
+            for (i in 0 until arr.length()) {
+                val slug = arr.optString(i).trim()
+                if (slug.isNotEmpty()) blocked.add(slug)
+            }
+        }
+        val categories = data.optJSONArray("categorias") ?: JSONArray().also { data.put("categorias", it) }
+        val sections = data.optJSONArray("secoes") ?: JSONArray().also { data.put("secoes", it) }
+        val presentSlugs = mutableSetOf<String>()
+
+        for (i in 0 until sections.length()) {
+            val activities = sections.getJSONObject(i).optJSONArray("atividades") ?: continue
+            for (j in 0 until activities.length()) {
+                val game = activities.getJSONObject(j)
+                val slug = game.optString("slug")
+                val bundledItem = bundledBySlug[slug] ?: continue
+                val bundledPath = bundledItem.optString("rota_web")
+                if (game.optString("ano_escolar") == year && bundledPath == game.optString("rota_web") && slug !in blocked) {
+                    val bundledTitle = bundledItem.optString("titulo").trim()
+                    val title = bundledTitle.ifEmpty { game.optString("titulo", "Sua aventura") }
+                    game.put("titulo", title)
+                    val bundledEmoji = bundledItem.optString("emoji").trim()
+                    if (bundledEmoji.isNotEmpty()) game.put("emoji", bundledEmoji)
+                    if (bundledItem.has("ordem")) game.put("ordem", bundledItem.optInt("ordem"))
+                    resolved[slug] = AvailableGame(slug, bundledPath, year, title)
+                    presentSlugs.add(slug)
+                }
+            }
+        }
+
+        val categoryDefaults = mapOf(
+            "portugues" to Triple("Língua Portuguesa", "MenuBook", "#BEE3F8"),
+            "matematica" to Triple("Matemática", "Calculate", "#FBCFE8"),
+            "gerais" to Triple("Conhecimentos Gerais", "Public", "#CBE6B4"),
+            "contos" to Triple("Contos Interativos", "AutoStories", "#D8B4E2")
+        )
+
+        fun inferCategorySlug(cat: JSONObject): String {
+            val rawSlug = cat.optString("slug").trim().lowercase()
+            if (rawSlug.isNotEmpty()) return rawSlug
+            val title = cat.optString("titulo").lowercase()
+            return when {
+                title.contains("portug") -> "portugues"
+                title.contains("matem") -> "matematica"
+                title.contains("conto") || title.contains("hist") -> "contos"
+                else -> "gerais"
+            }
+        }
+
+        val categoryIdBySlug = linkedMapOf<String, String>()
+        for (i in 0 until categories.length()) {
+            val cat = categories.getJSONObject(i)
+            val slug = inferCategorySlug(cat)
+            if (slug !in categoryIdBySlug) categoryIdBySlug[slug] = cat.getString("_id")
+        }
+
+        val sectionByCategoryId = linkedMapOf<String, JSONObject>()
+        for (i in 0 until sections.length()) {
+            val sec = sections.getJSONObject(i)
+            val catId = sec.optString("categoria_id")
+            if (catId.isNotEmpty() && catId !in sectionByCategoryId) {
+                sectionByCategoryId[catId] = sec
+            }
+        }
+
+        val categoryOrder = mapOf(
+            "portugues" to 0,
+            "matematica" to 1,
+            "gerais" to 2,
+            "contos" to 3
+        )
+        val missingBundled = bundledForYear
+            .filter { item ->
+                val slug = item.getString("slug")
+                slug !in presentSlugs && slug !in blocked
+            }
+            .sortedWith(
+                compareBy<JSONObject> {
+                    categoryOrder[it.optString("categoria_slug").trim().lowercase()] ?: 4
+                }.thenBy { it.optInt("ordem", 100) }
+            )
+
+        for (item in missingBundled) {
+            val slug = item.getString("slug")
+            val path = item.getString("rota_web")
+            val title = item.optString("titulo", slug)
+            val catSlug = item.optString("categoria_slug", "gerais").trim().lowercase().ifEmpty { "gerais" }
+            val (defaultTitle, defaultIcon, defaultColor) = categoryDefaults[catSlug]
+                ?: Triple("Conhecimentos Gerais", "Public", "#CBE6B4")
+
+            val catId = categoryIdBySlug.getOrPut(catSlug) {
+                val syntheticId = "bundled-cat-$year-$catSlug"
+                categories.put(
+                    JSONObject()
+                        .put("_id", syntheticId)
+                        .put("slug", catSlug)
+                        .put("titulo", defaultTitle)
+                        .put("icone", defaultIcon)
+                        .put("cor_fundo", defaultColor)
+                )
+                syntheticId
+            }
+
+            val section = sectionByCategoryId.getOrPut(catId) {
+                JSONObject()
+                    .put("_id", "bundled-sec-$year-$catSlug")
+                    .put("categoria_id", catId)
+                    .put("titulo", defaultTitle)
+                    .put("cor_onda", defaultColor)
+                    .put("atividades", JSONArray())
+                    .also { sections.put(it) }
+            }
+
+            val activities = section.optJSONArray("atividades")
+                ?: JSONArray().also { section.put("atividades", it) }
+
+            val entry = JSONObject()
+                .put("slug", slug)
+                .put("titulo", title)
+                .put("ano_escolar", year)
+                .put("rota_web", path)
+                .put("categoria_slug", catSlug)
+                .put("ordem", item.optInt("ordem", 1))
+            val emoji = item.optString("emoji").trim()
+            if (emoji.isNotEmpty()) entry.put("emoji", emoji)
+            activities.put(entry)
+            resolved[slug] = AvailableGame(slug, path, year, title)
+            presentSlugs.add(slug)
+        }
+
+        for (i in 0 until sections.length()) {
+            val section = sections.getJSONObject(i)
+            val activities = section.optJSONArray("atividades") ?: continue
+            val sorted = (0 until activities.length())
+                .map { activities.getJSONObject(it) }
+                .sortedBy { it.optInt("ordem", 100) }
+            val rebuilt = JSONArray()
+            sorted.forEach { rebuilt.put(it) }
+            section.put("atividades", rebuilt)
+        }
+
+        return resolved
+    }
+
     suspend fun catalog(context: Context, selected: GameChild): JSONObject {
         init(context)
         availableGames.clear()
@@ -261,20 +488,17 @@ object GameApi {
         val profile = data.getJSONObject("crianca")
         val year = profile.getString("ano_escolar")
         require(SchoolYears.supports(year)) { "Atualize a série desta criança na área do responsável. " + SchoolYears.guidance }
-        child = selected.copy(name = profile.getString("nome"), schoolYear = year, score = profile.getInt("pontos"), avatar = ChildAvatar.fromJson(profile.optJSONObject("avatar")))
+        val serverEquipped = parseEquippedAvatarItems(profile.optJSONObject("equippedItemsByCategory"))
+        val resolvedEquipped = serverEquipped.ifEmpty { selected.equippedAvatarItems }
+        child = selected.copy(
+            name = profile.getString("nome"),
+            schoolYear = year,
+            score = profile.getInt("pontos"),
+            avatar = ChildAvatar.fromJson(profile.optJSONObject("avatar")),
+            equippedAvatarItems = resolvedEquipped
+        )
         val bundled = JSONObject(context.assets.open("jogos/games-manifest.json").bufferedReader().use { it.readText() }).getJSONArray("jogos")
-        val paths = (0 until bundled.length()).map { bundled.getJSONObject(it) }
-            .filter { it.getString("ano_escolar") == year }.associate { it.getString("slug") to it.getString("rota_web") }
-        val sections = data.getJSONArray("secoes")
-        for (i in 0 until sections.length()) {
-            val activities = sections.getJSONObject(i).getJSONArray("atividades")
-            for (j in 0 until activities.length()) {
-                val game = activities.getJSONObject(j)
-                val slug = game.getString("slug")
-                if (game.getString("ano_escolar") == year && paths[slug] == game.getString("rota_web"))
-                    availableGames[slug] = AvailableGame(slug, paths.getValue(slug), year, game.getString("titulo"))
-            }
-        }
+        availableGames.putAll(reconcileCatalogWithBundledManifest(data, bundled, year))
         return data
     }
 

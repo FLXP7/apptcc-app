@@ -10,6 +10,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.apptcc.ai.CindyFeedbackDialog
 import com.example.apptcc.ai.EducationalFeedbackViewModel
+import com.example.apptcc.avatar.AvatarCustomizationRoute
+import com.example.apptcc.avatar.AvatarViewModel
+import com.example.apptcc.avatar.resolveAvatarDrawableKeys
 import com.example.apptcc.ui.game.DefaultAuthRepository
 import com.example.apptcc.ui.game.GameAccountScreen
 import com.example.apptcc.ui.game.GameApi
@@ -21,19 +24,47 @@ fun HomeRoute(
     onGameClick: (slug: String) -> Unit = {}
 ) {
     val state by homeViewModel.uiState.collectAsStateWithLifecycle()
+    val avatarViewModel: AvatarViewModel = viewModel()
+    val avatarState by avatarViewModel.uiState.collectAsStateWithLifecycle()
     val cindyViewModel: EducationalFeedbackViewModel = viewModel()
     val cindyState by cindyViewModel.uiState.collectAsStateWithLifecycle()
     val cindyAnimationState by cindyViewModel.animationState.collectAsStateWithLifecycle()
     val cindyAgentState by cindyViewModel.agentState.collectAsStateWithLifecycle()
     val cindyVoiceState by cindyViewModel.voiceState.collectAsStateWithLifecycle()
     val cindyIsAudioPlaying by cindyViewModel.isAudioPlaying.collectAsStateWithLifecycle()
+    val cindyIsAudioLoading by cindyViewModel.isAudioLoading.collectAsStateWithLifecycle()
     val cindyVoiceEnabled by cindyViewModel.voiceEnabled.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    cindyViewModel.bindCacheContext(context)
+    val homeTipTopics = remember(state.categories, state.sections) {
+        extractHomeTipTopics(state)
+    }
+    remember(cindyViewModel, context) {
+        cindyViewModel.bindCacheContext(context)
+        true
+    }
     LaunchedEffect(Unit) {
         homeViewModel.syncActiveChild(context)
     }
     val active = state.activeChild
+    LaunchedEffect(active?.id, GameApi.token) {
+        val current = active ?: return@LaunchedEffect
+        avatarViewModel.loadAvatarState(
+            childId = current.id,
+            bearerToken = GameApi.token,
+            context = context,
+            fallbackEquipped = current.equippedAvatarItems
+        )
+    }
+    val avatarDrawableKeys = remember(
+        avatarState.equippedItemsByCategory,
+        avatarState.shopCatalog,
+        active?.equippedAvatarItems
+    ) {
+        val equipped = avatarState.equippedItemsByCategory.ifEmpty {
+            active?.equippedAvatarItems.orEmpty()
+        }
+        resolveAvatarDrawableKeys(equipped, avatarState.shopCatalog)
+    }
     if (active == null) {
         GameAccountScreen(
             onReady = {
@@ -41,6 +72,16 @@ fun HomeRoute(
                 homeViewModel.onChildSelected(context, it)
             },
             onBack = onConfigClick
+        )
+    } else if (state.editingAvatar) {
+        AvatarCustomizationRoute(
+            viewModel = avatarViewModel,
+            childId = active.id,
+            bearerToken = GameApi.token,
+            highlightAchievementId = state.pendingHighlightAchievementId,
+            previewItemId = state.pendingPreviewItemId,
+            onHighlightConsumed = homeViewModel::clearAvatarHighlight,
+            onBack = { homeViewModel.setEditingAvatar(false) }
         )
     } else {
         Column(Modifier.fillMaxSize()) {
@@ -50,7 +91,8 @@ fun HomeRoute(
                     onConfigClick,
                     state.avatar,
                     onAvatarClick = { homeViewModel.setEditingAvatar(true) },
-                    schoolYear = state.schoolYear.ifBlank { active.schoolYear }
+                    schoolYear = state.schoolYear.ifBlank { active.schoolYear },
+                    avatarDrawableKeys = avatarDrawableKeys
                 )
             }
             when {
@@ -92,21 +134,15 @@ fun HomeRoute(
                                 childId = activeChildId,
                                 childName = state.childName.ifBlank { active.name },
                                 schoolYear = state.schoolYear.ifBlank { active.schoolYear },
-                                points = state.score
+                                points = state.score,
+                                availableTopics = homeTipTopics
                             )
                         }
-                    }
+                    },
+                    cindyState = cindyState,
+                    avatarDrawableKeys = avatarDrawableKeys
                 )
             }
-        }
-        if (state.editingAvatar) {
-            AvatarEditor(
-                active.id,
-                state.avatar,
-                onDismiss = { homeViewModel.setEditingAvatar(false) },
-                save = { homeViewModel.saveChildAvatar(active.id, it) },
-                onSaved = homeViewModel::setAvatar
-            )
         }
         CindyFeedbackDialog(
             uiState = cindyState,
@@ -129,7 +165,8 @@ fun HomeRoute(
             onPlayOrStopVoice = { text ->
                 cindyViewModel.togglePlayOrStopVoice(context, text)
             },
-            onStopVoice = cindyViewModel::stopVoice
+            onStopVoice = cindyViewModel::stopVoice,
+            isAudioLoading = cindyIsAudioLoading
         )
     }
 }

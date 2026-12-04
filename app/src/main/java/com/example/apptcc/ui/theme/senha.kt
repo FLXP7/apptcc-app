@@ -126,11 +126,11 @@ fun EsqueciSenhaScreen(
         busy = state.busy
     ) {
         if (state.infoMessage != null && !state.completed) {
-            Surface(color = Color(0xFFEAF4F7), shape = RoundedCornerShape(12.dp)) {
+            Surface(color = LudikoTealSurface, shape = RoundedCornerShape(12.dp)) {
                 Text(
                     text = state.infoMessage.orEmpty(),
                     modifier = Modifier.fillMaxWidth().padding(14.dp),
-                    color = Color(0xFF2D3748)
+                    color = LudikoTealInk
                 )
             }
         }

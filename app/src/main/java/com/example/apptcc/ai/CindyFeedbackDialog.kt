@@ -10,7 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.background
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -45,22 +46,35 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.apptcc.ui.theme.Baloo2FontFamily
-import com.example.apptcc.ui.theme.BricolageGrotesqueFontFamily
-import com.example.apptcc.ui.theme.ComicNeeFontFamily
 import com.example.apptcc.ui.theme.GameColors
+import com.example.apptcc.ui.theme.LudikoErrorDeep
+import kotlinx.coroutines.delay
+
+private const val COLD_START_HINT_DELAY_MS = 6_000L
+
+private val DialogCardShape = RoundedCornerShape(30.dp)
+private val PillShape = RoundedCornerShape(50)
+private val TipCardShape = RoundedCornerShape(18.dp)
+private val PrimaryActionShape = RoundedCornerShape(18.dp)
+private val ErrorActionShape = RoundedCornerShape(16.dp)
+private val ThinkingDotsSpec = infiniteRepeatable<Float>(tween(1200, easing = FastOutSlowInEasing))
 
 @Composable
 fun CindyFeedbackDialog(
@@ -76,7 +90,8 @@ fun CindyFeedbackDialog(
     onReplayVoice: () -> Unit = {},
     onToggleVoiceEnabled: (String?) -> Unit = {},
     onPlayOrStopVoice: (String) -> Unit = {},
-    onStopVoice: () -> Unit = {}
+    onStopVoice: () -> Unit = {},
+    isAudioLoading: Boolean = false
 ) {
     if (uiState is CindyUiState.Idle) return
 
@@ -94,15 +109,20 @@ fun CindyFeedbackDialog(
         }
     }
 
-    Dialog(onDismissRequest = {
-        onStopVoice()
-        onDismiss()
-    }) {
+    Dialog(
+        onDismissRequest = {
+            onStopVoice()
+            onDismiss()
+        },
+        properties = DialogProperties(
+            dismissOnClickOutside = uiState !is CindyUiState.Thinking
+        )
+    ) {
         Card(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 4.dp),
-            shape = RoundedCornerShape(30.dp),
+            shape = DialogCardShape,
             colors = CardDefaults.cardColors(containerColor = Color.White),
             elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
         ) {
@@ -121,6 +141,7 @@ fun CindyFeedbackDialog(
                         agentState = agentState,
                         voiceState = voiceState,
                         isBase64Playing = isBase64Playing,
+                        isAudioLoading = isAudioLoading,
                         voiceEnabled = voiceEnabled,
                         onAutoPlayVoice = onAutoPlayVoice,
                         onReplayVoice = onReplayVoice,
@@ -150,6 +171,7 @@ private fun CindySpeakingContent(
     agentState: CindyAgentState,
     voiceState: CindyVoiceState,
     isBase64Playing: Boolean,
+    isAudioLoading: Boolean,
     voiceEnabled: Boolean,
     onAutoPlayVoice: (String, String) -> Unit,
     onReplayVoice: () -> Unit,
@@ -166,10 +188,8 @@ private fun CindySpeakingContent(
             isBase64Playing ||
             voiceState is CindyVoiceState.Playing
     val currentActivity = if (isSpeaking) CindyActivity.SPEAKING else CindyActivity.IDLE
-    val spokenText = remember(feedback.cindyMessage, feedback.nextStepTip) {
-        listOf(feedback.cindyMessage, feedback.nextStepTip)
-            .filter { it.isNotBlank() }
-            .joinToString(". ")
+    val spokenText = remember(feedback.cindyMessage) {
+        feedback.cindyMessage.trim()
     }
 
     LaunchedEffect(state.interactionId) {
@@ -214,6 +234,7 @@ private fun CindySpeakingContent(
                             CindyVoiceControls(
                                 voiceState = voiceState,
                                 isSpeaking = isSpeaking,
+                                isAudioLoading = isAudioLoading,
                                 hasCachedAudio = hasCachedAudio,
                                 voiceEnabled = voiceEnabled,
                                 onToggleVoiceEnabled = { onToggleVoiceEnabled(spokenText) },
@@ -232,8 +253,8 @@ private fun CindySpeakingContent(
                     if (voiceState is CindyVoiceState.Error) {
                         Text(
                             text = voiceState.message,
-                            color = GameColors.OrangeDepth,
-                            fontFamily = BricolageGrotesqueFontFamily,
+                            color = LudikoErrorDeep,
+                            fontFamily = Baloo2FontFamily,
                             fontSize = 12.sp,
                             lineHeight = 16.sp
                         )
@@ -244,7 +265,7 @@ private fun CindySpeakingContent(
 
         Surface(
             color = GameColors.Solar,
-            shape = RoundedCornerShape(50)
+            shape = PillShape
         ) {
             Row(
                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
@@ -260,7 +281,7 @@ private fun CindySpeakingContent(
                 Text(
                     text = feedback.encouragementBadge,
                     color = GameColors.Ink,
-                    fontFamily = BricolageGrotesqueFontFamily,
+                    fontFamily = Baloo2FontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp
                 )
@@ -276,7 +297,7 @@ private fun CindySpeakingContent(
 
         Surface(
             color = GameColors.Mint,
-            shape = RoundedCornerShape(18.dp),
+            shape = TipCardShape,
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
@@ -292,8 +313,8 @@ private fun CindySpeakingContent(
                 Text(
                     text = feedback.nextStepTip,
                     color = GameColors.Ink,
-                    fontFamily = ComicNeeFontFamily,
-                    fontWeight = FontWeight.Bold,
+                    fontFamily = Baloo2FontFamily,
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp,
                     lineHeight = 20.sp
                 )
@@ -305,7 +326,7 @@ private fun CindySpeakingContent(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),
-            shape = RoundedCornerShape(18.dp),
+            shape = PrimaryActionShape,
             colors = ButtonDefaults.buttonColors(
                 containerColor = GameColors.Purple,
                 contentColor = Color.White
@@ -323,13 +344,11 @@ private fun CindySpeakingContent(
 
 @Composable
 private fun CindyThinkingContent() {
-    val dotTransition = rememberInfiniteTransition(label = "cindyDots")
-    val dotPhase by dotTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 3f,
-        animationSpec = infiniteRepeatable(tween(1200, easing = FastOutSlowInEasing)),
-        label = "cindyDotsPhase"
-    )
+    var showColdStartHint by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(COLD_START_HINT_DELAY_MS)
+        showColdStartHint = true
+    }
 
     Column(
         modifier = Modifier
@@ -354,33 +373,53 @@ private fun CindyThinkingContent() {
         )
 
         Text(
-            text = "Ela está preparando uma dica mágica sobre a sua conquista.",
+            text = if (showColdStartHint) {
+                "A Cindy está acordando o servidor mágico... só mais um segundinho!"
+            } else {
+                "Ela está preparando uma dica mágica sobre a sua conquista."
+            },
             color = GameColors.Muted,
-            fontFamily = ComicNeeFontFamily,
-            fontWeight = FontWeight.Bold,
+            fontFamily = Baloo2FontFamily,
+            fontWeight = FontWeight.SemiBold,
             fontSize = 15.sp,
             textAlign = TextAlign.Center
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (index in 0 until 3) {
-                val active = dotPhase >= index
-                Box(
-                    modifier = Modifier
-                        .size(10.dp)
-                        .background(
-                            if (active) GameColors.Purple else GameColors.Lilac,
-                            CircleShape
-                        )
-                )
-            }
-        }
+        CindyThinkingDots()
 
         CircularProgressIndicator(
             color = GameColors.Purple,
             strokeWidth = 4.dp,
             modifier = Modifier.size(30.dp)
         )
+    }
+}
+
+@Composable
+private fun CindyThinkingDots() {
+    val dotTransition = rememberInfiniteTransition(label = "cindyDots")
+    val dotPhaseState = dotTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 3f,
+        animationSpec = ThinkingDotsSpec,
+        label = "cindyDotsPhase"
+    )
+    Canvas(
+        modifier = Modifier
+            .width(42.dp)
+            .height(10.dp)
+    ) {
+        val radius = 5.dp.toPx()
+        val spacing = 16.dp.toPx()
+        val cy = size.height * 0.5f
+        val phase = dotPhaseState.value
+        for (index in 0 until 3) {
+            drawCircle(
+                color = if (phase >= index) GameColors.Purple else GameColors.Lilac,
+                radius = radius,
+                center = Offset(radius + index * spacing, cy)
+            )
+        }
     }
 }
 
@@ -415,8 +454,8 @@ private fun CindyErrorContent(
         Text(
             text = state.message,
             color = GameColors.Muted,
-            fontFamily = ComicNeeFontFamily,
-            fontWeight = FontWeight.Bold,
+            fontFamily = Baloo2FontFamily,
+            fontWeight = FontWeight.SemiBold,
             fontSize = 15.sp,
             textAlign = TextAlign.Center
         )
@@ -430,11 +469,11 @@ private fun CindyErrorContent(
                 modifier = Modifier
                     .weight(1f)
                     .height(48.dp),
-                shape = RoundedCornerShape(16.dp)
+                shape = ErrorActionShape
             ) {
                 Text(
                     text = "Fechar",
-                    fontFamily = ComicNeeFontFamily,
+                    fontFamily = Baloo2FontFamily,
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -445,7 +484,7 @@ private fun CindyErrorContent(
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = ErrorActionShape,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = GameColors.Purple,
                         contentColor = Color.White
@@ -459,7 +498,7 @@ private fun CindyErrorContent(
                     Text(
                         text = "Tentar",
                         modifier = Modifier.padding(start = 6.dp),
-                        fontFamily = ComicNeeFontFamily,
+                        fontFamily = Baloo2FontFamily,
                         fontWeight = FontWeight.Bold
                     )
                 }
@@ -488,12 +527,13 @@ private fun CindyStars(starsEarned: Int) {
 private fun CindyVoiceControls(
     voiceState: CindyVoiceState,
     isSpeaking: Boolean,
+    isAudioLoading: Boolean,
     hasCachedAudio: Boolean,
     voiceEnabled: Boolean,
     onToggleVoiceEnabled: () -> Unit,
     onPlayOrStopVoice: () -> Unit
 ) {
-    val isLoading = voiceState is CindyVoiceState.Loading
+    val isLoading = voiceState is CindyVoiceState.Loading || isAudioLoading
     val isActive = isLoading || isSpeaking
 
     Row(
@@ -503,7 +543,7 @@ private fun CindyVoiceControls(
         Surface(
             onClick = onPlayOrStopVoice,
             color = if (isActive) GameColors.Purple else Color.White,
-            shape = RoundedCornerShape(50),
+            shape = PillShape,
             modifier = Modifier.heightIn(min = 36.dp)
         ) {
             Row(
@@ -521,7 +561,7 @@ private fun CindyVoiceControls(
                         Text(
                             text = "Voz...",
                             color = Color.White,
-                            fontFamily = BricolageGrotesqueFontFamily,
+                            fontFamily = Baloo2FontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
                         )
@@ -536,7 +576,7 @@ private fun CindyVoiceControls(
                         Text(
                             text = "Parar",
                             color = Color.White,
-                            fontFamily = BricolageGrotesqueFontFamily,
+                            fontFamily = Baloo2FontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
                         )
@@ -551,7 +591,7 @@ private fun CindyVoiceControls(
                         Text(
                             text = "Ouvir novamente",
                             color = GameColors.PurpleDepth,
-                            fontFamily = BricolageGrotesqueFontFamily,
+                            fontFamily = Baloo2FontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
                         )
@@ -566,7 +606,7 @@ private fun CindyVoiceControls(
                         Text(
                             text = "Ouvir",
                             color = GameColors.PurpleDepth,
-                            fontFamily = BricolageGrotesqueFontFamily,
+                            fontFamily = Baloo2FontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
                         )

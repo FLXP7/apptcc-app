@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Terraform Brasil — 5º Ano</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../ludiko-theme.css">
+</head>
+<body>
+  <div id="game-viewport">
+
+    <header id="hud-bar">
+      <div class="hud-left">
+        <button id="btn-home" class="hud-btn" title="Reiniciar Mapa Regional" aria-label="Reiniciar Mapa Regional">
+          <img src="image/home.png" alt="Home">
+        </button>
+        <button id="btn-sound" class="hud-btn" title="Ouvir o Clip novamente" aria-label="Ouvir o Clip novamente">
+          <img src="image/sound.png" alt="Som">
+        </button>
+      </div>
+
+      <div class="hud-center">
+        <div class="status-pill">Rota <span id="stage-num">1</span>/4 | Sustentabilidade: <strong id="score-val">0</strong> pts</div>
+      </div>
+
+      <div id="lives-panel" aria-label="Vidas restantes">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 1">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 2">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 3">
+      </div>
+    </header>
+
+
+    <main id="geo-command-deck">
+      <div class="mission-banner" id="geo-mission">ROTA 1: Conecte o Campo à Cidade respeitando os biomas brasileiros!</div>
+
+
+      <div id="territory-meters">
+        <div class="meter-chip">
+          <span>🌾 PRODUÇÃO RURAL</span>
+          <div class="meter-bar"><div class="meter-fill" id="bar-rural" style="width: 50%;"></div></div>
+        </div>
+        <div class="meter-chip">
+          <span>🏙️ ABASTECIMENTO URBANO</span>
+          <div class="meter-bar"><div class="meter-fill" id="bar-urban" style="width: 50%;"></div></div>
+        </div>
+        <div class="meter-chip">
+          <span>🌳 CONSERVAÇÃO DOS BIOMAS</span>
+          <div class="meter-bar"><div class="meter-fill" id="bar-eco" style="width: 80%;"></div></div>
+        </div>
+      </div>
+
+
+      <div class="map-canvas-box">
+        <canvas id="brasil-network-canvas"></canvas>
+      </div>
+
+
+      <div id="transport-toolbar">
+        <button class="mode-btn active-mode" data-mode="hidrovia">🚢 Hidrovia / Ferrovia Verde (Baixo Impacto)</button>
+        <button class="mode-btn" data-mode="rodovia">🚛 Rodovia Pesada (Desmata Bioma)</button>
+        <button id="btn-clear-routes" class="secondary-btn">↺ Refazer Rota</button>
+        <button id="btn-validate-network" class="primary-btn">🧭 Validar Rede</button>
+      </div>
+    </main>
+
+
+    <aside id="clip-anchor">
+      <div id="clip-body" title="Clique no Clip para repetir a orientação geográfica!">
+        <img src="image/logo.png" id="clip-img" alt="Clip">
+      </div>
+      <div id="clip-bubble">
+        <p id="clip-voice-text">Clique na região de origem e depois na região de destino no mapa para traçar uma rota de integração sustentável!</p>
+      </div>
+    </aside>
+
+
+    <div id="end-overlay" class="hidden">
+      <div class="modal-card">
+        <img src="image/logo.png" class="modal-clip" alt="Clip">
+        <h2 id="modal-title">Guardião do Território!</h2>
+        <p id="modal-desc"></p>
+        <div class="modal-actions">
+          <button id="btn-popup-restart" class="modal-btn btn-restart">🔄 Reiniciar Jogo</button>
+          <button id="btn-popup-home" class="modal-btn btn-home-link">🏠 Tela Inicial</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../game-runtime.js"></script>
+  <script src="../../game-session.js"></script>
+  <script src="gc3.js"></script>
+</body>
+</html>

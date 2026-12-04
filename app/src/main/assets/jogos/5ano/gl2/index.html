@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Engenharia Sintática com o Clip — 5º Ano</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../ludiko-theme.css">
+</head>
+<body>
+  <div id="game-viewport">
+
+    <div class="pastel-bg-shapes" aria-hidden="true">
+      <span class="shape shape-circle-mint"></span>
+      <span class="shape shape-triangle-peach"></span>
+      <span class="shape shape-pill-lavender"></span>
+      <span class="shape shape-ring-blue"></span>
+      <span class="shape shape-square-lilac"></span>
+    </div>
+
+
+    <canvas id="engine-canvas"></canvas>
+
+
+    <header id="hud-bar">
+      <div class="hud-left">
+        <button id="btn-home" class="hud-btn" title="Reiniciar Oficina" aria-label="Reiniciar Oficina">
+          <img src="image/home.png" alt="Início">
+        </button>
+        <button id="btn-sound" class="hud-btn" title="Ouvir o Clip novamente" aria-label="Ouvir novamente">
+          <img src="image/sound.png" alt="Som">
+        </button>
+      </div>
+
+      <div class="hud-center">
+        <div class="status-pill">
+          Motor <span id="stage-num">1</span>/4 &nbsp;|&nbsp; Pressão: <strong id="score-val">0</strong> PSI
+        </div>
+      </div>
+
+      <div id="lives-panel" aria-label="Vidas restantes">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 1">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 2">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 3">
+      </div>
+    </header>
+
+
+    <section id="submarine-engine-deck">
+      <div class="blueprint-title" id="blueprint-goal">PROJETO DO MOTOR: Carregando...</div>
+
+      <div id="gear-train">
+
+        <div class="axle-slot" data-slot="0">
+          <span class="axle-role" id="role-0">SUBSTANTIVO</span>
+          <div class="axle-pin"></div>
+        </div>
+        <div class="connector-pipe"></div>
+
+        <div class="axle-slot" data-slot="1">
+          <span class="axle-role" id="role-1">VERBO</span>
+          <div class="axle-pin"></div>
+        </div>
+        <div class="connector-pipe"></div>
+
+        <div class="axle-slot" data-slot="2">
+          <span class="axle-role" id="role-2">MODIFICADOR</span>
+          <div class="axle-pin"></div>
+        </div>
+
+
+        <button id="valve-trigger" disabled title="Encaixe as 3 engrenagens e segure para ligar o motor!">
+          <span class="valve-wheel">⚙</span>
+          <span class="valve-label">SEGURE PARA LIGAR</span>
+          <div id="pressure-bar"><div id="pressure-fill"></div></div>
+        </button>
+      </div>
+    </section>
+
+
+    <main id="gear-ocean"></main>
+
+
+    <aside id="clip-anchor">
+      <div id="clip-body" title="Clique no Clip para repetir a instrução!">
+        <img src="image/logo.png" id="clip-img" alt="Mascote Clip">
+      </div>
+      <div id="clip-bubble">
+        <p id="clip-voice-text">
+          Arraste cada engrenagem até o eixo certo da máquina e depois segure a válvula para fazer o motor girar!
+        </p>
+      </div>
+    </aside>
+
+
+    <div id="end-overlay" class="hidden">
+      <div class="modal-card">
+        <img src="image/logo.png" class="modal-clip" alt="Clip">
+        <h2 id="modal-title">Submarino em Potência Máxima!</h2>
+        <p id="modal-desc"></p>
+        <div class="modal-actions">
+          <button id="btn-popup-restart" class="modal-btn btn-restart">🔄 Reiniciar Jogo</button>
+          <button id="btn-popup-home" class="modal-btn btn-home-link">🏠 Tela Inicial</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../game-runtime.js"></script>
+  <script src="../../game-session.js"></script>
+  <script src="gl2.js"></script>
+</body>
+</html>

@@ -1,405 +1,344 @@
-const originalFinish = LudikoGame.finish.bind(LudikoGame);
-LudikoGame.finish = (completed) => originalFinish(completed, estado.vidas);
-function leaveGame() { LudikoGame.finish(false); LudikoGame.home(); }
-document.addEventListener('click', event => {
-  if (event.target.closest('#btnHome,#homeBtn,#btn-home')) {
-    event.stopImmediatePropagation(); leaveGame();
+document.addEventListener('DOMContentLoaded', () => {
+  const gamePhases = [
+    {
+      rule: "Ortografia: R ou RR (som forte e som brando)",
+      clipIntro: "Arraste as letras para completar a palavra! Lembre-se: RR só se usa entre vogais para som forte.",
+      questions: [
+        { textBefore: "O ca", textAfter: "o é muito veloz na estrada.", correct: "rr", options: ["r", "rr"] },
+        { textBefore: "A ca", textAfter: "a da maçã é bem vermelhinha.", correct: "r", options: ["r", "rr"] },
+        { textBefore: "O me", textAfter: "ino jogou bola no parque.", correct: "r", options: ["r", "rr"] }
+      ]
+    },
+    {
+      rule: "Ortografia: S, SS ou Z",
+      clipIntro: "Cuidado com o som do S! SS fica entre vogais com som de \"S\". Já o Z tem som próprio.",
+      questions: [
+        { textBefore: "A pa", textAfter: "agem secreta foi descoberta.", correct: "ss", options: ["s", "ss", "z"] },
+        { textBefore: "A me", textAfter: "a da sala está limpa.", correct: "s", options: ["s", "ss", "z"] },
+        { textBefore: "O a", textAfter: "eite de oliva é muito saudável.", correct: "z", options: ["s", "ss", "z"] }
+      ]
+    },
+    {
+      rule: "Ortografia: L ou U no final da sílaba",
+      clipIntro: "Atenção ao L e ao U! Ações no passado costumam terminar em U. Palavras como Brasil usam L.",
+      questions: [
+        { textBefore: "O papagai", textAfter: " voou para a árvore alta.", correct: "u", options: ["l", "u"] },
+        { textBefore: "O algodão-doce de a", textAfter: "godão é bem fofinho.", correct: "l", options: ["l", "u"] },
+        { textBefore: "Ele trope", textAfter: "ou e levantou rápido.", correct: "u", options: ["l", "u"] }
+      ]
+    },
+    {
+      rule: "Ortografia: ÃO ou AM (futuro e passado)",
+      clipIntro: "Regra de ouro: AM indica passado (já aconteceu) e ÃO indica futuro (vai acontecer)!",
+      questions: [
+        { textBefore: "Ontem os alunos cant", textAfter: " na apresentação.", correct: "am", options: ["am", "ão"] },
+        { textBefore: "Amanhã os atletas correr", textAfter: " na maratona.", correct: "ão", options: ["am", "ão"] },
+        { textBefore: "Eles já comer", textAfter: " todo o bolo do aniversário.", correct: "am", options: ["am", "ão"] }
+      ]
+    }
+  ];
+
+  let currentPhaseIdx = 0;
+  let currentQuestionIdx = 0;
+  let score = 0;
+  let lives = 3;
+  let soundEnabled = true;
+  let isTransitioning = false;
+  let nextStepTimer = null;
+  let gameEnded = false;
+  const ludikoOriginalFinish = window.LudikoGame?.finish?.bind(window.LudikoGame);
+  if (window.LudikoGame && ludikoOriginalFinish) {
+    window.LudikoGame.finish = (concluido, vidasInformadas) => {
+      const remaining = typeof lives === 'number'
+        ? Math.max(0, lives)
+        : (typeof vidasInformadas === 'number' ? vidasInformadas : 3);
+      ludikoOriginalFinish(Boolean(concluido), remaining);
+    };
   }
-}, true);
-
-function embaralhar(array){
-  const a = array.slice();
-  for(let i=a.length-1; i>0; i--){
-    const j = Math.floor(Math.random()*(i+1));
-    [a[i], a[j]] = [a[j], a[i]];
+  function leaveGame() {
+    window.speechSynthesis?.cancel?.();
+    window.LudikoGame?.finish(false, Math.max(0, lives));
+    window.LudikoGame?.home();
   }
-  return a;
-}
+  window.leaveGame = leaveGame;
 
-/* SÍNTESE DE VOZ NATIVA */
-function pararFala(){
-  if('speechSynthesis' in window){
-    window.speechSynthesis.cancel();
+  const scoreVal = document.getElementById('score-val');
+  const phaseIndicator = document.getElementById('phase-indicator');
+  const livesContainer = document.getElementById('lives-container');
+  const ruleTitle = document.getElementById('rule-title');
+  const sentenceContainer = document.getElementById('sentence-container');
+  const optionsContainer = document.getElementById('options-container');
+  const clipText = document.getElementById('clip-text');
+  const clipMascot = document.getElementById('clip-mascot');
+  const endOverlay = document.getElementById('end-overlay');
+  const modalTitle = document.getElementById('modal-title');
+  const modalMessage = document.getElementById('modal-message');
+  const finalScore = document.getElementById('final-score');
+  const btnHome = document.getElementById('btn-home');
+  const btnSound = document.getElementById('btn-sound');
+  const btnRestart = document.getElementById('btn-popup-restart');
+  const btnPopupHome = document.getElementById('btn-popup-home');
+
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  let audioCtx = null;
+
+  function initAudio() {
+    if (!audioCtx && AudioCtx) audioCtx = new AudioCtx();
   }
-}
 
-function falarConteudoTela(){
-  if(!('speechSynthesis' in window)) return;
-  if(window.speechSynthesis.speaking){
-    window.speechSynthesis.cancel();
-    return;
-  }
-  const painel = document.querySelector('.painel');
-  if(!painel) return;
-
-  const textoParaLer = painel.innerText.replace(/\s+/g, ' ').trim();
-  const utterance = new SpeechSynthesisUtterance(textoParaLer);
-  utterance.lang = 'pt-BR';
-  utterance.rate = 0.95;
-  window.speechSynthesis.speak(utterance);
-}
-
-/* Áudio de efeitos */
-let audioCtx = null;
-function tocarSom(tipo){
-  try{
-    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+  function playSound(type) {
+    if (!soundEnabled) return;
+    initAudio();
+    if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    let freq = (tipo === 'ok') ? 660 : 180;
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.14, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.28);
-    osc.start(); osc.stop(audioCtx.currentTime + 0.28);
-  }catch(e){}
-}
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
 
-const BANCO_FASES = [
-  { nome: "Concordância Nominal", dica: "Combine artigo + adjetivo com o substantivo da fórmula. Gênero e número precisam bater!",
-    receitas: [
-      { partes: ["{S:1}", "menina", "{S:2}", "sorriu."], slots: { 1:{opcoes:["A","O","As","Os"], corretas:["A"]}, 2:{opcoes:["esperta","esperto","espertos","espertas"], corretas:["esperta"]} } },
-      { partes: ["{S:1}", "gatos", "{S:2}", "dormiram no telhado."], slots: { 1:{opcoes:["Os","A","O","As"], corretas:["Os"]}, 2:{opcoes:["pretos","preta","preto","pretas"], corretas:["pretos"]} } },
-      { partes: ["{S:1}", "flores", "{S:2}", "enfeitam o jardim."], slots: { 1:{opcoes:["As","O","Os","A"], corretas:["As"]}, 2:{opcoes:["amarelas","amarelo","amarelos","amarela"], corretas:["amarelas"]} } }
-    ]
-  },
-  { nome: "Concordância Verbal", dica: "O verbo precisa concordar em número e pessoa com o sujeito da fórmula.",
-    receitas: [
-      { partes: ["Os alunos", "{S:1}", "a tarefa ontem."], slots: { 1:{opcoes:["entregaram","entregou","entrega","entrego"], corretas:["entregaram"]} } },
-      { partes: ["A turma inteira", "{S:1}", "para a excursão."], slots: { 1:{opcoes:["viajou","viajaram","viajamos","viajam"], corretas:["viajou"]} } },
-      { partes: ["Eu e você", "{S:1}", "o mesmo time."], slots: { 1:{opcoes:["torcemos por","torce por","torcem por","torço por"], corretas:["torcemos por"]} } }
-    ]
-  },
-  { nome: "Acentuação & Pontuação em Diálogos", dica: "Escolha a grafia certa das paroxítonas e o sinal certo para o diálogo.",
-    receitas: [
-      { partes: ["O", "{S:1}", "passa por baixo da montanha."], slots: { 1:{opcoes:["túnel","tunel","tunél","tùnel"], corretas:["túnel"]} } },
-      { partes: ["{S:1}", "Vamos embora agora", "{S:2}", "disse a menina."], slots: { 1:{opcoes:["—",",",";","("], corretas:["—"]}, 2:{opcoes:["—",".","!",":"], corretas:["—"]} } },
-      { partes: ["A receita pedia", "{S:1}", "dois ovos, farinha e açúcar."], slots: { 1:{opcoes:[":",",",";","—"], corretas:[":"]} } }
-    ]
+    if (type === 'correct') {
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(523.25, now);
+      osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.15);
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    } else if (type === 'wrong') {
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+      gain.gain.setValueAtTime(0.2, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+      osc.start(now);
+      osc.stop(now + 0.3);
+    } else if (type === 'pop') {
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+      gain.gain.setValueAtTime(0.15, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+      osc.start(now);
+      osc.stop(now + 0.08);
+    }
   }
-];
 
-function novoEstado(){
-  return {
-    faseIndex: 0,
-    ordemFases: embaralhar([0,1,2]),
-    receitaIndex: 0,
-    slotsPreenchidos: {},
-    slotSelecionado: null,
-    opcoesEmbaralhadasPorReceita: null,
-    estrelasPorFase: [0,0,0],
-    fasesCompletas: 0,
-    feedback: null,
-    caldeiraoTremendo: false,
-    jogoFinalizado: false,
-    gameOver: false,
-    pontos: 0,
-    vidas: 3,
-    receitasResolvidasNaFase: 0,
-    avancarAposAcerto: false,
-    slotsErrados: [],
-    ingredienteSelecionado: null
-  };
-}
-let estado = novoEstado();
+  function speakClip(text) {
+    if (!soundEnabled || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.resume?.();
+    setTimeout(() => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'pt-BR';
+      utterance.rate = 0.98;
+      utterance.pitch = 1.05;
+      const voices = window.speechSynthesis.getVoices();
+      const brVoice = voices.find(v => v.lang.toLowerCase().includes('pt-br') && v.name.includes('Google'))
+                   || voices.find(v => v.lang.toLowerCase().includes('pt-br'));
+      if (brVoice) utterance.voice = brVoice;
+      window.speechSynthesis.speak(utterance);
+    }, 50);
+  }
 
-function receitaAtual(s){
-  const fase = BANCO_FASES[s.ordemFases[s.faseIndex]];
-  return fase.receitas[s.receitaIndex];
-}
+  function updateClipSpeech(text) {
+    clipText.textContent = text;
+    speakClip(text);
+  }
 
-function reducer(estadoAtual, acao){
-  const s = { ...estadoAtual };
-  switch(acao.tipo){
-    case 'PREENCHER_SLOT': {
-      s.slotsPreenchidos = { ...s.slotsPreenchidos, [acao.slotId]: acao.valor };
-      s.slotSelecionado = null; s.feedback = null;
-      return s;
-    }
-    case 'SELECIONAR_SLOT': {
-      s.slotSelecionado = (s.slotSelecionado === acao.slotId) ? null : acao.slotId;
-      return s;
-    }
-    case 'LIMPAR_SLOT': {
-      const copia = { ...s.slotsPreenchidos };
-      delete copia[acao.slotId];
-      s.slotsPreenchidos = copia;
-      return s;
-    }
-    case 'VERIFICAR': {
-      const receita = receitaAtual(s);
-      const idsSlots = Object.keys(receita.slots);
-      let tudoCerto = true;
-      for(const id of idsSlots){
-        const escolhido = s.slotsPreenchidos[id];
-        if(!escolhido || !receita.slots[id].corretas.includes(escolhido)){ tudoCerto = false; }
+  function loadQuestion() {
+    isTransitioning = false;
+    const currentPhase = gamePhases[currentPhaseIdx];
+    const q = currentPhase.questions[currentQuestionIdx];
+
+    phaseIndicator.textContent = `Fase ${currentPhaseIdx + 1}/${gamePhases.length}`;
+    ruleTitle.textContent = currentPhase.rule;
+    sentenceContainer.innerHTML = `<span>${q.textBefore}</span><div class="drop-target" id="target-zone" data-correct="${q.correct}"></div><span>${q.textAfter}</span>`;
+    optionsContainer.innerHTML = '';
+
+    q.options.forEach(opt => {
+      const bubble = document.createElement('button');
+      bubble.type = 'button';
+      bubble.className = 'draggable-bubble';
+      bubble.textContent = opt;
+      bubble.setAttribute('draggable', 'true');
+      bubble.dataset.val = opt;
+      setupDragAndDrop(bubble);
+      optionsContainer.appendChild(bubble);
+    });
+
+    if (currentQuestionIdx === 0) updateClipSpeech(currentPhase.clipIntro);
+  }
+
+  function setupDragAndDrop(element) {
+    element.addEventListener('click', () => {
+      if (isTransitioning) return;
+      playSound('pop');
+      validateAnswer(element.dataset.val);
+    });
+
+    element.addEventListener('dragstart', (e) => {
+      if (isTransitioning) {
+        e.preventDefault();
+        return;
       }
-      if(tudoCerto){
-        s.feedback = { tipo:'ok', texto: '✨ Poção estabilizada! Muito bem!' };
-        s.caldeiraoTremendo = false;
-        s.receitasResolvidasNaFase = s.receitasResolvidasNaFase + 1;
-        s.avancarAposAcerto = true;
-        s.pontos = s.pontos + 10;
-        tocarSom('ok');
-      } else {
-        s.feedback = { tipo:'erro', texto: '💥 A mistura explodiu! Confira a concordância e tente de novo.' };
-        s.caldeiraoTremendo = true;
-        s.slotsErrados = idsSlots.filter(id => {
-          const escolhido = s.slotsPreenchidos[id];
-          return !escolhido || !receita.slots[id].corretas.includes(escolhido);
-        });
-        s.vidas = Math.max(0, s.vidas - 1);
-        tocarSom('erro');
-        if(s.vidas === 0){ s.gameOver = true; }
+      e.dataTransfer.setData('text/plain', element.dataset.val);
+      element.classList.add('dragging');
+      playSound('pop');
+    });
+
+    element.addEventListener('dragend', () => element.classList.remove('dragging'));
+
+    let activeTouch = false;
+    let clone = null;
+
+    element.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' || isTransitioning) return;
+      activeTouch = true;
+      playSound('pop');
+      clone = element.cloneNode(true);
+      clone.style.position = 'fixed';
+      clone.style.pointerEvents = 'none';
+      clone.style.opacity = '0.85';
+      clone.style.zIndex = '1000';
+      clone.style.left = `${e.clientX - 40}px`;
+      clone.style.top = `${e.clientY - 25}px`;
+      document.body.appendChild(clone);
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!activeTouch || !clone) return;
+      clone.style.left = `${e.clientX - 40}px`;
+      clone.style.top = `${e.clientY - 25}px`;
+      const target = document.getElementById('target-zone');
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      target.classList.toggle('hovered', e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom);
+    });
+
+    window.addEventListener('pointercancel', () => {
+      activeTouch = false;
+      if (clone) {
+        clone.remove();
+        clone = null;
       }
-      return s;
-    }
-    case 'LIMPAR_TREMOR': {
-      s.caldeiraoTremendo = false;
-      return s;
-    }
-    case 'PROXIMA_RECEITA': {
-      pararFala();
-      const fase = BANCO_FASES[s.ordemFases[s.faseIndex]];
-      const proximoIndex = s.receitaIndex + 1;
-      s.slotsPreenchidos = {}; s.slotSelecionado = null; s.feedback = null;
-      s.opcoesEmbaralhadasPorReceita = null; s.slotsErrados = []; s.avancarAposAcerto = false;
+      const target = document.getElementById('target-zone');
+      if (target) target.classList.remove('hovered');
+    });
 
-      if(proximoIndex >= fase.receitas.length){
-        const estrelas = [...s.estrelasPorFase];
-        estrelas[s.ordemFases[s.faseIndex]] = 3;
-        s.estrelasPorFase = estrelas;
-        s.fasesCompletas = s.fasesCompletas + 1;
-        s.receitaIndex = 0; s.receitasResolvidasNaFase = 0;
-        if(s.faseIndex + 1 >= s.ordemFases.length){ s.jogoFinalizado = true; }
-        else { s.faseIndex = s.faseIndex + 1; }
-      } else {
-        s.receitaIndex = proximoIndex;
+    window.addEventListener('pointerup', (e) => {
+      if (!activeTouch) return;
+      activeTouch = false;
+      if (clone) {
+        clone.remove();
+        clone = null;
       }
-      return s;
-    }
-    case 'REINICIAR':
-      pararFala();
-      return novoEstado();
-    default:
-      return s;
-  }
-}
-
-function dispatch(acao) {
-  if (acao.tipo === 'REINICIAR') { location.reload(); return; }
-  if (estado.gameOver || estado.jogoFinalizado) return;
-  if (acao.tipo === 'VERIFICAR' && estado.avancarAposAcerto) return;
-  const beforePoints = estado.pontos, beforeLives = estado.vidas;
-  estado = reducer(estado, acao);
-  if (estado.pontos > beforePoints) LudikoGame.correct();
-  if (estado.vidas < beforeLives) LudikoGame.wrong();
-  if (estado.gameOver || estado.jogoFinalizado) LudikoGame.finish(!!estado.jogoFinalizado);
-  render();
-}
-
-function dispararConfete(){
-  const cores = ['#ffe27a','#ffb3ba','#b5f5cb','#bfe3ff','#d9c5ff'];
-  for(let i=0; i<36; i++){
-    const c = document.createElement('div');
-    c.className = 'confete';
-    c.style.left = Math.random()*100 + 'vw';
-    c.style.background = cores[Math.floor(Math.random()*cores.length)];
-    c.style.animationDuration = (1.6 + Math.random()*1.2) + 's';
-    c.style.width = (6 + Math.random()*6) + 'px';
-    document.body.appendChild(c);
-    setTimeout(()=>c.remove(), 3000);
-  }
-}
-
-function obterOpcoesEmbaralhadas(s){
-  if(s.opcoesEmbaralhadasPorReceita) return s.opcoesEmbaralhadasPorReceita;
-  const receita = receitaAtual(s);
-  const mapa = {};
-  for(const id of Object.keys(receita.slots)){
-    mapa[id] = embaralhar(receita.slots[id].opcoes);
-  }
-  estado.opcoesEmbaralhadasPorReceita = mapa;
-  return mapa;
-}
-
-const app = document.getElementById('app');
-
-function render(){
-  if(estado.gameOver){ renderGameOver(); return; }
-  if(estado.jogoFinalizado){ renderTelaFinal(); return; }
-
-  const fase = BANCO_FASES[estado.ordemFases[estado.faseIndex]];
-  const receita = receitaAtual(estado);
-  const opcoesPorSlot = obterOpcoesEmbaralhadas(estado);
-  const totalReceitas = fase.receitas.length;
-  const progressoFase = Math.round((estado.receitasResolvidasNaFase / totalReceitas) * 100);
-
-  app.innerHTML = `
-    <header>
-      <div class="grupo-esquerda">
-        <button class="botao-icone" id="btnHome" title="Início">
-          <img src="images/home.png" alt="Início">
-        </button>
-        <button class="botao-icone" id="btnVoz" title="Ouvir instruções da tela">
-          <img src="images/somicone.png" alt="Ouvir Texto">
-        </button>
-        <div class="placar-pontos"><span class="estrela">⭐</span> ${estado.pontos} pts</div>
-      </div>
-      <div class="vidas">
-        ${[0,1,2].map(i => `<span class="coracao ${i >= estado.vidas ? 'perdido' : ''}"><img src="images/vida.png" alt="Vida"></span>`).join('')}
-      </div>
-    </header>
-
-    <div class="barra-fases">
-      ${estado.ordemFases.map((_, i) => `
-        <div class="marcador-fase">
-          <div class="preenchido" style="width:${i < estado.faseIndex ? 100 : (i === estado.faseIndex ? progressoFase : 0)}%"></div>
-        </div>
-      `).join('')}
-    </div>
-
-    <div class="painel">
-      <div class="titulo-fase">Fórmula ${estado.faseIndex+1}/3 · ${fase.nome} · Poção ${estado.receitaIndex+1}/${totalReceitas}</div>
-      <div class="receita">${fase.dica}</div>
-
-      <div class="caldeirao ${estado.caldeiraoTremendo ? 'tremendo' : ''}" id="caldeirao">
-        ${receita.partes.map(parte => {
-          const m = parte.match(/^\{S:(\d+)\}$/);
-          if(m){
-            const slotId = m[1];
-            const valor = estado.slotsPreenchidos[slotId];
-            const errado = (estado.slotsErrados || []).includes(slotId);
-            const selecionado = estado.slotSelecionado === slotId;
-            return `<div class="slot ${valor ? 'preenchido' : ''} ${errado ? 'errado' : ''} ${selecionado ? 'destaque' : ''}"
-                         data-slot="${slotId}">
-                       ${valor ? `<span class="ficha ficha-no-slot">${valor}</span>` : '?'}
-                     </div>`;
-          }
-          return `<span class="palavra-fixa">${parte}</span>`;
-        }).join('')}
-      </div>
-
-      <div class="bandeja-titulo">Toque em um ingrediente e depois no espaço correspondente da fórmula:</div>
-      <div class="bandeja">
-        ${Object.keys(receita.slots).flatMap(slotId => {
-          return opcoesPorSlot[slotId].map(opcao => {
-            const jaUsado = Object.values(estado.slotsPreenchidos).includes(opcao);
-            const isSel = estado.ingredienteSelecionado && estado.ingredienteSelecionado.valor === opcao;
-            return `<div class="ingrediente ${jaUsado ? 'usado' : ''} ${isSel ? 'selecionado' : ''}" 
-                         data-slot-alvo="${slotId}" data-valor="${opcao}">${opcao}</div>`;
-          });
-        }).join('')}
-      </div>
-
-      <div class="feedback ${estado.feedback ? estado.feedback.tipo : ''}">${estado.feedback ? estado.feedback.texto : '&nbsp;'}</div>
-
-      <div class="linha-acoes">
-        ${estado.avancarAposAcerto
-          ? `<button class="acao btn-continuar" id="btnContinuar">Continuar ➜</button>`
-          : `<button class="acao btn-verificar" id="btnVerificar">Verificar Poção</button>`
+      const target = document.getElementById('target-zone');
+      if (target) {
+        target.classList.remove('hovered');
+        const rect = target.getBoundingClientRect();
+        if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+          validateAnswer(element.dataset.val);
         }
-        <button class="acao btn-reiniciar" id="btnReiniciar">Reiniciar</button>
-      </div>
-    </div>
-  `;
-
-  ligarEventos();
-
-  if(estado.feedback && estado.feedback.tipo === 'ok' && !estado._confeteDisparado){
-    dispararConfete();
-    estado._confeteDisparado = true;
-  }
-  if(!estado.feedback){ estado._confeteDisparado = false; }
-}
-
-function renderTelaFinal(){
-  app.innerHTML = `
-    <header>
-      <div class="grupo-esquerda">
-        <button class="botao-icone" id="btnHome" title="Início"><img src="images/home.png" alt="Início"></button>
-        <div class="placar-pontos"><span class="estrela">⭐</span> ${estado.pontos} pts</div>
-      </div>
-    </header>
-    <div class="tela-final">
-      <h2>🏆 Todas as poções estabilizadas!</h2>
-      <p>Você dominou concordância nominal, verbal e pontuação com maestria!</p>
-      <div class="estrelas">⭐⭐⭐</div>
-      <div class="linha-acoes">
-        <button class="acao btn-reiniciar" id="btnReiniciar">Jogar Novamente</button>
-      </div>
-    </div>
-  `;
-  document.getElementById('btnReiniciar').addEventListener('click', () => dispatch({tipo:'REINICIAR'}));
-  document.getElementById('btnHome').addEventListener('click', () => dispatch({tipo:'REINICIAR'}));
-  dispararConfete();
-}
-
-function renderGameOver(){
-  app.innerHTML = `
-    <header>
-      <div class="grupo-esquerda">
-        <button class="botao-icone" id="btnHome" title="Início"><img src="images/home.png" alt="Início"></button>
-        <div class="placar-pontos"><span class="estrela">⭐</span> ${estado.pontos} pts</div>
-      </div>
-    </header>
-    <div class="tela-gameover">
-      <h2>💥 O caldeirão esfriou!</h2>
-      <p>As vidas acabaram, mas todo alquimista aprende tentando de novo!</p>
-      <div class="linha-acoes">
-        <button class="acao btn-reiniciar" id="btnReiniciar">Tentar Novamente</button>
-      </div>
-    </div>
-  `;
-  document.getElementById('btnReiniciar').addEventListener('click', () => dispatch({tipo:'REINICIAR'}));
-  document.getElementById('btnHome').addEventListener('click', () => dispatch({tipo:'REINICIAR'}));
-}
-
-function ligarEventos(){
-  document.getElementById('btnHome').addEventListener('click', () => dispatch({tipo:'REINICIAR'}));
-  document.getElementById('btnVoz').addEventListener('click', falarConteudoTela);
-
-  const btnVerificar = document.getElementById('btnVerificar');
-  if(btnVerificar){ btnVerificar.addEventListener('click', () => dispatch({tipo:'VERIFICAR'})); }
-  const btnContinuar = document.getElementById('btnContinuar');
-  if(btnContinuar){ btnContinuar.addEventListener('click', () => dispatch({tipo:'PROXIMA_RECEITA'})); }
-  document.getElementById('btnReiniciar').addEventListener('click', () => dispatch({tipo:'REINICIAR'}));
-
-  document.querySelectorAll('.slot').forEach(slotEl => {
-    slotEl.addEventListener('click', () => {
-      const slotId = slotEl.dataset.slot;
-      if(estado.slotsPreenchidos[slotId]){ dispatch({tipo:'LIMPAR_SLOT', slotId}); return; }
-      if(estado.ingredienteSelecionado){ aplicarIngrediente(estado.ingredienteSelecionado, slotId); return; }
-      dispatch({tipo:'SELECIONAR_SLOT', slotId});
+      }
     });
+  }
+
+  document.addEventListener('dragover', (e) => e.preventDefault());
+  document.addEventListener('drop', (e) => {
+    e.preventDefault();
+    if (isTransitioning) return;
+    const target = e.target.closest('#target-zone');
+    if (target) validateAnswer(e.dataTransfer.getData('text/plain'));
   });
 
-  document.querySelectorAll('.ingrediente').forEach(ingEl => {
-    const valor = ingEl.dataset.valor;
-    const slotAlvo = ingEl.dataset.slotAlvo;
-
-    ingEl.addEventListener('click', () => {
-      if(estado.slotSelecionado){ aplicarIngrediente({valor, slotAlvo}, estado.slotSelecionado); return; }
-      const jaSelecionado = estado.ingredienteSelecionado &&
-        estado.ingredienteSelecionado.valor === valor && estado.ingredienteSelecionado.slotAlvo === slotAlvo;
-      if(jaSelecionado){ estado.ingredienteSelecionado = null; }
-      else { estado.ingredienteSelecionado = {valor, slotAlvo}; }
-      render();
-    });
-  });
-}
-
-function aplicarIngrediente(ingrediente, slotId){
-  if(ingrediente.slotAlvo !== slotId){
-    estado.feedback = { tipo:'erro', texto:'Esse ingrediente não combina com esse espaço da fórmula.' };
-    estado.caldeiraoTremendo = true;
-    render();
-    setTimeout(()=>{ estado.caldeiraoTremendo=false; dispatch({tipo:'LIMPAR_TREMOR'}); }, 350);
-    return;
+  function validateAnswer(selectedVal) {
+    if (isTransitioning) return;
+    const target = document.getElementById('target-zone');
+    if (!target) return;
+    if (selectedVal === target.dataset.correct) {
+      isTransitioning = true;
+      playSound('correct');
+      score += 100;
+      window.LudikoGame?.correct();
+      scoreVal.textContent = score;
+      target.classList.add('filled');
+      target.textContent = selectedVal;
+      updateClipSpeech("Excelente! Você acertou a grafia perfeita!");
+      nextStepTimer = setTimeout(() => {
+        currentQuestionIdx++;
+        if (currentQuestionIdx >= gamePhases[currentPhaseIdx].questions.length) {
+          currentPhaseIdx++;
+          currentQuestionIdx = 0;
+        }
+        if (currentPhaseIdx >= gamePhases.length) endGame(true);
+        else loadQuestion();
+      }, 1200);
+    } else {
+      playSound('wrong');
+      lives = Math.max(0, lives - 1);
+      window.LudikoGame?.wrong();
+      updateLivesDisplay();
+      if (lives <= 0) {
+        isTransitioning = true;
+        endGame(false);
+      } else {
+        updateClipSpeech("Ops! Essa não é a letra certa. Tente novamente!");
+      }
+    }
   }
-  estado.ingredienteSelecionado = null;
-  dispatch({tipo:'PREENCHER_SLOT', slotId, valor: ingrediente.valor});
-}
 
-/* INIT */
-render();
+  function updateLivesDisplay() {
+    const hearts = livesContainer.querySelectorAll('.heart-icon');
+    hearts.forEach((h, idx) => h.classList.toggle('lost', idx >= lives));
+  }
+
+  function endGame(victory) {
+    if (gameEnded) return;
+    gameEnded = true;
+    isTransitioning = true;
+    window.LudikoGame?.finish(Boolean(victory), Math.max(0, lives));
+    finalScore.textContent = score;
+    if (victory) {
+      modalTitle.textContent = "🎉 Você Venceu!";
+      modalMessage.textContent = "Fantástico! Você domina a ortografia do 4º ano!";
+      updateClipSpeech("Parabéns! Você completou toda a Oficina das Letras Gêmeas!");
+    } else {
+      modalTitle.textContent = "Que Pena!";
+      modalMessage.textContent = "Suas vidas acabaram, mas você pode tentar de novo!";
+      updateClipSpeech("Não desista! Clique em reiniciar para praticar mais.");
+    }
+    endOverlay.classList.remove('hidden');
+  }
+
+  function restartGame() {
+    if (nextStepTimer) {
+      clearTimeout(nextStepTimer);
+      nextStepTimer = null;
+    }
+    score = 0;
+    lives = 3;
+    currentPhaseIdx = 0;
+    currentQuestionIdx = 0;
+    isTransitioning = false;
+    scoreVal.textContent = '0';
+    updateLivesDisplay();
+    endOverlay.classList.add('hidden');
+    loadQuestion();
+  }
+
+  btnSound.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    btnSound.style.opacity = soundEnabled ? '1' : '0.45';
+    if (!soundEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    else if (soundEnabled) speakClip(clipText.textContent);
+  });
+
+  btnHome.addEventListener('click', leaveGame);
+
+  btnPopupHome.addEventListener('click', leaveGame);
+
+  btnRestart.addEventListener('click', () => location.reload());
+  clipMascot.addEventListener('click', () => speakClip(clipText.textContent));
+  loadQuestion();
+});

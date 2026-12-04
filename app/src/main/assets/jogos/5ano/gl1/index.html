@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>O Rasgo Estelar da Notícia — 5º Ano</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../ludiko-theme.css">
+</head>
+<body>
+  <div id="game-viewport">
+
+    <div class="pastel-bg-shapes" aria-hidden="true">
+      <span class="shape shape-circle-mint"></span>
+      <span class="shape shape-triangle-peach"></span>
+      <span class="shape shape-pill-lavender"></span>
+      <span class="shape shape-ring-blue"></span>
+      <span class="shape shape-square-lilac"></span>
+    </div>
+
+
+    <canvas id="fx-canvas"></canvas>
+
+
+    <header id="hud-bar">
+      <div class="hud-left">
+        <button id="btn-home" class="hud-btn" title="Reiniciar" aria-label="Reiniciar">
+          <img src="image/home.png" alt="Início">
+        </button>
+        <button id="btn-sound" class="hud-btn" title="Ouvir o Clip" aria-label="Ouvir o Clip">
+          <img src="image/sound.png" alt="Som">
+        </button>
+      </div>
+
+      <div class="hud-center">
+        <div class="mission-pill">
+          Costura Estelar <span id="stage-num">1</span>/4 &nbsp;|&nbsp; Pontos: <strong id="score-val">0</strong>
+        </div>
+      </div>
+
+      <div id="lives-panel" aria-label="Vidas restantes">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 1">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 2">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 3">
+      </div>
+    </header>
+
+
+    <section id="torn-banner">
+      <div class="parchment-half left-half" id="text-left">Carregando...</div>
+      <div id="stitch-slot" data-filled="false">
+        <span class="slot-spark">✦ ARRASTE A BOLHA AQUI ✦</span>
+      </div>
+      <div class="parchment-half right-half" id="text-right">...</div>
+      <div id="meaning-goal">Meta: ...</div>
+    </section>
+
+
+    <main id="bubble-ocean"></main>
+
+
+    <aside id="clip-anchor">
+      <div id="clip-body" title="Clique no Clip para repetir a voz!">
+        <img src="image/logo.png" id="clip-img" alt="Mascote Clip">
+        <div id="star-spool" title="Segure e arraste uma bolha até o rasgo!">✦</div>
+      </div>
+      <div id="clip-bubble">
+        <p id="clip-voice-text">
+          Segure uma bolha subindo e arraste até o rasgo lá em cima para costurar a notícia!
+        </p>
+      </div>
+    </aside>
+
+
+    <div id="end-overlay" class="hidden">
+      <div class="modal-card">
+        <img src="image/logo.png" class="modal-clip" alt="Clip">
+        <h2 id="modal-title">Pergaminhos Restaurados!</h2>
+        <p id="modal-desc"></p>
+        <div class="modal-actions">
+          <button id="btn-popup-restart" class="modal-btn btn-restart">🔄 Reiniciar Jogo</button>
+          <button id="btn-popup-home" class="modal-btn btn-home-link">🏠 Tela Inicial</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../game-runtime.js"></script>
+  <script src="../../game-session.js"></script>
+  <script src="gl1.js"></script>
+</body>
+</html>

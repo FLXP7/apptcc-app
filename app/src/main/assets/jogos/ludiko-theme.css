@@ -1,0 +1,421 @@
+@font-face {
+  font-family: 'Baloo 2';
+  src: url('fonts/baloo2_regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Baloo 2';
+  src: url('fonts/baloo2_medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Baloo 2';
+  src: url('fonts/baloo2_semibold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Baloo 2';
+  src: url('fonts/baloo2_bold.ttf') format('truetype');
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Nunito';
+  src: url('fonts/baloo2_regular.ttf') format('truetype');
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Nunito';
+  src: url('fonts/baloo2_semibold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Nunito';
+  src: url('fonts/baloo2_bold.ttf') format('truetype');
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ludiko-font: 'Baloo 2', system-ui, -apple-system, sans-serif;
+  --ludiko-ink: #1e1836;
+  --ludiko-ink-muted: #3d355e;
+  --ludiko-primary: #6c3ce9;
+  --ludiko-primary-deep: #4a24ab;
+  --ludiko-success: #1b7f4b;
+  --ludiko-danger: #c53030;
+  --ludiko-focus: #6c3ce9;
+}
+
+html,
+body {
+  width: 100%;
+  max-width: 100dvw;
+  min-height: 100dvh;
+  height: 100dvh;
+  font-family: var(--ludiko-font) !important;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: var(--ludiko-font);
+}
+
+#rotate-suggestion {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+#game,
+#game-container,
+#game-viewport {
+  width: 100%;
+  max-width: 100dvw;
+  height: 100dvh;
+  min-height: 100dvh;
+  max-height: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+button,
+.hud-btn,
+.icon-btn,
+.btn-icon,
+.game-btn,
+.big-btn,
+.modal-btn,
+.ans,
+.item,
+.num,
+.palavra,
+.decision-btn,
+.shape-btn,
+.coord-btn,
+.word-card,
+.punc-btn,
+.punc-slot,
+.time-tab,
+.draggable-bubble,
+.mode-btn,
+.stamp-btn,
+.choice-btn,
+.region-quick-btn,
+.sample-card,
+.item-card {
+  min-width: 48px;
+  min-height: 48px;
+  touch-action: manipulation;
+}
+
+.word-bubble,
+.gear-piece,
+.bio-molecule,
+.weight-token,
+#story-card,
+#grid-matrix,
+.grid-tile,
+canvas {
+  touch-action: none;
+}
+
+button:focus-visible,
+[tabindex]:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--ludiko-focus);
+  outline-offset: 2px;
+}
+
+.selected-touch-item {
+  outline: 4px solid var(--ludiko-primary) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 6px rgba(108, 60, 233, 0.28) !important;
+  transform: scale(1.06) !important;
+  z-index: 40 !important;
+}
+
+.drop-target-ready {
+  border-color: var(--ludiko-primary) !important;
+  box-shadow: 0 0 0 4px rgba(108, 60, 233, 0.25) !important;
+}
+
+.overlay,
+#end-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  padding: 16px !important;
+  overflow-y: auto !important;
+  z-index: 999 !important;
+}
+
+.overlay .card,
+#end-overlay .modal-card {
+  width: min(94dvw, 520px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  margin: auto;
+}
+
+.region-quick-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 8px;
+  width: 100%;
+}
+
+.region-quick-btn {
+  border: 2px solid #2d264b;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #1e1836;
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 6px 12px;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #2d264b;
+}
+
+.region-quick-btn.active-region {
+  background: #6c3ce9;
+  color: #ffffff;
+}
+
+@media (hover: none) {
+  .hud-btn:hover,
+  .icon-btn:hover,
+  .btn-icon:hover,
+  .ans:hover,
+  .game-btn:hover,
+  .decision-btn:hover,
+  .coord-btn:hover,
+  .word-card:hover,
+  .stamp-btn:hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 860px), (orientation: portrait) {
+  #game-container {
+    padding: 10px 10px 14px;
+    gap: 10px;
+    justify-content: flex-start;
+  }
+
+  #hud,
+  #hud-bar {
+    height: auto !important;
+    min-height: 54px;
+    padding: 8px 10px !important;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .hud-btn,
+  .icon-btn,
+  .btn-icon {
+    width: 48px !important;
+    height: 48px !important;
+  }
+
+  .heart-icon,
+  .heart {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
+  .score-capsule,
+  .status-pill,
+  .mission-pill,
+  .case-counter {
+    font-size: 0.92rem !important;
+    padding: 5px 12px !important;
+    white-space: normal;
+    text-align: center;
+  }
+
+  #play-area {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    gap: 12px !important;
+    padding: 4px 4px 12px !important;
+    flex: 1 0 auto !important;
+    overflow: visible !important;
+  }
+
+  .lab-panel,
+  .samples-panel,
+  .chart-panel,
+  .map-panel,
+  .grid-panel,
+  .controls-panel,
+  .scale-panel,
+  .items-panel {
+    height: auto !important;
+    width: 100% !important;
+  }
+
+  #clip-container,
+  #clip-anchor {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 8px auto 4px !important;
+    padding: 6px 8px !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    z-index: 25 !important;
+  }
+
+  #clip-mascot,
+  #clip-img {
+    width: 56px !important;
+    height: 56px !important;
+    flex-shrink: 0;
+  }
+
+  #clip-dialog,
+  #clip-speech,
+  #clip-bubble {
+    max-width: calc(100% - 76px) !important;
+    font-size: 0.9rem !important;
+    padding: 8px 12px !important;
+  }
+
+  #body-control-deck,
+  #balance-arena,
+  #submarine-engine-deck,
+  #geo-command-deck,
+  #architect-desk,
+  #sonar-deck,
+  #cassette-deck,
+  #torn-banner {
+    width: 96% !important;
+    max-width: 96% !important;
+    margin: 6px auto !important;
+    padding: 10px 12px !important;
+  }
+
+  #bloodstream-arena,
+  #bubble-ocean,
+  #gear-ocean,
+  #weights-ocean {
+    position: relative !important;
+    min-height: 150px !important;
+    width: 96% !important;
+    margin: 6px auto !important;
+    flex: 0 0 auto !important;
+  }
+
+  #brasil-network-canvas {
+    min-height: 210px !important;
+    width: 100% !important;
+  }
+
+  #chart-radar-canvas {
+    min-height: 190px !important;
+    width: 100% !important;
+  }
+
+  #card-table {
+    flex-direction: column !important;
+    gap: 8px !important;
+    padding: 6px !important;
+  }
+
+  #swipe-hint-left,
+  #swipe-hint-right {
+    display: none !important;
+  }
+
+  #decision-controls {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 10px !important;
+    width: 96% !important;
+    margin: 6px auto !important;
+  }
+
+  #decision-controls button {
+    flex: 1 1 140px;
+  }
+
+  #coords-grid {
+    gap: 6px !important;
+  }
+
+  .coord-btn {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 0.9rem !important;
+  }
+
+  #grade {
+    max-width: min(94dvw, 380px);
+  }
+
+  #grade .cel {
+    min-width: 34px;
+    min-height: 34px;
+  }
+
+  #grid-matrix {
+    max-width: 96% !important;
+  }
+
+  #grid-matrix .grid-tile {
+    min-width: 34px;
+    min-height: 34px;
+  }
+
+  #grid-container .grid-cell {
+    min-width: 36px;
+    min-height: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

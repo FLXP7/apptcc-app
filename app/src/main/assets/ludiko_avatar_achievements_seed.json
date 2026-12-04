@@ -1,0 +1,453 @@
+{
+  "version": "1.0.0",
+  "project": "Ludiko",
+  "economyConfig": {
+    "currencyName": "Estrelas de Conquista",
+    "initialBalance": 100,
+    "dailyStreakBonus": 25,
+    "matchCompletionBaseReward": 15,
+    "threeStarsBonusReward": 10
+  },
+  "rarityVisualConfig": {
+    "COMUM": {
+      "label": "Comum",
+      "backgroundHex": "#F1F5F9",
+      "borderHex": "#CBD5E1",
+      "badgeHex": "#64748B",
+      "particleEffect": "SPARKLE_SOFT"
+    },
+    "RARO": {
+      "label": "Raro",
+      "backgroundHex": "#E0F2FE",
+      "borderHex": "#7DD3FC",
+      "badgeHex": "#0284C7",
+      "particleEffect": "BUBBLE_GLOW"
+    },
+    "EPICO": {
+      "label": "Épico",
+      "backgroundHex": "#F3E8FF",
+      "borderHex": "#C084FC",
+      "badgeHex": "#7E22CE",
+      "particleEffect": "STAR_BURST"
+    },
+    "LENDARIO": {
+      "label": "Lendário",
+      "backgroundHex": "#FEF3C7",
+      "borderHex": "#FBBF24",
+      "badgeHex": "#D97706",
+      "particleEffect": "GOLDEN_CONFETTI_CROWN"
+    }
+  },
+  "defaultAvatarState": {
+    "unlockedItemIds": [
+      "item_roupa_camiseta_pastel",
+      "item_cabelo_basico_curto",
+      "item_calcado_tenis_branco",
+      "item_cenario_quarto_estudos"
+    ],
+    "equippedItemsByCategory": {
+      "CENARIO": "item_cenario_quarto_estudos",
+      "CALCADO": "item_calcado_tenis_branco",
+      "ROUPA": "item_roupa_camiseta_pastel",
+      "CABELO": "item_cabelo_basico_curto"
+    }
+  },
+  "achievements": [
+    {
+      "id": "ach_primeiros_passos",
+      "title": "Explorador das Letras",
+      "description": "Conclua sua primeira trilha de alfabetização e sílabas sem errar.",
+      "subject": "Português",
+      "recommendedGrade": "1º ao 3º ano",
+      "rewardPoints": 100,
+      "currentProgress": 0,
+      "maxProgress": 1,
+      "isCompleted": false,
+      "isClaimed": false,
+      "iconName": "ic_badge_letters",
+      "unlocksItemHint": "item_pet_corujinha_sabia"
+    },
+    {
+      "id": "ach_soma_rapida",
+      "title": "Relâmpago da Adição",
+      "description": "Resolva 15 desafios de soma mental dentro do tempo bônus.",
+      "subject": "Matemática",
+      "recommendedGrade": "1º ao 3º ano",
+      "rewardPoints": 150,
+      "currentProgress": 0,
+      "maxProgress": 15,
+      "isCompleted": false,
+      "isClaimed": false,
+      "iconName": "ic_badge_math_bolt",
+      "unlocksItemHint": null
+    },
+    {
+      "id": "ach_curioso_natureza",
+      "title": "Detetive da Natureza",
+      "description": "Identifique 10 seres vivos e seus habitats no jogo de Ciências.",
+      "subject": "Ciências",
+      "recommendedGrade": "1º ao 4º ano",
+      "rewardPoints": 150,
+      "currentProgress": 0,
+      "maxProgress": 10,
+      "isCompleted": false,
+      "isClaimed": false,
+      "iconName": "ic_badge_leaf",
+      "unlocksItemHint": "item_cenario_floresta_encantada"
+    },
+    {
+      "id": "ach_ofensiva_5dias",
+      "title": "Estudante Dedicado",
+      "description": "Jogue e aprenda por 5 dias seguidos no Ludiko.",
+      "subject": "Hábito de Estudo",
+      "recommendedGrade": "1º ao 5º ano",
+      "rewardPoints": 200,
+      "currentProgress": 0,
+      "maxProgress": 5,
+      "isCompleted": false,
+      "isClaimed": false,
+      "iconName": "ic_badge_streak_fire",
+      "unlocksItemHint": "item_pet_raposa_cristal"
+    },
+    {
+      "id": "ach_mestre_silabas",
+      "title": "Arquiteto de Palavras",
+      "description": "Monte 30 palavras dissílabas e trissílabas corretamente nos desafios de escrita.",
+      "subject": "Português",
+      "recommendedGrade": "2º ao 4º ano",
+      "rewardPoints": 250,
+      "currentProgress": 0,
+      "maxProgress": 30,
+      "isCompleted": false,
+      "isClaimed": false,
+      "iconName": "ic_badge_book_star",
+      "unlocksItemHint": "item_cabeca_chapeu_mago"
+    },
+    {
+      "id": "ach_geometria_espacial",
+      "title": "Construtor de Formas",
+      "description": "Acerte 20 desafios de formas geométricas planas e espaciais.",
+      "subject": "Matemática",
+      "recommendedGrade": "2º ao 5º ano",
+      "rewardPoints": 250,
+      "currentProgress": 0,
+      "maxProgress": 20,
+      "isCompleted": false,
+      "isClaimed": false,
+      "iconName": "ic_badge_shapes",
+      "unlocksItemHint": "item_roupa_astronauta_pastel"
+    },
+    {
+      "id": "ach_viajante_tempo",
+      "title": "Viajante do Brasil",
+      "description": "Complete 3 missões sobre cultura, mapas e regiões brasileiras.",
+      "subject": "História e Geografia",
+      "recommendedGrade": "3º ao 5º ano",
+      "rewardPoints": 300,
+      "currentProgress": 0,
+      "maxProgress": 3,
+      "isCompleted": false,
+      "isClaimed": false,
+      "iconName": "ic_badge_compass",
+      "unlocksItemHint": "item_cenario_estacao_espacial"
+    },
+    {
+      "id": "ach_mestre_tabuada",
+      "title": "Mestre da Tabuada",
+      "description": "Vença o desafio de multiplicação e divisão com 100% de acerto em 25 questões.",
+      "subject": "Matemática",
+      "recommendedGrade": "3º ao 5º ano",
+      "rewardPoints": 400,
+      "currentProgress": 0,
+      "maxProgress": 25,
+      "isCompleted": false,
+      "isClaimed": false,
+      "iconName": "ic_badge_crown_math",
+      "unlocksItemHint": "item_cabeca_coroa_tabuada"
+    },
+    {
+      "id": "ach_guardiao_planeta",
+      "title": "Guardião do Planeta",
+      "description": "Conclua todas as fases de reciclagem, ciclo da água e sustentabilidade com 3 estrelas.",
+      "subject": "Ciências",
+      "recommendedGrade": "3º ao 5º ano",
+      "rewardPoints": 450,
+      "currentProgress": 0,
+      "maxProgress": 10,
+      "isCompleted": false,
+      "isClaimed": false,
+      "iconName": "ic_badge_earth_shield",
+      "unlocksItemHint": "item_roupa_manto_guardiao"
+    },
+    {
+      "id": "ach_lenda_ludiko",
+      "title": "Sábio do Ludiko",
+      "description": "Alcance 50 partidas educativas concluídas com nota máxima em qualquer matéria.",
+      "subject": "Multidisciplinar",
+      "recommendedGrade": "1º ao 5º ano",
+      "rewardPoints": 600,
+      "currentProgress": 0,
+      "maxProgress": 50,
+      "isCompleted": false,
+      "isClaimed": false,
+      "iconName": "ic_badge_trophy_gold",
+      "unlocksItemHint": "item_pet_dragaozinho_ludiko"
+    }
+  ],
+  "avatarCatalog": [
+    {
+      "id": "item_cenario_quarto_estudos",
+      "name": "Cantinho de Leitura Pastel",
+      "description": "Um quarto aconchegante com livros coloridos e luz suave.",
+      "category": "CENARIO",
+      "rarity": "COMUM",
+      "priceInPoints": 0,
+      "drawableResOrUrl": "bg_stage_study_room_pastel",
+      "zIndexLayer": 0,
+      "requiredAchievementId": null,
+      "unlockedByDefault": true
+    },
+    {
+      "id": "item_roupa_camiseta_pastel",
+      "name": "Camiseta Algodão Doce",
+      "description": "Camiseta leve em tons de azul e rosa pastel para começar a jornada.",
+      "category": "ROUPA",
+      "rarity": "COMUM",
+      "priceInPoints": 0,
+      "drawableResOrUrl": "avatar_outfit_cotton_candy_tee",
+      "zIndexLayer": 20,
+      "requiredAchievementId": null,
+      "unlockedByDefault": true
+    },
+    {
+      "id": "item_cabelo_basico_curto",
+      "name": "Cabelo Clássico Ludiko",
+      "description": "Penteado versátil e confortável para o dia a dia.",
+      "category": "CABELO",
+      "rarity": "COMUM",
+      "priceInPoints": 0,
+      "drawableResOrUrl": "avatar_hair_classic_short",
+      "zIndexLayer": 50,
+      "requiredAchievementId": null,
+      "unlockedByDefault": true
+    },
+    {
+      "id": "item_calcado_tenis_branco",
+      "name": "Tênis Passo Leve",
+      "description": "Tênis básico e macio para correr entre as missões.",
+      "category": "CALCADO",
+      "rarity": "COMUM",
+      "priceInPoints": 0,
+      "drawableResOrUrl": "avatar_shoes_basic_white",
+      "zIndexLayer": 15,
+      "requiredAchievementId": null,
+      "unlockedByDefault": true
+    },
+    {
+      "id": "item_cabelo_aventureiro",
+      "name": "Cabelo Explorador",
+      "description": "Mechas estilizadas com faixa esportiva cor lavanda.",
+      "category": "CABELO",
+      "rarity": "COMUM",
+      "priceInPoints": 80,
+      "drawableResOrUrl": "avatar_hair_explorer_band",
+      "zIndexLayer": 50,
+      "requiredAchievementId": null,
+      "unlockedByDefault": false
+    },
+    {
+      "id": "item_calcado_tenis_nuvem",
+      "name": "Tênis Asinha de Nuvem",
+      "description": "Tênis azul-celeste com pequenas asas laterais fofinhas.",
+      "category": "CALCADO",
+      "rarity": "COMUM",
+      "priceInPoints": 90,
+      "drawableResOrUrl": "avatar_shoes_cloud_wings",
+      "zIndexLayer": 15,
+      "requiredAchievementId": null,
+      "unlockedByDefault": false
+    },
+    {
+      "id": "item_oculos_leitura_menta",
+      "name": "Óculos Redondos Menta",
+      "description": "Armação verde-menta perfeita para pequenos cientistas e leitores.",
+      "category": "OCULOS",
+      "rarity": "COMUM",
+      "priceInPoints": 100,
+      "drawableResOrUrl": "avatar_glasses_mint_round",
+      "zIndexLayer": 45,
+      "requiredAchievementId": null,
+      "unlockedByDefault": false
+    },
+    {
+      "id": "item_roupa_jardineira_artista",
+      "name": "Jardineira Pintor de Ideias",
+      "description": "Macacão jeans pastel com bolsos cheios de pincéis e lápis de cor.",
+      "category": "ROUPA",
+      "rarity": "RARO",
+      "priceInPoints": 180,
+      "drawableResOrUrl": "avatar_outfit_artist_overalls",
+      "zIndexLayer": 20,
+      "requiredAchievementId": null,
+      "unlockedByDefault": false
+    },
+    {
+      "id": "item_cabeca_bone_retro",
+      "name": "Boné Hélice Arco-Íris",
+      "description": "Um boné divertido com hélice no topo que gira quando você acerta questões.",
+      "category": "ACESSORIO_CABECA",
+      "rarity": "RARO",
+      "priceInPoints": 200,
+      "drawableResOrUrl": "avatar_hat_propeller_pastel",
+      "zIndexLayer": 60,
+      "requiredAchievementId": null,
+      "unlockedByDefault": false
+    },
+    {
+      "id": "item_oculos_estrelas",
+      "name": "Óculos Estrelas Cadentes",
+      "description": "Lentes em formato de estrela com brilho lilás.",
+      "category": "OCULOS",
+      "rarity": "RARO",
+      "priceInPoints": 210,
+      "drawableResOrUrl": "avatar_glasses_star_frames",
+      "zIndexLayer": 45,
+      "requiredAchievementId": null,
+      "unlockedByDefault": false
+    },
+    {
+      "id": "item_calcado_botas_foguete",
+      "name": "Botas Turbo de Molas",
+      "description": "Botas tecnológicas cor pêssego que deixam o pulo do avatar mais alto.",
+      "category": "CALCADO",
+      "rarity": "RARO",
+      "priceInPoints": 220,
+      "drawableResOrUrl": "avatar_shoes_rocket_boots",
+      "zIndexLayer": 15,
+      "requiredAchievementId": null,
+      "unlockedByDefault": false
+    },
+    {
+      "id": "item_cenario_floresta_encantada",
+      "name": "Bosque dos Vagalumes",
+      "description": "Cenário mágico ao ar livre com árvores pastel e luzes flutuantes.",
+      "category": "CENARIO",
+      "rarity": "RARO",
+      "priceInPoints": 250,
+      "drawableResOrUrl": "bg_stage_firefly_forest",
+      "zIndexLayer": 0,
+      "requiredAchievementId": "ach_curioso_natureza",
+      "unlockedByDefault": false
+    },
+    {
+      "id": "item_pet_corujinha_sabia",
+      "name": "Corujinha Filó",
+      "description": "Uma corujinha de cachecol que acompanha suas leituras no palco.",
+      "category": "PET",
+      "rarity": "RARO",
+      "priceInPoints": 260,
+      "drawableResOrUrl": "avatar_pet_wise_owl",
+      "zIndexLayer": 30,
+      "requiredAchievementId": "ach_primeiros_passos",
+      "unlockedByDefault": false
+    },
+    {
+      "id": "item_cabeca_chapeu_mago",
+      "name": "Chapéu do Mago das Sílabas",
+      "description": "Chapéu pontudo azul-noite bordado com constelações e letras douradas.",
+      "category": "ACESSORIO_CABECA",
+      "rarity": "EPICO",
+      "priceInPoints": 340,
+      "drawableResOrUrl": "avatar_hat_syllable_wizard",
+      "zIndexLayer": 60,
+      "requiredAchievementId": "ach_mestre_silabas",
+      "unlockedByDefault": false
+    },
+    {
+      "id": "item_roupa_astronauta_pastel",
+      "name": "Traje Astronauta das Formas",
+      "description": "Roupa espacial completa com emblemas geométricos brilhantes.",
+      "category": "ROUPA",
+      "rarity": "EPICO",
+      "priceInPoints": 350,
+      "drawableResOrUrl": "avatar_outfit_pastel_astronaut",
+      "zIndexLayer": 20,
+      "requiredAchievementId": "ach_geometria_espacial",
+      "unlockedByDefault": false
+    },
+    {
+      "id": "item_pet_raposa_cristal",
+      "name": "Raposinha Faísca",
+      "description": "Mascote fofa de cauda cintilante que comemora sua ofensiva de estudos.",
+      "category": "PET",
+      "rarity": "EPICO",
+      "priceInPoints": 380,
+      "drawableResOrUrl": "avatar_pet_crystal_fox",
+      "zIndexLayer": 30,
+      "requiredAchievementId": "ach_ofensiva_5dias",
+      "unlockedByDefault": false
+    },
+    {
+      "id": "item_cenario_estacao_espacial",
+      "name": "Observatório das Galáxias",
+      "description": "Palco espacial com planetas em tons pastéis orbitando ao fundo.",
+      "category": "CENARIO",
+      "rarity": "EPICO",
+      "priceInPoints": 400,
+      "drawableResOrUrl": "bg_stage_galaxy_observatory",
+      "zIndexLayer": 0,
+      "requiredAchievementId": "ach_viajante_tempo",
+      "unlockedByDefault": false
+    },
+    {
+      "id": "item_cabeca_coroa_tabuada",
+      "name": "Coroa Dourada dos Números",
+      "description": "Insígnia real exclusiva para quem dominou os desafios de multiplicação.",
+      "category": "ACESSORIO_CABECA",
+      "rarity": "LENDARIO",
+      "priceInPoints": 500,
+      "drawableResOrUrl": "avatar_hat_golden_math_crown",
+      "zIndexLayer": 60,
+      "requiredAchievementId": "ach_mestre_tabuada",
+      "unlockedByDefault": false
+    },
+    {
+      "id": "item_roupa_manto_guardiao",
+      "name": "Manto Solar do Guardião",
+      "description": "Traje lendário com capa esvoaçante esmeralda e dourada.",
+      "category": "ROUPA",
+      "rarity": "LENDARIO",
+      "priceInPoints": 550,
+      "drawableResOrUrl": "avatar_outfit_guardian_cape",
+      "zIndexLayer": 20,
+      "requiredAchievementId": "ach_guardiao_planeta",
+      "unlockedByDefault": false
+    },
+    {
+      "id": "item_pet_dragaozinho_ludiko",
+      "name": "Dragãozinho Ludi de Cristal",
+      "description": "O mascote mais raro do Ludiko! Solta estrelinhas douradas quando você vence.",
+      "category": "PET",
+      "rarity": "LENDARIO",
+      "priceInPoints": 650,
+      "drawableResOrUrl": "avatar_pet_crystal_dragon",
+      "zIndexLayer": 30,
+      "requiredAchievementId": "ach_lenda_ludiko",
+      "unlockedByDefault": false
+    }
+  ],
+  "cindyCelebrationPhrases": [
+    {
+      "trigger": "ACHIEVEMENT_CLAIMED",
+      "text": "Uau, você desbloqueou uma nova conquista! Suas estrelas já estão brilhando na carteira!"
+    },
+    {
+      "trigger": "RARE_ITEM_UNLOCKED",
+      "text": "Ficou incrível! Esse acessório raro combinou super bem com o seu avatar!"
+    },
+    {
+      "trigger": "LEGENDARY_ITEM_UNLOCKED",
+      "text": "Inacreditável! Você conquistou um item lendário estudando e jogando! Estou muito orgulhosa de você!"
+    }
+  ]
+}

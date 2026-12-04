@@ -1,7 +1,8 @@
 {
   "slug": "4ano-gm3",
-  "titulo": "Desafio Geométrico - 4º Ano",
+  "titulo": "Mapa do Tesouro em Colunas",
+  "emoji": "🗺️",
   "categoria_slug": "matematica",
   "pontos_por_acerto": 10,
-  "ordem": 4
+  "ordem": 3
 }

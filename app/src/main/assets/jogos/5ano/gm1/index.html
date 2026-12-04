@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Mercado Flutuante com o Clip — 5º Ano</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../ludiko-theme.css">
+</head>
+<body>
+  <div id="game-viewport">
+
+    <canvas id="scale-fx-canvas"></canvas>
+
+
+    <header id="hud-bar">
+      <div class="hud-left">
+        <button id="btn-home" class="hud-btn" title="Reiniciar Mercado">
+          <img src="image/home.png" alt="Home">
+        </button>
+        <button id="btn-sound" class="hud-btn" title="Ouvir o Clip novamente">
+          <img src="image/sound.png" alt="Som">
+        </button>
+      </div>
+
+      <div class="hud-center">
+        <div class="status-pill">Pedido <span id="stage-num">1</span>/4 | Pérolas: <strong id="score-val">0</strong></div>
+      </div>
+
+      <div id="lives-panel">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 1">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 2">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 3">
+      </div>
+    </header>
+
+    <div id="rotate-suggestion">Gire a tela para melhor visualização</div>
+
+
+    <section id="balance-arena">
+      <div class="order-banner" id="order-goal">PEDIDO DO MERCADO: Equilibre a balança!</div>
+
+      <div id="scale-structure">
+
+        <div id="scale-beam">
+
+          <div class="scale-pan left-pan" id="left-pan">
+            <div class="pan-label">PEDIDO DO CLIENTE</div>
+            <div class="pan-value" id="target-display">3/4</div>
+            <div class="liquid-beaker">
+              <div class="liquid-fill" id="target-liquid"></div>
+            </div>
+          </div>
+
+
+          <div class="scale-pan right-pan" id="right-pan">
+            <div class="pan-label">SEU PRATO (<span id="current-decimal">0,00</span>)</div>
+            <div class="pan-value" id="current-fraction">0</div>
+            <div class="liquid-beaker">
+              <div class="liquid-fill user-liquid" id="user-liquid"></div>
+            </div>
+          </div>
+        </div>
+
+
+        <div id="scale-fulcrum">▲</div>
+      </div>
+
+
+      <div class="scale-actions">
+        <button id="btn-clear-pan" class="secondary-btn">↺ Esvaziar Prato</button>
+        <button id="btn-weigh-check" class="primary-btn">⚖ Selar Acordo</button>
+      </div>
+    </section>
+
+
+    <main id="weights-ocean"></main>
+
+
+    <aside id="clip-anchor">
+      <div id="clip-body" title="Clique no Clip para repetir o pedido!">
+        <img src="image/logo.png" id="clip-img" alt="Clip">
+      </div>
+      <div id="clip-bubble">
+        <p id="clip-voice-text">Arraste os frascos e pesos até o prato direito para deixar a balança bem retinha na horizontal!</p>
+      </div>
+    </aside>
+
+
+    <div id="end-overlay" class="hidden">
+      <div class="modal-card">
+        <img src="image/logo.png" class="modal-clip" alt="Clip">
+        <h2 id="modal-title">Mestre das Medidas!</h2>
+        <p id="modal-desc"></p>
+        <div class="modal-actions">
+          <button id="btn-popup-restart" class="modal-btn btn-restart">🔄 Reiniciar Jogo</button>
+          <button id="btn-popup-home" class="modal-btn btn-home-link">🏠 Tela Inicial</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../game-runtime.js"></script>
+  <script src="../../game-session.js"></script>
+  <script src="gm1.js"></script>
+</body>
+</html>

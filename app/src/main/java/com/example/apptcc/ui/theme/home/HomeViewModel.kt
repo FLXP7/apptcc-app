@@ -10,6 +10,9 @@ import com.example.apptcc.ui.game.ChildAvatar
 import com.example.apptcc.ui.game.DefaultHomeCatalogRepository
 import com.example.apptcc.ui.game.GameChild
 import com.example.apptcc.ui.game.HomeCatalogRepository
+import com.example.apptcc.ui.theme.LudikoGreenSoft
+import com.example.apptcc.ui.theme.LudikoLilac
+import com.example.apptcc.ui.theme.LudikoSage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -44,7 +47,32 @@ class HomeViewModel(
     }
 
     fun setEditingAvatar(editing: Boolean) {
-        state.update { it.copy(editingAvatar = editing) }
+        state.update {
+            it.copy(
+                editingAvatar = editing,
+                pendingHighlightAchievementId = if (editing) it.pendingHighlightAchievementId else null,
+                pendingPreviewItemId = if (editing) it.pendingPreviewItemId else null
+            )
+        }
+    }
+
+    fun openAvatarWithHighlight(achievementId: String?, previewItemId: String?) {
+        state.update {
+            it.copy(
+                editingAvatar = true,
+                pendingHighlightAchievementId = achievementId,
+                pendingPreviewItemId = previewItemId
+            )
+        }
+    }
+
+    fun clearAvatarHighlight() {
+        state.update {
+            it.copy(
+                pendingHighlightAchievementId = null,
+                pendingPreviewItemId = null
+            )
+        }
     }
 
     fun onChildSelected(context: Context, selected: GameChild) {
@@ -135,13 +163,13 @@ fun mapHomeCatalog(data: JSONObject, available: Set<String>): HomeUiState {
                     it.getString("titulo"),
                     "Vamos aprender!",
                     it.optString("emoji", "🎮"),
-                    Color(0xFFF0FAE8),
+                    LudikoGreenSoft,
                     it.getString("slug")
                 )
             }
         ActivitySectionUi(
             section.getString("titulo"),
-            color(section.optString("cor_onda"), Color(0xFFCBE6B4)),
+            color(section.optString("cor_onda"), LudikoSage),
             cards,
             section.getString("categoria_id"),
             section.getString("_id")
@@ -157,7 +185,7 @@ fun mapHomeCatalog(data: JSONObject, available: Set<String>): HomeUiState {
                 "contos" -> Icons.Rounded.AutoStories
                 else -> Icons.Rounded.Public
             }
-            CategoryItemUi(it.getString("titulo"), icon, color(it.optString("cor_fundo"), Color(0xFFCEB1DE)), it.getString("_id"))
+            CategoryItemUi(it.getString("titulo"), icon, color(it.optString("cor_fundo"), LudikoLilac), it.getString("_id"))
         }
     val child = data.getJSONObject("crianca")
     return HomeUiState(

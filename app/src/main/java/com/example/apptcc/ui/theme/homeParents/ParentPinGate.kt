@@ -17,14 +17,17 @@ fun validParentPin(value: String) = value.matches(Regex("[0-9]{4}"))
 @Composable
 fun PinField(value: String, onChange: (String) -> Unit, label: String, enabled: Boolean) {
     OutlinedTextField(value, { onChange(it.filter { c -> c in '0'..'9' }.take(4)) },
-        label = { Text(label, fontFamily = BricolageGrotesqueFontFamily) },
-        supportingText = { Text("4 números", fontFamily = BricolageGrotesqueFontFamily) }, singleLine = true,
+        label = { Text(label, fontFamily = Baloo2FontFamily) },
+        supportingText = { Text("4 números", fontFamily = Baloo2FontFamily) }, singleLine = true,
         enabled = enabled, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp),
         colors = OutlinedTextFieldDefaults.colors(
-            unfocusedBorderColor = androidx.compose.ui.graphics.Color(0xFFBFDBFE),
+            focusedContainerColor = LudikoInputSurface,
+            unfocusedContainerColor = LudikoInputSurface,
+            unfocusedBorderColor = LudikoTealBorder,
             focusedBorderColor = IdentidadeAzul,
             focusedLabelColor = IdentidadeAzulForte,
-            unfocusedLabelColor = Gray
+            unfocusedLabelColor = Gray,
+            cursorColor = IdentidadeAzul
         ),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
         visualTransformation = PasswordVisualTransformation())

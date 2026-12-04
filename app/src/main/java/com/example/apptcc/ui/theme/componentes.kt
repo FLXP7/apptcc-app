@@ -22,7 +22,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// Botão customizado largo com ícone esquerdo e texto ilustrativo
 @Composable
 fun SelectionButton(
     text: String,
@@ -53,10 +52,10 @@ fun SelectionButton(
             Spacer(modifier = Modifier.width(16.dp))
             Text(
                 text = text,
-                color = Color(0xFF1E293B),
+                color = LudikoInkPrimary,
                 fontFamily = Baloo2FontFamily,
                 fontSize = 22.sp,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Bold
             )
         }
     }

@@ -54,7 +54,6 @@ import com.example.apptcc.ai.SkillBreakdownDto
 import com.example.apptcc.ai.buildParentInsightsRequest
 import com.example.apptcc.ai.toWeeklyPanelSnapshot
 import com.example.apptcc.ui.theme.Baloo2FontFamily
-import com.example.apptcc.ui.theme.BricolageGrotesqueFontFamily
 import com.example.apptcc.ui.theme.GameColors
 import com.example.apptcc.ui.theme.IdentidadeAzulForte
 import com.example.apptcc.ui.theme.IdentidadeAzulSuave
@@ -65,6 +64,8 @@ import com.example.apptcc.ui.theme.IdentidadeRoxoForte
 import com.example.apptcc.ui.theme.IdentidadeRoxoSuave
 import com.example.apptcc.ui.theme.IdentidadeVerdeForte
 import com.example.apptcc.ui.theme.IdentidadeVerdeSuave
+import com.example.apptcc.ui.theme.LudikoLilacSurface
+import com.example.apptcc.ui.theme.LudikoTealBorderSoft
 import com.example.apptcc.ui.theme.RoundedActionButton
 import org.json.JSONObject
 
@@ -98,10 +99,10 @@ fun CindyParentInsightsSection(
         onGenerate(request)
     }
 
-    HorizontalDivider(color = Color(0xFFE2E8F0))
+    HorizontalDivider(color = LudikoTealBorderSoft)
 
     Surface(
-        color = Color(0xFFF5F3FF),
+        color = LudikoLilacSurface,
         shape = RoundedCornerShape(24.dp),
         border = BorderStroke(1.dp, IdentidadeRoxoSuave),
         modifier = Modifier.fillMaxWidth()
@@ -188,7 +189,7 @@ private fun CindyParentIdleCard(
             Spacer(Modifier.width(8.dp))
             Text(
                 text = "Gerar análise da Cindy",
-                fontFamily = BricolageGrotesqueFontFamily,
+                fontFamily = Baloo2FontFamily,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -277,7 +278,7 @@ private fun CindyParentErrorCard(
             Spacer(Modifier.width(8.dp))
             Text(
                 text = if (state.isRetryable) "Tentar novamente" else "Gerar análise da Cindy",
-                fontFamily = BricolageGrotesqueFontFamily,
+                fontFamily = Baloo2FontFamily,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -369,7 +370,7 @@ private fun CindyParentReportCard(
                 LinearProgressIndicator(
                     progress = { clampedScore / 100f },
                     color = IdentidadeRoxo,
-                    trackColor = Color(0xFFE2E8F0),
+                    trackColor = LudikoTealBorderSoft,
                     strokeCap = StrokeCap.Round,
                     modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))
                 )
@@ -530,7 +531,7 @@ private fun SkillBreakdownItem(skill: SkillBreakdownDto) {
             LinearProgressIndicator(
                 progress = { mastery / 100f },
                 color = style.contentColor,
-                trackColor = Color(0xFFE2E8F0),
+                trackColor = LudikoTealBorderSoft,
                 strokeCap = StrokeCap.Round,
                 modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
             )

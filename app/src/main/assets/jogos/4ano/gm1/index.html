@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Feirinha das Frações e Moedas — 4º Ano</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../ludiko-theme.css">
+</head>
+<body>
+  <div id="rotate-suggestion">
+    <div class="rotate-card">
+      <div class="rotate-icon">📱</div>
+      <p>Por favor, gire o seu dispositivo para a posição horizontal para jogar melhor!</p>
+    </div>
+  </div>
+
+  <div id="game-container">
+    <header id="hud">
+      <div class="hud-left">
+        <button id="btn-home" class="hud-btn" title="Tela Inicial">
+          <img src="image/home.png" alt="Home">
+        </button>
+        <button id="btn-sound" class="hud-btn" title="Alternar Som">
+          <img src="image/sound.png" alt="Som">
+        </button>
+      </div>
+
+      <div class="hud-center">
+        <div class="score-capsule">
+          <svg class="pixel-star" viewBox="0 0 16 16" width="24" height="24">
+            <path d="M7 1h2v2H7z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M6 3h4v2H6z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M1 5h14v2H1z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M2 7h12v2H2z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M3 9h10v2H3z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M4 11h3v4H4zM9 11h3v4H9z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M7 2h1v2H7zM2 6h3v1H2z" fill="#fff59d"/>
+            <path d="M4 10h1v2H4zM11 10h1v2H11z" fill="#f57c00"/>
+          </svg>
+          <span class="score-text"><span id="score-val">0</span> pts</span>
+          <div class="phase-badge">Fase <span id="phase-val">1</span>/4</div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div id="lives-panel">
+          <img src="image/heart.png" class="heart-icon" alt="Vida">
+          <img src="image/heart.png" class="heart-icon" alt="Vida">
+          <img src="image/heart.png" class="heart-icon" alt="Vida">
+        </div>
+      </div>
+    </header>
+
+    <main id="play-area">
+      <div class="market-stand">
+        <div class="order-card">
+          <h2>Pedido da Feira</h2>
+          <p id="order-text">Monte o valor exato na balança!</p>
+          <div class="target-display">
+            <span>Objetivo:</span>
+            <strong id="target-value">R$ 0,00</strong>
+          </div>
+        </div>
+
+        <div class="scale-wrapper">
+          <div class="scale-tray" id="scale-tray">
+            <span class="tray-placeholder">Arraste ou clique nos itens abaixo para colocar na balança</span>
+          </div>
+          <div class="scale-base">
+            <span id="current-total">Atual: R$ 0,00</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="items-shelf">
+        <h3>Itens Disponíveis</h3>
+        <div class="items-grid" id="items-grid"></div>
+        <div class="shelf-controls">
+          <button id="btn-clear" class="game-btn btn-yellow">Limpar Balança</button>
+          <button id="btn-confirm" class="game-btn btn-purple">Confirmar Pedido</button>
+        </div>
+      </div>
+    </main>
+
+    <div id="clip-container">
+      <div id="clip-dialog">
+        <p id="clip-text">Bem-vindo à Feirinha das Frações e Moedas! Ajude-me a montar os pedidos corretos.</p>
+      </div>
+      <img src="image/logo.png" id="clip-mascot" alt="Mascote Clip">
+    </div>
+
+    <div id="end-overlay" class="overlay hidden">
+      <div class="modal-card">
+        <h1 id="modal-title">Fim de Jogo!</h1>
+        <p id="modal-msg">Você concluiu todos os pedidos da feira!</p>
+        <div class="modal-score">Pontuação Final: <span id="final-score">0</span></div>
+        <div class="modal-buttons">
+          <button id="btn-popup-restart" class="game-btn btn-purple">🔄 Reiniciar Jogo</button>
+          <button id="btn-popup-home" class="game-btn btn-yellow">🏠 Tela Inicial</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../game-runtime.js"></script>
+  <script src="../../game-session.js"></script>
+  <script src="gm1.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Bioquímica em Colapso — 5º Ano</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../ludiko-theme.css">
+</head>
+<body>
+  <div id="game-viewport">
+
+    <canvas id="bio-flow-canvas"></canvas>
+
+
+    <header id="hud-bar">
+      <div class="hud-left">
+        <button id="btn-home" class="hud-btn" title="Reiniciar Painel Vital" aria-label="Reiniciar Painel Vital">
+          <img src="image/home.png" alt="Home">
+        </button>
+        <button id="btn-sound" class="hud-btn" title="Ouvir o Clip novamente" aria-label="Ouvir o Clip novamente">
+          <img src="image/sound.png" alt="Som">
+        </button>
+      </div>
+
+      <div class="hud-center">
+        <div class="status-pill">Ciclo <span id="stage-num">1</span>/4 | Homeostase: <strong id="score-val">0</strong> pts</div>
+      </div>
+
+      <div id="lives-panel" aria-label="Vidas restantes">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 1">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 2">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 3">
+      </div>
+    </header>
+
+
+    <main id="body-control-deck">
+      <div class="mission-header" id="bio-mission">ALERTA 1: Equilibre os sistemas do corpo humano!</div>
+
+
+      <div id="organs-grid">
+        <div class="organ-station" data-organ="pulmoes">
+          <div class="organ-badge">SISTEMA RESPIRATÓRIO</div>
+          <div class="organ-title">🫁 PULMÕES</div>
+          <div class="vital-meter"><div class="vital-fill" id="bar-o2" style="width: 40%;"></div></div>
+          <span class="organ-hint">Troca Gasosa (O₂ / CO₂)</span>
+        </div>
+
+        <div class="organ-station" data-organ="intestino">
+          <div class="organ-badge">SISTEMA DIGESTÓRIO</div>
+          <div class="organ-title">🧬 INTESTINO DELGADO</div>
+          <div class="vital-meter"><div class="vital-fill" id="bar-nutri" style="width: 45%;"></div></div>
+          <span class="organ-hint">Absorção de Nutrientes</span>
+        </div>
+
+        <div class="organ-station" data-organ="coracao">
+          <div class="organ-badge">SISTEMA CIRCULATÓRIO</div>
+          <div class="organ-title">❤️ CORAÇÃO</div>
+          <div class="vital-meter"><div class="vital-fill" id="bar-circ" style="width: 50%;"></div></div>
+          <span class="organ-hint">Bombeamento Sanguíneo</span>
+        </div>
+
+        <div class="organ-station" data-organ="rins">
+          <div class="organ-badge">SISTEMA EXCRETOR</div>
+          <div class="organ-title">💧 RINS</div>
+          <div class="vital-meter"><div class="vital-fill" id="bar-clean" style="width: 55%;"></div></div>
+          <span class="organ-hint">Filtragem de Toxinas</span>
+        </div>
+      </div>
+    </main>
+
+
+    <section id="bloodstream-arena"></section>
+
+
+    <aside id="clip-anchor">
+      <div id="clip-body" title="Clique no Clip para repetir a orientação!">
+        <img src="image/logo.png" id="clip-img" alt="Clip">
+      </div>
+      <div id="clip-bubble">
+        <p id="clip-voice-text">Arraste cada molécula ou resíduo da corrente sanguínea até o órgão responsável por processá-lo!</p>
+      </div>
+    </aside>
+
+
+    <div id="end-overlay" class="hidden">
+      <div class="modal-card">
+        <img src="image/logo.png" class="modal-clip" alt="Clip">
+        <h2 id="modal-title">Equilíbrio Vital Alcançado!</h2>
+        <p id="modal-desc"></p>
+        <div class="modal-actions">
+          <button id="btn-popup-restart" class="modal-btn btn-restart">🔄 Reiniciar Jogo</button>
+          <button id="btn-popup-home" class="modal-btn btn-home-link">🏠 Tela Inicial</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../game-runtime.js"></script>
+  <script src="../../game-session.js"></script>
+  <script src="gc1.js"></script>
+</body>
+</html>

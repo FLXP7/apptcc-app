@@ -40,8 +40,16 @@ import com.example.apptcc.ai.VoiceMediaHandle
 import com.example.apptcc.ai.VoiceMediaHandleFactory
 import com.example.apptcc.ai.WeeklyPanelSnapshot
 import com.example.apptcc.ai.buildParentInsightsRequest
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Calculate
 import com.example.apptcc.ui.game.GameApi
 import com.example.apptcc.ui.game.GameChild
+import com.example.apptcc.ui.home.ActivityCardUi
+import com.example.apptcc.ui.home.ActivitySectionUi
+import com.example.apptcc.ui.home.CategoryItemUi
+import com.example.apptcc.ui.home.HomeUiState
+import com.example.apptcc.ui.home.extractHomeTipTopics
 import com.sun.net.httpserver.HttpServer
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -1024,6 +1032,438 @@ class AiCindyIntegrationTest {
             )
         } finally {
             testScope.cancel()
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun networkTimeoutsTransientRetrySingleReadAndDoubleClickProtectionWork() = runBlocking {
+        assertEquals(15_000, AiFeedbackNetworkModule.httpClient.connectTimeoutMillis)
+        assertEquals(25_000, AiFeedbackNetworkModule.httpClient.readTimeoutMillis)
+        assertEquals(15_000, AiFeedbackNetworkModule.httpClient.writeTimeoutMillis)
+        assertEquals(30_000, AiFeedbackNetworkModule.httpClient.callTimeoutMillis)
+
+        val retryServer = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        var healthStatus = 200
+        retryServer.createContext("/health") { exchange ->
+            val payload = """{"success":${healthStatus == 200}}""".toByteArray()
+            exchange.sendResponseHeaders(healthStatus, payload.size.toLong())
+            exchange.responseBody.use { it.write(payload) }
+        }
+        retryServer.start()
+        val previousBaseUrl = GameApi.baseUrl
+        try {
+            GameApi.baseUrl = "http://127.0.0.1:${retryServer.address.port}"
+            assertTrue(GameApi.pingHealth(3_000))
+            healthStatus = 503
+            assertFalse(GameApi.pingHealth(3_000))
+            GameApi.baseUrl = "http://127.0.0.1:1"
+            assertFalse(GameApi.pingHealth(500))
+        } finally {
+            GameApi.baseUrl = previousBaseUrl
+            retryServer.stop(0)
+        }
+
+        var transientAttempts = 0
+        val retry503Repo = DefaultEducationalFeedbackRepository(
+            apiService = FakeAiApiService(
+                tipResponder = { _, _ ->
+                    transientAttempts++
+                    if (transientAttempts == 1) {
+                        val err = errorJsonResponse(503, """{"success":false,"error":{"code":"AI_BUSY","message":"Ocupada"}}""")
+                        Response.error(err.code, err.body)
+                    } else {
+                        Response.success(
+                            201,
+                            EducationalFeedbackResponse(
+                                success = true,
+                                data = sampleFeedbackData("EXCITED").copy(
+                                    audioHash = "hash-unico",
+                                    fromAudioCache = true,
+                                    clientCacheHit = false,
+                                    audioBase64 = "ZmFrZS11bmljby1hdWRpbw=="
+                                )
+                            )
+                        )
+                    }
+                }
+            ),
+            ioDispatcher = Dispatchers.Unconfined,
+            tokenRefresher = { null },
+            retryDelayMs = 1L
+        )
+        val retry503Result = retry503Repo.requestTip("tok", CindyTipRequest("child-1", "Bia", "2ano", 50))
+        assertTrue(retry503Result.isSuccess)
+        assertEquals(2, transientAttempts)
+        assertEquals("ZmFrZS11bmljby1hdWRpbw==", retry503Result.getOrThrow().audioBase64)
+        assertEquals("ZmFrZS11bmljby1hdWRpbw==", retry503Result.getOrThrow().feedback.audioBase64)
+
+        var timeoutAttempts = 0
+        val timeoutRetryRepo = DefaultEducationalFeedbackRepository(
+            apiService = FakeAiApiService(
+                feedbackResponder = { _, _ ->
+                    timeoutAttempts++
+                    if (timeoutAttempts == 1) {
+                        throw SocketTimeoutException("read timed out")
+                    }
+                    Response.success(
+                        201,
+                        EducationalFeedbackResponse(
+                            success = true,
+                            audioBase64 = "ZmFrZS1sZWdhY3k=",
+                            data = sampleFeedbackData("HAPPY")
+                        )
+                    )
+                }
+            ),
+            ioDispatcher = Dispatchers.Unconfined,
+            tokenRefresher = { null },
+            retryDelayMs = 1L
+        )
+        val timeoutRetryResult = timeoutRetryRepo.requestFeedback(
+            "tok",
+            EducationalFeedbackRequest("child-1", ActivityDataDto("Soma", 5, 5))
+        )
+        assertTrue(timeoutRetryResult.isSuccess)
+        assertEquals(2, timeoutAttempts)
+        assertEquals("ZmFrZS1sZWdhY3k=", timeoutRetryResult.getOrThrow().audioBase64)
+
+        var badRequestAttempts = 0
+        val noRetry400Repo = DefaultEducationalFeedbackRepository(
+            apiService = FakeAiApiService(
+                tipResponder = { _, _ ->
+                    badRequestAttempts++
+                    val err = errorJsonResponse(400, """{"success":false,"error":{"code":"BAD","message":"Invalido"}}""")
+                    Response.error(err.code, err.body)
+                }
+            ),
+            ioDispatcher = Dispatchers.Unconfined,
+            tokenRefresher = { null },
+            retryDelayMs = 1L
+        )
+        assertTrue(noRetry400Repo.requestTip("tok", CindyTipRequest("child-1", "Bia", "2ano", 50)).isFailure)
+        assertEquals(1, badRequestAttempts)
+
+        var persistent504Attempts = 0
+        val capped504Repo = DefaultEducationalFeedbackRepository(
+            apiService = FakeAiApiService(
+                tipResponder = { _, _ ->
+                    persistent504Attempts++
+                    val err = errorJsonResponse(504, """{"success":false,"error":{"code":"AI_TIMEOUT","message":"Timeout"}}""")
+                    Response.error(err.code, err.body)
+                }
+            ),
+            ioDispatcher = Dispatchers.Unconfined,
+            tokenRefresher = { null },
+            retryDelayMs = 1L
+        )
+        assertTrue(capped504Repo.requestTip("tok", CindyTipRequest("child-1", "Bia", "2ano", 50)).isFailure)
+        assertEquals(2, persistent504Attempts)
+
+        val tempDir = Files.createTempDirectory("cindy_prefetch_guard_test").toFile()
+        val testScope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+        try {
+            var completedCallback: (() -> Unit)? = null
+            val audioPlayer = CindyAudioPlayer(
+                scope = testScope,
+                mediaHandleFactory = VoiceMediaHandleFactory {
+                    object : VoiceMediaHandle {
+                        override fun prepareAndPlay(
+                            file: File,
+                            onReady: () -> Unit,
+                            onCompleted: () -> Unit,
+                            onError: () -> Unit
+                        ) {
+                            completedCallback = onCompleted
+                            onReady()
+                        }
+
+                        override fun stopAndRelease() = Unit
+                    }
+                },
+                ioDispatcher = Dispatchers.Unconfined,
+                mainDispatcher = Dispatchers.Unconfined
+            )
+
+            val pendingTip = CompletableDeferred<Result<EducationalFeedbackDataDto>>()
+            val pendingFeedback = CompletableDeferred<Result<EducationalFeedbackDataDto>>()
+            var tipCalls = 0
+            var feedbackCalls = 0
+            val sampleAudio = java.util.Base64.getEncoder()
+                .encodeToString(byteArrayOf(0x49, 0x44, 0x33, 0x04, 0x01, 0x02))
+
+            val doubleClickRepo = object : EducationalFeedbackRepository {
+                override suspend fun requestTip(
+                    bearerToken: String,
+                    request: CindyTipRequest
+                ): Result<EducationalFeedbackDataDto> {
+                    tipCalls++
+                    return pendingTip.await()
+                }
+
+                override suspend fun requestFeedback(
+                    bearerToken: String,
+                    request: EducationalFeedbackRequest
+                ): Result<EducationalFeedbackDataDto> {
+                    feedbackCalls++
+                    return pendingFeedback.await()
+                }
+            }
+
+            val vm = EducationalFeedbackViewModel(doubleClickRepo, testScope, null, audioPlayer)
+            vm.requestTip("tok", "64f1a2b3c4d5e6f7a8b9c0d1", "Bia", "2ano", 50)
+            assertTrue(vm.uiState.value is CindyUiState.Thinking)
+
+            vm.requestTip("tok", "64f1a2b3c4d5e6f7a8b9c0d1", "Bia", "2ano", 50)
+            vm.requestFeedback("tok", "64f1a2b3c4d5e6f7a8b9c0d1", "Soma", 10, 10)
+            vm.retry()
+            assertEquals(1, tipCalls)
+            assertEquals(0, feedbackCalls)
+            assertTrue(vm.uiState.value is CindyUiState.Thinking)
+
+            pendingTip.complete(Result.success(sampleFeedbackData("HAPPY")))
+            assertTrue(vm.uiState.value is CindyUiState.Speaking)
+
+            vm.dismiss()
+            vm.requestFeedback("tok", "64f1a2b3c4d5e6f7a8b9c0d1", "Trem das Sílabas", 10, 10)
+            assertTrue(vm.uiState.value is CindyUiState.Thinking)
+            assertEquals(1, feedbackCalls)
+
+            pendingFeedback.complete(
+                Result.success(
+                    sampleFeedbackData("CELEBRATING").copy(
+                        interactionId = "int-prefetch-1",
+                        audioBase64 = sampleAudio
+                    )
+                )
+            )
+            val speaking = vm.uiState.value as CindyUiState.Speaking
+            assertEquals(CindyAgentState.Idle, vm.agentState.value)
+            assertFalse(vm.isAudioPlaying.value)
+
+            vm.ensureAutoVoicePlayedInDir(tempDir, speaking.interactionId, speaking.feedback.cindyMessage)
+            assertEquals(CindyAgentState.Speaking, vm.agentState.value)
+            assertTrue(vm.isAudioPlaying.value)
+            assertEquals(1, feedbackCalls)
+            requireNotNull(completedCallback).invoke()
+            assertEquals(CindyAgentState.Idle, vm.agentState.value)
+        } finally {
+            testScope.cancel()
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun homeTipTopicsRotateAcrossConsecutiveTipRequestsAndResetOnChildSwitch() = runBlocking {
+        val homeState = HomeUiState(
+            childName = "Bia",
+            score = 120,
+            categories = listOf(
+                CategoryItemUi("Português", Icons.AutoMirrored.Rounded.MenuBook, androidx.compose.ui.graphics.Color.White, "cat-pt"),
+                CategoryItemUi("Matemática", Icons.Rounded.Calculate, androidx.compose.ui.graphics.Color.White, "cat-mat")
+            ),
+            sections = listOf(
+                ActivitySectionUi(
+                    title = "Letras e Sons",
+                    waveColor = androidx.compose.ui.graphics.Color.White,
+                    cards = listOf(
+                        ActivityCardUi("Trem das Sílabas", "Sub", "🚂", androidx.compose.ui.graphics.Color.White, "trem", enabled = true),
+                        ActivityCardUi("Pescaria da Letra", "Sub", "🎣", androidx.compose.ui.graphics.Color.White, "pesca", enabled = true),
+                        ActivityCardUi("Jogo Futuro", "Sub", "🚀", androidx.compose.ui.graphics.Color.White, "futuro", enabled = false)
+                    ),
+                    categoryId = "cat-pt"
+                ),
+                ActivitySectionUi(
+                    title = "Números",
+                    waveColor = androidx.compose.ui.graphics.Color.White,
+                    cards = listOf(
+                        ActivityCardUi("Soma Mental", "Sub", "➕", androidx.compose.ui.graphics.Color.White, "soma", enabled = true)
+                    ),
+                    categoryId = "cat-mat"
+                )
+            )
+        )
+
+        val extractedTopics = extractHomeTipTopics(homeState)
+        assertEquals(
+            listOf(
+                "Português: Trem das Sílabas",
+                "Português: Pescaria da Letra",
+                "Matemática: Soma Mental",
+                "Português",
+                "Matemática"
+            ),
+            extractedTopics
+        )
+        assertFalse(extractedTopics.any { it.contains("Jogo Futuro") })
+
+        val testScope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+        try {
+            val capturedFocuses = mutableListOf<String?>()
+            var pendingDeferred: CompletableDeferred<Result<EducationalFeedbackDataDto>>? = null
+
+            val repo = object : EducationalFeedbackRepository {
+                override suspend fun requestFeedback(
+                    bearerToken: String,
+                    request: EducationalFeedbackRequest
+                ): Result<EducationalFeedbackDataDto> = Result.success(sampleFeedbackData())
+
+                override suspend fun requestTip(
+                    bearerToken: String,
+                    request: CindyTipRequest
+                ): Result<EducationalFeedbackDataDto> {
+                    capturedFocuses.add(request.focus)
+                    val currentDeferred = pendingDeferred
+                    return if (currentDeferred != null) {
+                        currentDeferred.await()
+                    } else {
+                        Result.success(
+                            sampleFeedbackData("HAPPY").copy(
+                                interactionId = "tip-${capturedFocuses.size}"
+                            )
+                        )
+                    }
+                }
+            }
+
+            val vm = EducationalFeedbackViewModel(repo, testScope, null, null)
+
+            pendingDeferred = CompletableDeferred()
+            vm.requestTip("tok", "child-1", "Bia", "2ano", 120, availableTopics = extractedTopics)
+            assertTrue(vm.uiState.value is CindyUiState.Thinking)
+            vm.requestTip("tok", "child-1", "Bia", "2ano", 120, availableTopics = extractedTopics)
+            assertEquals(1, capturedFocuses.size)
+            pendingDeferred.complete(Result.success(sampleFeedbackData("HAPPY").copy(interactionId = "tip-1")))
+            pendingDeferred = null
+
+            repeat(4) {
+                vm.requestTip("tok", "child-1", "Bia", "2ano", 120, availableTopics = extractedTopics)
+            }
+
+            assertEquals(extractedTopics, capturedFocuses)
+            assertEquals(5, capturedFocuses.distinct().size)
+
+            vm.requestTip("tok", "child-2", "Léo", "3ano", 50, availableTopics = extractedTopics)
+            assertEquals("Português: Trem das Sílabas", capturedFocuses.last())
+
+            vm.requestTip("tok", "child-3", "Ana", "1ano", 10, availableTopics = emptyList())
+            assertFalse(capturedFocuses.last().isNullOrBlank())
+        } finally {
+            testScope.cancel()
+        }
+    }
+
+    @Test
+    fun cindyAudioPlayerWarmupRecoveryRetriesAndUpdatesLocalHashIndex() = runBlocking {
+        val tempDir = Files.createTempDirectory("cindy_warmup_index_test").toFile()
+        val testScope = CoroutineScope(Dispatchers.Unconfined + SupervisorJob())
+        try {
+            val hashA = "a1b2c3d4e5f60718293a4b5c6d7e8f90"
+            val hashB = "0f1e2d3c4b5a69788796a5b4c3d2e1f0"
+            val sampleMp3 = byteArrayOf(0x49, 0x44, 0x33, 0x04, 0x33, 0x44)
+            val sampleBase64 = java.util.Base64.getEncoder().encodeToString(sampleMp3)
+
+            val fileA = File(tempDir, "cindy_${hashA}.mp3")
+            fileA.writeBytes(sampleMp3)
+            fileA.setLastModified(System.currentTimeMillis() - 10_000L)
+            File(tempDir, "unrelated_webview_cache.dat").writeBytes(sampleMp3)
+
+            var fetchAttempts = 0
+            var completedCallback: (() -> Unit)? = null
+            var loadingObservedDuringFetch = false
+            val playbackStarted = CompletableDeferred<Unit>()
+            lateinit var audioPlayer: CindyAudioPlayer
+            audioPlayer = CindyAudioPlayer(
+                scope = testScope,
+                mediaHandleFactory = VoiceMediaHandleFactory {
+                    object : VoiceMediaHandle {
+                        override fun prepareAndPlay(
+                            file: File,
+                            onReady: () -> Unit,
+                            onCompleted: () -> Unit,
+                            onError: () -> Unit
+                        ) {
+                            completedCallback = onCompleted
+                            onReady()
+                        }
+
+                        override fun stopAndRelease() = Unit
+                    }
+                },
+                ioDispatcher = Dispatchers.Unconfined,
+                mainDispatcher = Dispatchers.Unconfined,
+                defaultCacheDir = tempDir,
+                recoveryFetcher = CindyAudioRecoveryFetcher { hash, _ ->
+                    fetchAttempts++
+                    loadingObservedDuringFetch = audioPlayer.isLoading.value
+                    if (hash == hashB && fetchAttempts >= 2) sampleBase64 else null
+                },
+                warmupRetryDelayMs = 20L
+            )
+
+            assertEquals(listOf(hashA), audioPlayer.getLocalCachedHashes())
+
+            audioPlayer.playCindyAudioInDir(
+                cacheDir = tempDir,
+                audioHash = hashB,
+                audioBase64 = null,
+                fromAudioCache = false,
+                bearerToken = "tok",
+                onPlaybackStarted = { playbackStarted.complete(Unit) }
+            )
+
+            assertTrue(audioPlayer.isLoading.value)
+            kotlinx.coroutines.withTimeout(3_000L) { playbackStarted.await() }
+
+            assertEquals(2, fetchAttempts)
+            assertTrue(loadingObservedDuringFetch)
+            assertFalse(audioPlayer.isLoading.value)
+            assertTrue(audioPlayer.isPlaying.value)
+            assertTrue(File(tempDir, "cindy_${hashB}.mp3").exists())
+            assertEquals(listOf(hashB, hashA), audioPlayer.getLocalCachedHashes())
+
+            requireNotNull(completedCallback).invoke()
+            assertFalse(audioPlayer.isPlaying.value)
+            assertFalse(audioPlayer.isLoading.value)
+        } finally {
+            testScope.cancel()
+            tempDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun okHttpCindySpeechFetcherRetriesTransient503OnceAndSucceeds() = runBlocking {
+        val tempDir = Files.createTempDirectory("cindy_tts_retry_test").toFile()
+        var attempts = 0
+        val mp3Bytes = byteArrayOf(0x49, 0x44, 0x33, 0x04, 0x11, 0x22)
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/api/tts/cindy") { exchange ->
+            attempts++
+            if (attempts == 1) {
+                val err = """{"success":false,"message":"Acordando"}""".toByteArray()
+                exchange.responseHeaders.add("Content-Type", "application/json")
+                exchange.sendResponseHeaders(503, err.size.toLong())
+                exchange.responseBody.use { it.write(err) }
+            } else {
+                exchange.responseHeaders.add("Content-Type", "audio/mpeg")
+                exchange.sendResponseHeaders(200, mp3Bytes.size.toLong())
+                exchange.responseBody.use { it.write(mp3Bytes) }
+            }
+        }
+        server.start()
+        try {
+            val fetcher = OkHttpCindySpeechFetcher(
+                client = OkHttpClient(),
+                baseUrl = "http://127.0.0.1:${server.address.port}/",
+                tokenRefresher = { null },
+                retryDelayMs = 1L
+            )
+            val destination = File(tempDir, "retry_voice.mp3")
+            fetcher.fetchToFile("Olá, Cindy!", "Bearer ok-tok", destination) {}
+            assertEquals(2, attempts)
+            assertTrue(destination.readBytes().contentEquals(mp3Bytes))
+        } finally {
+            server.stop(0)
             tempDir.deleteRecursively()
         }
     }

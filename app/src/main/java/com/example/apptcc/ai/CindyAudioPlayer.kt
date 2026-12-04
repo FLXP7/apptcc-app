@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,6 +18,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import java.io.FilenameFilter
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
@@ -26,8 +28,19 @@ internal fun interface CindyAudioRecoveryFetcher {
 
 internal object CindyLocalAudioCacheStore {
     private const val MAX_REPORTED_HASHES = 100
+    private const val RACY_MTIME_WINDOW_MS = 2_000L
     private val HASH_EXTRACT_REGEX = Regex("^cindy_([a-f0-9]{8,64})\\.mp3$")
+    private val CINDY_FILENAME_FILTER = FilenameFilter { _, name ->
+        name.startsWith("cindy_") && name.endsWith(".mp3")
+    }
     private val cacheDirRef = AtomicReference<File?>(null)
+    private val indexLock = Any()
+    private val snapshots = HashMap<String, DirectorySnapshot>()
+
+    private data class DirectorySnapshot(
+        val dirLastModified: Long,
+        val orderedHashes: ArrayList<String>
+    )
 
     fun bind(context: Context) {
         cacheDirRef.set(context.applicationContext.cacheDir)
@@ -44,17 +57,92 @@ internal object CindyLocalAudioCacheStore {
         maxCount: Int = MAX_REPORTED_HASHES
     ): List<String> {
         val targetDir = cacheDir ?: return emptyList()
-        val files = targetDir.listFiles() ?: return emptyList()
-        return files
-            .asSequence()
-            .filter { it.isFile && it.length() > 0L }
-            .sortedByDescending { it.lastModified() }
-            .mapNotNull { file ->
-                HASH_EXTRACT_REGEX.matchEntire(file.name)?.groupValues?.getOrNull(1)
+        val key = targetDir.absolutePath
+        val currentDirModified = targetDir.lastModified()
+        val now = System.currentTimeMillis()
+
+        synchronized(indexLock) {
+            val cached = snapshots[key]
+            if (
+                cached != null &&
+                currentDirModified > 0L &&
+                cached.dirLastModified == currentDirModified &&
+                (now - currentDirModified) > RACY_MTIME_WINDOW_MS
+            ) {
+                return cached.orderedHashes.take(maxCount)
             }
-            .distinct()
-            .take(maxCount)
-            .toList()
+        }
+
+        val files = targetDir.listFiles(CINDY_FILENAME_FILTER) ?: return emptyList()
+        val scanned = ArrayList<Pair<String, Long>>(files.size)
+        for (file in files) {
+            val hash = HASH_EXTRACT_REGEX.matchEntire(file.name)?.groupValues?.getOrNull(1) ?: continue
+            if (!file.isFile || file.length() <= 0L) continue
+            scanned.add(hash to file.lastModified())
+        }
+        scanned.sortByDescending { it.second }
+
+        val ordered = ArrayList<String>(scanned.size)
+        val seen = HashSet<String>(scanned.size)
+        for ((hash, _) in scanned) {
+            if (seen.add(hash)) {
+                ordered.add(hash)
+            }
+        }
+
+        val updatedDirModified = targetDir.lastModified()
+        synchronized(indexLock) {
+            snapshots[key] = DirectorySnapshot(updatedDirModified, ordered)
+        }
+        return ordered.take(maxCount)
+    }
+
+    fun recordCachedHash(cacheDir: File, hash: String) {
+        val key = cacheDir.absolutePath
+        val dirModified = cacheDir.lastModified()
+        synchronized(indexLock) {
+            val existing = snapshots[key] ?: return
+            existing.orderedHashes.remove(hash)
+            existing.orderedHashes.add(0, hash)
+            snapshots[key] = DirectorySnapshot(dirModified, existing.orderedHashes)
+        }
+    }
+
+    fun touchCachedHash(cacheDir: File, hash: String) {
+        val key = cacheDir.absolutePath
+        synchronized(indexLock) {
+            val existing = snapshots[key] ?: return
+            if (existing.orderedHashes.remove(hash)) {
+                existing.orderedHashes.add(0, hash)
+            }
+        }
+    }
+
+    fun removeCachedHash(cacheDir: File, hash: String) {
+        val key = cacheDir.absolutePath
+        val dirModified = cacheDir.lastModified()
+        synchronized(indexLock) {
+            val existing = snapshots[key] ?: return
+            existing.orderedHashes.remove(hash)
+            snapshots[key] = DirectorySnapshot(dirModified, existing.orderedHashes)
+        }
+    }
+
+    fun removeCachedHashes(cacheDir: File, hashes: Collection<String>) {
+        if (hashes.isEmpty()) return
+        val key = cacheDir.absolutePath
+        val dirModified = cacheDir.lastModified()
+        synchronized(indexLock) {
+            val existing = snapshots[key] ?: return
+            existing.orderedHashes.removeAll(hashes.toSet())
+            snapshots[key] = DirectorySnapshot(dirModified, existing.orderedHashes)
+        }
+    }
+
+    internal fun clearSnapshot(cacheDir: File) {
+        synchronized(indexLock) {
+            snapshots.remove(cacheDir.absolutePath)
+        }
     }
 }
 
@@ -64,17 +152,21 @@ class CindyAudioPlayer internal constructor(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main,
     private val defaultCacheDir: File? = null,
-    private val recoveryFetcher: CindyAudioRecoveryFetcher? = null
+    private val recoveryFetcher: CindyAudioRecoveryFetcher? = null,
+    private val warmupRetryDelayMs: Long = DEFAULT_WARMUP_RETRY_DELAY_MS
 ) {
     internal constructor(
         scope: CoroutineScope,
         mediaHandleFactory: VoiceMediaHandleFactory?,
         ioDispatcher: CoroutineDispatcher,
         mainDispatcher: CoroutineDispatcher
-    ) : this(scope, mediaHandleFactory, ioDispatcher, mainDispatcher, null, null)
+    ) : this(scope, mediaHandleFactory, ioDispatcher, mainDispatcher, null, null, DEFAULT_WARMUP_RETRY_DELAY_MS)
 
     private val _isPlaying = MutableStateFlow(false)
     val isPlaying: StateFlow<Boolean> = _isPlaying.asStateFlow()
+
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
     private val playbackGeneration = AtomicInteger(0)
     private var activeJob: Job? = null
@@ -204,6 +296,7 @@ class CindyAudioPlayer internal constructor(
         stop()
         val generation = playbackGeneration.incrementAndGet()
         val factory = handleFactory ?: error("VoiceMediaHandleFactory obrigatoria")
+        _isLoading.value = true
 
         activeJob = scope.launch(ioDispatcher) {
             executePlaybackAttempt(
@@ -211,6 +304,7 @@ class CindyAudioPlayer internal constructor(
                 cacheDir = cacheDir,
                 safeHash = safeHash,
                 cleanedBase64 = cleanedBase64,
+                fromAudioCache = fromAudioCache,
                 bearerToken = bearerToken,
                 factory = factory,
                 allowSelfHealRetry = true,
@@ -225,6 +319,7 @@ class CindyAudioPlayer internal constructor(
         cacheDir: File,
         safeHash: String?,
         cleanedBase64: String,
+        fromAudioCache: Boolean,
         bearerToken: String?,
         factory: VoiceMediaHandleFactory,
         allowSelfHealRetry: Boolean,
@@ -239,9 +334,11 @@ class CindyAudioPlayer internal constructor(
 
             val resolvedFile = if (safeHash != null) {
                 resolveHashedAudioWithSelfHealing(
+                    generation = generation,
                     cacheDir = cacheDir,
                     safeHash = safeHash,
                     cleanedBase64 = cleanedBase64,
+                    fromAudioCache = fromAudioCache,
                     bearerToken = bearerToken
                 )
             } else {
@@ -254,6 +351,7 @@ class CindyAudioPlayer internal constructor(
             if (resolvedFile == null) {
                 withContext(mainDispatcher) {
                     if (playbackGeneration.get() == generation) {
+                        _isLoading.value = false
                         _isPlaying.value = false
                         onPlaybackCompleted()
                     }
@@ -289,6 +387,7 @@ class CindyAudioPlayer internal constructor(
                     file = resolvedFile,
                     onReady = {
                         if (playbackGeneration.get() == generation) {
+                            _isLoading.value = false
                             _isPlaying.value = true
                             logAudioDebug(
                                 "início da reprodução sincronizada da Cindy (arquivo=${resolvedFile.name}, bytes=${resolvedFile.length()})"
@@ -311,9 +410,12 @@ class CindyAudioPlayer internal constructor(
                         if (activeMediaHandle === handle) {
                             activeMediaHandle = null
                         }
-                        if (safeHash != null && allowSelfHealRetry) {
-                            scope.launch(ioDispatcher) {
+                        if (safeHash != null && allowSelfHealRetry && playbackGeneration.get() == generation) {
+                            _isPlaying.value = false
+                            _isLoading.value = true
+                            activeJob = scope.launch(ioDispatcher) {
                                 deleteFileQuietly(resolvedFile)
+                                CindyLocalAudioCacheStore.removeCachedHash(cacheDir, safeHash)
                                 logAudioDebug(
                                     "auto-recuperação acionada após arquivo corrompido hash=$safeHash"
                                 )
@@ -322,6 +424,7 @@ class CindyAudioPlayer internal constructor(
                                     cacheDir = cacheDir,
                                     safeHash = safeHash,
                                     cleanedBase64 = "",
+                                    fromAudioCache = true,
                                     bearerToken = bearerToken,
                                     factory = factory,
                                     allowSelfHealRetry = false,
@@ -330,6 +433,9 @@ class CindyAudioPlayer internal constructor(
                                 )
                             }
                         } else {
+                            if (safeHash != null) {
+                                CindyLocalAudioCacheStore.removeCachedHash(cacheDir, safeHash)
+                            }
                             finishPlayback(
                                 generation = generation,
                                 handle = handle,
@@ -349,6 +455,7 @@ class CindyAudioPlayer internal constructor(
             logAudioDebug("erro ao reproduzir áudio da Cindy: ${error.message}")
             withContext(mainDispatcher) {
                 if (playbackGeneration.get() == generation) {
+                    _isLoading.value = false
                     _isPlaying.value = false
                     onPlaybackCompleted()
                 }
@@ -379,6 +486,7 @@ class CindyAudioPlayer internal constructor(
         if (_isPlaying.value) {
             logAudioDebug("reprodução da Cindy interrompida manualmente")
         }
+        _isLoading.value = false
         _isPlaying.value = false
     }
 
@@ -387,14 +495,17 @@ class CindyAudioPlayer internal constructor(
     }
 
     private suspend fun resolveHashedAudioWithSelfHealing(
+        generation: Int,
         cacheDir: File,
         safeHash: String,
         cleanedBase64: String,
+        fromAudioCache: Boolean,
         bearerToken: String?
     ): File? {
         val targetFile = File(cacheDir, "cindy_${safeHash}.mp3")
         if (targetFile.exists() && targetFile.length() > 0L) {
             runCatching { targetFile.setLastModified(System.currentTimeMillis()) }
+            CindyLocalAudioCacheStore.touchCachedHash(cacheDir, safeHash)
             logAudioDebug(
                 "Audio Cache Hit (Local Disk): true | File: ${targetFile.name} (${targetFile.length()} bytes)"
             )
@@ -403,14 +514,29 @@ class CindyAudioPlayer internal constructor(
 
         var payloadToPersist = cleanedBase64
         if (payloadToPersist.isEmpty()) {
-            logAudioDebug(
-                "arquivo local ausente para hash=$safeHash; buscando fallback GET /api/ai/audio/$safeHash"
-            )
             val fetcher = recoveryFetcher ?: DefaultCindyAudioRecoveryFetcher
-            payloadToPersist = fetcher
-                .fetchAudioBase64(safeHash, bearerToken)
-                ?.let(::sanitizeBase64Payload)
-                .orEmpty()
+            val maxAttempts = if (fromAudioCache) 1 else MAX_WARMUP_RECOVERY_ATTEMPTS
+            for (attempt in 0 until maxAttempts) {
+                if (playbackGeneration.get() != generation) {
+                    return null
+                }
+                if (attempt > 0 && warmupRetryDelayMs > 0L) {
+                    delay(warmupRetryDelayMs)
+                    if (playbackGeneration.get() != generation) {
+                        return null
+                    }
+                }
+                logAudioDebug(
+                    "arquivo local ausente para hash=$safeHash; buscando fallback GET /api/ai/audio/$safeHash (tentativa ${attempt + 1}/$maxAttempts)"
+                )
+                payloadToPersist = fetcher
+                    .fetchAudioBase64(safeHash, bearerToken)
+                    ?.let(::sanitizeBase64Payload)
+                    .orEmpty()
+                if (payloadToPersist.isNotEmpty()) {
+                    break
+                }
+            }
         }
 
         if (payloadToPersist.isEmpty()) {
@@ -441,6 +567,7 @@ class CindyAudioPlayer internal constructor(
             deleteFileQuietly(stagingFile)
         }
 
+        CindyLocalAudioCacheStore.recordCachedHash(cacheDir, safeHash)
         pruneExcessDiskCache(cacheDir)
         logAudioDebug(
             "Audio Cache Hit (Local Disk): false | Gravado ${targetFile.name} (${decodedBytes.size} bytes)"
@@ -464,14 +591,23 @@ class CindyAudioPlayer internal constructor(
     }
 
     private fun pruneExcessDiskCache(cacheDir: File) {
-        val cachedFiles = cacheDir.listFiles { file ->
-            HASHED_CACHE_FILE_REGEX.matches(file.name)
-        } ?: return
-        if (cachedFiles.size <= MAX_HASHED_CACHE_FILES) return
-        cachedFiles
-            .sortedBy { it.lastModified() }
-            .take(cachedFiles.size - MAX_HASHED_CACHE_FILES)
-            .forEach(::deleteFileQuietly)
+        val candidates = cacheDir.listFiles(HASHED_CACHE_FILENAME_FILTER) ?: return
+        val hashedFiles = ArrayList<Pair<File, String>>(candidates.size)
+        for (file in candidates) {
+            val hash = HASHED_CACHE_FILE_REGEX.matchEntire(file.name)?.groupValues?.getOrNull(1) ?: continue
+            hashedFiles.add(file to hash)
+        }
+        if (hashedFiles.size <= MAX_HASHED_CACHE_FILES) return
+        val toRemove = hashedFiles
+            .map { (file, hash) -> Triple(file, hash, file.lastModified()) }
+            .sortedBy { it.third }
+            .take(hashedFiles.size - MAX_HASHED_CACHE_FILES)
+        val removedHashes = ArrayList<String>(toRemove.size)
+        for ((file, hash, _) in toRemove) {
+            deleteFileQuietly(file)
+            removedHashes.add(hash)
+        }
+        CindyLocalAudioCacheStore.removeCachedHashes(cacheDir, removedHashes)
     }
 
     private fun finishPlayback(
@@ -491,6 +627,7 @@ class CindyAudioPlayer internal constructor(
             scheduleDeleteFile(file)
         }
         if (playbackGeneration.get() == generation) {
+            _isLoading.value = false
             _isPlaying.value = false
             onPlaybackCompleted()
         }
@@ -550,7 +687,12 @@ class CindyAudioPlayer internal constructor(
     private companion object {
         const val MAX_HASHED_CACHE_FILES = 80
         const val MAX_REPORTED_CACHED_HASHES = 100
+        const val MAX_WARMUP_RECOVERY_ATTEMPTS = 3
+        const val DEFAULT_WARMUP_RETRY_DELAY_MS = 1_200L
         val SAFE_HASH_REGEX = Regex("^[a-f0-9]{8,64}$")
-        val HASHED_CACHE_FILE_REGEX = Regex("^cindy_[a-f0-9]{8,64}\\.mp3$")
+        val HASHED_CACHE_FILE_REGEX = Regex("^cindy_([a-f0-9]{8,64})\\.mp3$")
+        val HASHED_CACHE_FILENAME_FILTER = FilenameFilter { _, name ->
+            name.startsWith("cindy_") && name.endsWith(".mp3")
+        }
     }
 }

@@ -15,18 +15,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.delay
 import com.example.apptcc.R
-
+import kotlinx.coroutines.delay
 
 @Composable
 fun SplashScreenR(onTimeout: () -> Unit) {
-    // Temporizador da tela: aguarda 2 segundos e avança no fluxo do app
     LaunchedEffect(key1 = true) {
         delay(2000)
         onTimeout()
@@ -35,7 +32,7 @@ fun SplashScreenR(onTimeout: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.White)
+            .background(LudikoSurface)
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -43,19 +40,16 @@ fun SplashScreenR(onTimeout: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-
-            // Texto de boas-vindas do responsável
             Text(
                 text = "Bem-Vindo ao",
                 fontSize = 55.sp,
                 fontWeight = FontWeight.Bold,
-                fontFamily = ComicNeeFontFamily,
-                color = Color.Black
+                fontFamily = Baloo2FontFamily,
+                color = LudikoInkPrimary
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Imagem com o nome do aplicativo
             Image(
                 painter = painterResource(id = R.drawable.titulo2),
                 contentDescription = "Logo Ludiko",
@@ -64,7 +58,6 @@ fun SplashScreenR(onTimeout: () -> Unit) {
 
             Spacer(modifier = Modifier.height(48.dp))
 
-            // Ícone ilustrativo central da tela de carregamento
             Image(
                 painter = painterResource(id = R.drawable.aluno_icon),
                 contentDescription = "Mascote",

@@ -1,7 +1,8 @@
 {
   "slug": "4ano-gm2",
-  "titulo": "Laboratório de Frações e Medidas - 4º Ano",
+  "titulo": "Construtor de Cercas na Malha",
+  "emoji": "📐",
   "categoria_slug": "matematica",
   "pontos_por_acerto": 10,
-  "ordem": 3
+  "ordem": 2
 }

@@ -27,7 +27,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.example.apptcc.ui.theme.ComicNeeFontFamily
+import com.example.apptcc.ui.theme.Baloo2FontFamily
+import com.example.apptcc.ui.theme.LudikoGreenDeep
+import com.example.apptcc.ui.theme.LudikoGreenSoft
+import com.example.apptcc.ui.theme.LudikoGreenSurface
+import com.example.apptcc.ui.theme.LudikoLilac
+import com.example.apptcc.ui.theme.LudikoLilacDeep
+import com.example.apptcc.ui.theme.LudikoLilacPrimary
+import com.example.apptcc.ui.theme.LudikoLilacSoft
+import com.example.apptcc.ui.theme.LudikoLilacSurface
+import com.example.apptcc.ui.theme.LudikoOrange
+import com.example.apptcc.ui.theme.LudikoOrangeDeep
+import com.example.apptcc.ui.theme.LudikoOrangeSoft
+import com.example.apptcc.ui.theme.LudikoOrangeSurface
+import com.example.apptcc.ui.theme.LudikoPeach
+import com.example.apptcc.ui.theme.LudikoSage
+import com.example.apptcc.ui.theme.LudikoTeal
+import com.example.apptcc.ui.theme.LudikoTealDeep
+import com.example.apptcc.ui.theme.LudikoTealSoft
+import com.example.apptcc.ui.theme.LudikoTealSurface
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -35,27 +53,26 @@ internal data class GameWorldPalette(val tint: Color, val surface: Color, val de
 
 internal fun gameWorldPalette(title: String): GameWorldPalette = when {
     title.contains("portug", true) || title.contains("letra", true) ->
-        GameWorldPalette(Color(0xFFBFDBFE), Color(0xFFEFF6FF), Color(0xFF3B82F6), Color(0xFF1D4ED8))
+        GameWorldPalette(LudikoLilacSoft, LudikoLilacSurface, LudikoLilac, LudikoLilacDeep)
     title.contains("matem", true) || title.contains("número", true) ->
-        GameWorldPalette(Color(0xFFBBF7D0), Color(0xFFF0FDF4), Color(0xFF22C55E), Color(0xFF15803D))
+        GameWorldPalette(LudikoTealSoft, LudikoTealSurface, LudikoTeal, LudikoTealDeep)
     title.contains("conto", true) || title.contains("história", true) ->
-        GameWorldPalette(Color(0xFFDDD6FE), Color(0xFFF5F3FF), Color(0xFF8B5CF6), Color(0xFF6D28D9))
+        GameWorldPalette(LudikoOrangeSoft, LudikoOrangeSurface, LudikoPeach, LudikoOrangeDeep)
     title.contains("gerais", true) || title.contains("mundo", true) ->
-        GameWorldPalette(Color(0xFFFED7AA), Color(0xFFFFF7ED), Color(0xFFF97316), Color(0xFFC2410C))
-    else -> GameWorldPalette(Color(0xFFDDD6FE), Color(0xFFF5F3FF), Color(0xFF8B5CF6), Color(0xFF6D28D9))
+        GameWorldPalette(LudikoGreenSoft, LudikoGreenSurface, LudikoSage, LudikoGreenDeep)
+    else -> GameWorldPalette(LudikoLilacSoft, LudikoLilacSurface, LudikoLilac, LudikoLilacDeep)
 }
 
 @Composable
 internal fun GamesWelcomeDecoration(modifier: Modifier) {
     Canvas(modifier) {
         drawCircle(Color.White.copy(alpha = .25f), size.width * .34f, Offset(size.width * .94f, size.height * .68f))
-        sparkle(Offset(size.width * .8f, size.height * .12f), 7.dp.toPx(), Color(0xFF8B5CF6))
-        sparkle(Offset(size.width * .92f, size.height * .35f), 5.dp.toPx(), Color(0xFFF97316))
+        sparkle(Offset(size.width * .8f, size.height * .12f), 7.dp.toPx(), LudikoLilacPrimary)
+        sparkle(Offset(size.width * .92f, size.height * .35f), 5.dp.toPx(), LudikoOrange)
         drawCircle(Color.White.copy(alpha = .6f), 3.dp.toPx(), Offset(size.width * .69f, size.height * .63f))
     }
 }
 
-/** Adapta os arcos do site para ilhas desenhadas atrás dos cartões. */
 @Composable
 internal fun GameWorldIsland(palette: GameWorldPalette, modifier: Modifier) {
     Canvas(modifier) {
@@ -206,7 +223,7 @@ private fun ArtAsset(path: String, modifier: Modifier) {
 private fun SymbolTile(text: String, color: Color, modifier: Modifier = Modifier) {
     Surface(modifier, shape = RoundedCornerShape(14.dp), color = Color.White.copy(alpha = .96f), shadowElevation = 2.dp) {
         Box(Modifier.size(49.dp), contentAlignment = Alignment.Center) {
-            Text(text, color = color, fontFamily = ComicNeeFontFamily, fontWeight = FontWeight.Bold,
+            Text(text, color = color, fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold,
                 fontSize = (33 / LocalDensity.current.fontScale).sp)
         }
     }
@@ -216,13 +233,32 @@ private fun gameArtEmoji(card: ActivityCardUi) = when {
     card.emoji != "🎮" -> card.emoji
     card.title.contains("clima", true) -> "🌦️"
     card.title.contains("profiss", true) -> "🛠️"
-    card.title.contains("tempo", true) -> "⏳"
+    card.title.contains("tempo", true) || card.title.contains("cápsula", true) -> "⏳"
     card.title.contains("tesouro", true) -> "🗺️"
-    card.title.contains("fraç", true) -> "🍕"
-    card.title.contains("divisor", true) -> "🔬"
-    card.title.contains("equaç", true) -> "⚙️"
-    card.title.contains("pitág", true) -> "🔭"
+    card.title.contains("fraç", true) || card.title.contains("moeda", true) -> "🪙"
+    card.title.contains("divisor", true) || card.title.contains("laborat", true) -> "🔬"
+    card.title.contains("equaç", true) || card.title.contains("sintát", true) -> "⚙️"
+    card.title.contains("pitág", true) || card.title.contains("radar", true) -> "📡"
     card.title.contains("decimal", true) -> "🚀"
+    card.title.contains("memória", true) -> "🧠"
+    card.title.contains("pares", true) -> "🔗"
+    card.title.contains("quiz", true) -> "🌍"
+    card.title.contains("operaç", true) -> "➕"
+    card.title.contains("ordem", true) -> "🔢"
+    card.title.contains("partes", true) -> "⭐"
+    card.title.contains("caça-palavras", true) -> "🔎"
+    card.title.contains("frase", true) -> "📝"
+    card.title.contains("balões", true) -> "🎈"
+    card.title.contains("letras", true) -> "🔤"
+    card.title.contains("diálogo", true) -> "💬"
+    card.title.contains("cercas", true) || card.title.contains("malha", true) -> "📐"
+    card.title.contains("migraç", true) -> "🏛️"
+    card.title.contains("bússola", true) -> "🧭"
+    card.title.contains("rasgo", true) -> "✨"
+    card.title.contains("fita", true) -> "📼"
+    card.title.contains("bioquím", true) -> "🧬"
+    card.title.contains("encruzilhada", true) -> "📜"
+    card.title.contains("terraform", true) -> "🌎"
     else -> "🧭"
 }
 

@@ -1,6 +1,8 @@
 package com.example.apptcc.ui.theme
 
 import com.example.apptcc.ui.game.SchoolYears
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.foundation.layout.*
@@ -13,17 +15,28 @@ import androidx.compose.ui.unit.dp
 import org.json.JSONArray
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
+import com.example.apptcc.avatar.AvatarSeedLoader
+import com.example.apptcc.avatar.LudikoAvatarPortraitBadge
+import com.example.apptcc.avatar.resolveAvatarDrawableKeys
 import com.example.apptcc.ui.game.GameApi
-import com.example.apptcc.ui.home.AvatarBadge
 
 @Composable
 fun ChildSettingsScreen(onBack: () -> Unit, onChoose: () -> Unit, onParent: () -> Unit, onLogout: () -> Unit) {
+    val context = LocalContext.current
+    val avatarCatalog = remember(context) { AvatarSeedLoader.loadBundledOrFallback(context).shopCatalog }
     var confirmLogout by remember { mutableStateOf(false) }
     var showCredits by remember { mutableStateOf(false) }
     AccountLayout("Configurações", "Seu perfil e os cuidados com a sua conta.", onBack,
         compactHeader = true, panelColor = RoxoPrincipal.copy(alpha = .65f)) {
         val child = GameApi.child
-        child?.let { AvatarBadge(it.avatar, 64.dp) }
+        child?.let {
+            LudikoAvatarPortraitBadge(
+                equippedDrawableKeysOrderedByZIndex = resolveAvatarDrawableKeys(it.equippedAvatarItems, avatarCatalog),
+                shape = CircleShape,
+                contentDescription = "Avatar de ${it.name}",
+                modifier = Modifier.size(64.dp).border(2.dp, LudikoLilacBorder, CircleShape)
+            )
+        }
         Text(child?.name ?: "Escolha um perfil", style = MaterialTheme.typography.titleLarge)
         child?.let { Text(SchoolYears.label(it.schoolYear)) }
         DesignSettingsItem("Trocar ou adicionar criança", Icons.Rounded.Refresh, onClick = onChoose)
@@ -37,7 +50,6 @@ fun ChildSettingsScreen(onBack: () -> Unit, onChoose: () -> Unit, onParent: () -
         RoundedActionButton(onClick = { confirmLogout = true }) { Text("Sair da conta") }
     }
     if (showCredits) {
-        val context = LocalContext.current
         val uri = LocalUriHandler.current
         val credits = remember { JSONArray(context.assets.open("jogos/1ano/g3/audio/credits.json").bufferedReader().use { it.readText() }) }
         AlertDialog(onDismissRequest = { showCredits = false }, title = { Text("Gravações dos animais") },

@@ -4,15 +4,14 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -33,16 +32,16 @@ fun KidsScreen(onEntrarClick: () -> Unit, onComecarClick: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally) {
             Spacer(Modifier.height((viewportHeight - 320.dp).coerceAtLeast(100.dp)))
             Text("O lugar perfeito para\naprender e se divertir", textAlign = TextAlign.Center,
-                color = Color(0xFF1E293B), fontFamily = Baloo2FontFamily, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
+                color = LudikoInkPrimary, fontFamily = Baloo2FontFamily, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(24.dp))
             Button(onClick = onEntrarClick, modifier = Modifier.width(220.dp).heightIn(min = 56.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = IdentidadeLaranja, contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = LudikoOrange, contentColor = LudikoInkPrimary),
                 shape = RoundedCornerShape(28.dp), elevation = ButtonDefaults.buttonElevation(4.dp)) {
                 Text("Entrar", fontFamily = Baloo2FontFamily, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(16.dp))
             Button(onClick = onComecarClick, modifier = Modifier.width(220.dp).heightIn(min = 56.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = IdentidadeRoxo, contentColor = Color.White),
+                colors = ButtonDefaults.buttonColors(containerColor = LudikoLilacPrimary, contentColor = LudikoSurface),
                 shape = RoundedCornerShape(28.dp), elevation = ButtonDefaults.buttonElevation(4.dp)) {
                 Text("Criar conta", fontFamily = Baloo2FontFamily, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }

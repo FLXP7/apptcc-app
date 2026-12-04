@@ -23,6 +23,10 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.apptcc.ui.game.ChildAvatar
+import com.example.apptcc.ui.theme.Baloo2FontFamily
+import com.example.apptcc.ui.theme.LudikoLilacBorder
+import com.example.apptcc.ui.theme.LudikoLilacPrimary
+import com.example.apptcc.ui.theme.LudikoLilacSurface
 import com.example.apptcc.ui.theme.RoundedActionButton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -45,21 +49,21 @@ fun AvatarEditor(childId: String, initial: ChildAvatar, onDismiss: () -> Unit,
     val scope = rememberCoroutineScope()
     val draft = ChildAvatar(character, color)
     AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, shape = RoundedCornerShape(24.dp), containerColor = Color.White,
-        title = { Text("Seu avatar", fontFamily = com.example.apptcc.ui.theme.Baloo2FontFamily, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
+        title = { Text("Seu avatar", fontFamily = Baloo2FontFamily, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
         text = {
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 AvatarBadge(draft, 88.dp)
-                Text("Escolha seu personagem e sua cor favorita.", fontFamily = com.example.apptcc.ui.theme.ComicNeeFontFamily, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, textAlign = TextAlign.Center)
+                Text("Escolha seu personagem e sua cor favorita.", fontFamily = Baloo2FontFamily, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, textAlign = TextAlign.Center)
                 Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     ChildAvatar.characters.chunked(3).forEach { row ->
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             row.forEach { option ->
                                 val selected = character == option.id
                                 Column(Modifier.weight(1f)
-                                    .background(if (selected) Color(0xFFF5F3FF) else Color.White, RoundedCornerShape(16.dp))
+                                    .background(if (selected) LudikoLilacSurface else Color.White, RoundedCornerShape(16.dp))
                                     .border(if (selected) 2.dp else 1.dp,
-                                    if (selected) Color(0xFF8B5CF6) else Color(0xFFDDD6FE), RoundedCornerShape(16.dp))
+                                    if (selected) LudikoLilacPrimary else LudikoLilacBorder, RoundedCornerShape(16.dp))
                                     .selectable(selected, enabled = !busy, role = Role.RadioButton, onClick = { character = option.id; error = null })
                                     .padding(vertical = 10.dp, horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(option.emoji, fontSize = 30.sp)
@@ -76,9 +80,9 @@ fun AvatarEditor(childId: String, initial: ChildAvatar, onDismiss: () -> Unit,
                             row.forEach { option ->
                                 val selected = color == option.hex
                                 Column(Modifier.weight(1f)
-                                    .background(if (selected) Color(0xFFF5F3FF) else Color.White, RoundedCornerShape(16.dp))
+                                    .background(if (selected) LudikoLilacSurface else Color.White, RoundedCornerShape(16.dp))
                                     .border(if (selected) 2.dp else 1.dp,
-                                    if (selected) Color(0xFF8B5CF6) else Color(0xFFDDD6FE), RoundedCornerShape(16.dp))
+                                    if (selected) LudikoLilacPrimary else LudikoLilacBorder, RoundedCornerShape(16.dp))
                                     .selectable(selected, enabled = !busy, role = Role.RadioButton, onClick = { color = option.hex; error = null })
                                     .padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                     Box(Modifier.size(24.dp).background(Color(android.graphics.Color.parseColor(option.hex)), CircleShape))

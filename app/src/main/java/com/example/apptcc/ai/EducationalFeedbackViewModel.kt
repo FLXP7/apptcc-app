@@ -103,10 +103,15 @@ class EducationalFeedbackViewModel internal constructor(
     val isAudioPlaying: StateFlow<Boolean>
         get() = audioPlayer.isPlaying
 
+    val isAudioLoading: StateFlow<Boolean>
+        get() = audioPlayer.isLoading
+
     private var activeJob: Job? = null
     private var lastToken: String? = null
     private var lastRequest: CindyRequest? = null
     private var lastAutoSpokenInteractionId: String? = null
+    private var tipFocusRotationIndex: Int = 0
+    private var lastTipChildId: String? = null
 
     fun bindCacheContext(context: Context) {
         audioPlayer.bindContext(context)
@@ -125,6 +130,10 @@ class EducationalFeedbackViewModel internal constructor(
         errorsCount: Int = 0,
         timeSpentSeconds: Int = 0
     ) {
+        if (_uiState.value is CindyUiState.Thinking) {
+            logViewModelDebug("ignorando requestFeedback duplicado enquanto Cindy está pensando")
+            return
+        }
         val activeChildId = resolveActiveChildId(childId)
         if (activeChildId.isEmpty()) {
             logViewModelDebug("bloqueado envio de feedback sem childId ativo na sessão")
@@ -157,8 +166,13 @@ class EducationalFeedbackViewModel internal constructor(
         childName: String,
         schoolYear: String,
         points: Int,
-        focus: String? = null
+        focus: String? = null,
+        availableTopics: List<String> = emptyList()
     ) {
+        if (_uiState.value is CindyUiState.Thinking) {
+            logViewModelDebug("ignorando requestTip duplicado enquanto Cindy está pensando")
+            return
+        }
         val activeChildId = resolveActiveChildId(childId)
         if (activeChildId.isEmpty()) {
             logViewModelDebug("bloqueado pedido de dica sem childId ativo na sessão")
@@ -170,19 +184,28 @@ class EducationalFeedbackViewModel internal constructor(
             )
             return
         }
+        val resolvedFocus = resolveNextTipFocus(
+            childId = activeChildId,
+            explicitFocus = focus,
+            availableTopics = availableTopics
+        )
         val request = CindyRequest.Tip(
             CindyTipRequest(
                 childId = activeChildId,
                 childName = childName,
                 schoolYear = schoolYear,
                 points = points,
-                focus = focus
+                focus = resolvedFocus
             )
         )
         send(request, token)
     }
 
     fun retry() {
+        if (_uiState.value is CindyUiState.Thinking) {
+            logViewModelDebug("ignorando retry duplicado enquanto Cindy está pensando")
+            return
+        }
         val token = lastToken ?: return
         val request = lastRequest ?: return
         logViewModelDebug("tentando novamente a resposta da Cindy")
@@ -343,7 +366,7 @@ class EducationalFeedbackViewModel internal constructor(
         !speaking.audioBase64.isNullOrBlank() || !speaking.audioHash.isNullOrBlank()
 
     private fun stopIfActive(): Boolean {
-        if (audioPlayer.isPlaying.value) {
+        if (audioPlayer.isPlaying.value || audioPlayer.isLoading.value) {
             audioPlayer.stop()
             updateVisualState(currentActiveEmotion(), CindyActivity.IDLE)
             return true
@@ -373,6 +396,10 @@ class EducationalFeedbackViewModel internal constructor(
     }
 
     private fun send(request: CindyRequest, token: String) {
+        if (_uiState.value is CindyUiState.Thinking) {
+            logViewModelDebug("ignorando requisição duplicada enquanto Cindy está pensando")
+            return
+        }
         lastToken = token
         lastRequest = request
         execute(token, request)
@@ -391,9 +418,9 @@ class EducationalFeedbackViewModel internal constructor(
             is CindyRequest.Tip -> "CINDY_TIP(${request.payload.schoolYear})"
         }
         logViewModelDebug("disparando requisição contextual childId=$requestChildId tipo=$requestKind")
+        updateVisualState(CindyEmotion.THINKING, CindyActivity.THINKING)
+        publish(CindyUiState.Thinking)
         activeJob = scope.launch {
-            updateVisualState(CindyEmotion.THINKING, CindyActivity.THINKING)
-            publish(CindyUiState.Thinking)
             try {
                 val localHashes = audioPlayer.getLocalCachedHashesAsync()
                 val result = when (request) {
@@ -490,6 +517,31 @@ class EducationalFeedbackViewModel internal constructor(
     private fun resolveActiveChildId(explicitChildId: String): String =
         explicitChildId.trim().ifEmpty { GameApi.child?.id?.trim().orEmpty() }
 
+    private fun resolveNextTipFocus(
+        childId: String,
+        explicitFocus: String?,
+        availableTopics: List<String>
+    ): String {
+        if (lastTipChildId != childId) {
+            lastTipChildId = childId
+            tipFocusRotationIndex = 0
+        }
+        val trimmedExplicit = explicitFocus?.trim()?.takeIf { it.isNotEmpty() }
+        if (trimmedExplicit != null) {
+            return trimmedExplicit
+        }
+        val topics = availableTopics
+            .asSequence()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .distinct()
+            .toList()
+            .ifEmpty { DEFAULT_TIP_TOPICS }
+        val chosen = topics[tipFocusRotationIndex % topics.size]
+        tipFocusRotationIndex = (tipFocusRotationIndex + 1) % topics.size
+        return chosen
+    }
+
     private fun logViewModelDebug(message: String) {
         runCatching { Log.d("CindyAI", message) }
     }
@@ -503,5 +555,16 @@ class EducationalFeedbackViewModel internal constructor(
             else -> "-"
         }
         logCindyDebug("estado=${state::class.simpleName} $detail")
+    }
+
+    private companion object {
+        val DEFAULT_TIP_TOPICS = listOf(
+            "Leitura e sílabas",
+            "Números e operações",
+            "Curiosidades da natureza",
+            "História e mapas",
+            "Desafio rápido de raciocínio",
+            "Palavras e rimas"
+        )
     }
 }

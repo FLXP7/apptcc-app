@@ -12,6 +12,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -67,11 +68,19 @@ internal fun interface VoiceMediaHandleFactory {
     fun create(onAudioFocusLost: () -> Unit): VoiceMediaHandle
 }
 
+private val TTS_TRANSIENT_HTTP_STATUS_CODES = setOf(502, 503, 504)
+
 internal class OkHttpCindySpeechFetcher(
     private val client: OkHttpClient = AiFeedbackNetworkModule.httpClient,
     private val baseUrl: String = AiFeedbackNetworkModule.apiBaseUrl,
-    private val tokenRefresher: suspend (String?) -> String? = GameApi::refreshAccessToken
+    private val tokenRefresher: suspend (String?) -> String? = GameApi::refreshAccessToken,
+    private val retryDelayMs: Long = DEFAULT_TRANSIENT_RETRY_DELAY_MS
 ) : CindySpeechFetcher {
+
+    private data class StreamDownloadOutcome(
+        val statusCode: Int,
+        val serverMessage: String? = null
+    )
 
     override suspend fun fetchToFile(
         text: String,
@@ -88,17 +97,50 @@ internal class OkHttpCindySpeechFetcher(
         }
 
         val payloadJson = AiFeedbackNetworkModule.json.encodeToString(CindyTtsRequest(text))
-        var status = executeStreamDownload(payloadJson, effectiveToken, destination, onCallCreated)
-        if (status == 401) {
-            val refreshed = tokenRefresher(effectiveToken)?.removePrefix("Bearer ")?.trim()
-            if (!refreshed.isNullOrBlank()) {
-                effectiveToken = refreshed
-                status = executeStreamDownload(payloadJson, effectiveToken, destination, onCallCreated)
+        var tokenRefreshed = false
+        var finalOutcome = StreamDownloadOutcome(0)
+
+        for (attempt in 0..1) {
+            var currentCall: Call? = null
+            try {
+                var outcome = executeStreamDownload(payloadJson, effectiveToken, destination) { call ->
+                    currentCall = call
+                    onCallCreated(call)
+                }
+                if (outcome.statusCode == 401 && !tokenRefreshed) {
+                    tokenRefreshed = true
+                    val refreshed = tokenRefresher(effectiveToken)?.removePrefix("Bearer ")?.trim()
+                    if (!refreshed.isNullOrBlank()) {
+                        effectiveToken = refreshed
+                        outcome = executeStreamDownload(payloadJson, effectiveToken, destination) { call ->
+                            currentCall = call
+                            onCallCreated(call)
+                        }
+                    }
+                }
+
+                if (outcome.statusCode in TTS_TRANSIENT_HTTP_STATUS_CODES && attempt == 0) {
+                    logCindyDebug("retry automático 1/1 em tts-cindy após HTTP ${outcome.statusCode}")
+                    if (retryDelayMs > 0L) delay(retryDelayMs)
+                    continue
+                }
+
+                finalOutcome = outcome
+                break
+            } catch (timeout: SocketTimeoutException) {
+                if (currentCall?.isCanceled() == true || attempt > 0) {
+                    throw timeout
+                }
+                logCindyDebug("retry automático 1/1 em tts-cindy após timeout")
+                if (retryDelayMs > 0L) delay(retryDelayMs)
             }
         }
 
-        if (status !in 200..299) {
-            throw IllegalStateException(resolveTtsHttpError(status))
+        if (finalOutcome.statusCode !in 200..299) {
+            if (finalOutcome.statusCode != 401 && !finalOutcome.serverMessage.isNullOrBlank()) {
+                throw IllegalStateException(finalOutcome.serverMessage)
+            }
+            throw IllegalStateException(resolveTtsHttpError(finalOutcome.statusCode))
         }
     }
 
@@ -107,7 +149,7 @@ internal class OkHttpCindySpeechFetcher(
         rawToken: String,
         destination: File,
         onCallCreated: (Call) -> Unit
-    ): Int {
+    ): StreamDownloadOutcome {
         val request = Request.Builder()
             .url("${baseUrl.trimEnd('/')}/api/tts/cindy")
             .header("Authorization", "Bearer $rawToken")
@@ -123,10 +165,7 @@ internal class OkHttpCindySpeechFetcher(
                 val serverMessage = runCatching { response.body?.string() }
                     .getOrNull()
                     ?.let(::parseAiErrorMessage)
-                if (code != 401 && !serverMessage.isNullOrBlank()) {
-                    throw IllegalStateException(serverMessage)
-                }
-                return code
+                return StreamDownloadOutcome(statusCode = code, serverMessage = serverMessage)
             }
 
             val body = response.body ?: throw IOException("Resposta sem áudio da Cindy.")
@@ -146,7 +185,7 @@ internal class OkHttpCindySpeechFetcher(
             if (totalBytes <= 0L) {
                 throw IOException("O áudio recebido veio vazio.")
             }
-            return code
+            return StreamDownloadOutcome(statusCode = code)
         }
     }
 

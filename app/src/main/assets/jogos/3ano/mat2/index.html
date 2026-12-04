@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ordem dos Números — 3º Ano</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../ludiko-theme.css">
+</head>
+<body>
+  <main id="game">
+
+    <header id="hud">
+      <div class="hud-left">
+        <button id="btn-home" class="icon-btn" aria-label="Voltar ao início">
+          <img src="assets/home.png" alt="Início">
+        </button>
+        <button id="btn-som" class="icon-btn" aria-label="Repetir a orientação falada">
+          <img src="assets/somicone.png" alt="Repetir som">
+        </button>
+        <div id="score" class="pill">
+          <img src="assets/estrela.png" alt="Estrela">
+          <span><span id="score-num">0</span> pts</span>
+        </div>
+      </div>
+      <div id="lives" aria-label="Vidas">
+        <img src="assets/vida.png" alt="Vida" class="heart">
+        <img src="assets/vida.png" alt="Vida" class="heart">
+        <img src="assets/vida.png" alt="Vida" class="heart">
+      </div>
+    </header>
+
+    <section id="stage">
+      <p id="progress">Rodada 1 de 8</p>
+      <h1 id="question">Toque do menor para o maior</h1>
+      <div id="cards"></div>
+      <div id="slots" aria-label="Sequência montada"></div>
+      <p id="feedback" aria-live="polite"></p>
+    </section>
+
+    <div id="overlay-start" class="overlay">
+      <div class="card">
+        <h2>Ordem dos Números</h2>
+        <p>Toque nos números na ordem certa: do menor para o maior ou do maior para o menor.<br>
+           Você tem 3 vidas. Vamos lá!</p>
+        <button id="btn-start" class="big-btn">Jogar</button>
+      </div>
+    </div>
+
+    <div id="overlay-end" class="overlay hidden">
+      <div class="card">
+        <h2 id="end-title"></h2>
+        <p id="end-text"></p>
+        <div id="end-stars"></div>
+        <button id="btn-restart" class="big-btn">Jogar de novo</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="../../game-runtime.js"></script>
+  <script src="../../game-session.js"></script>
+  <script src="mat2.js"></script>
+</body>
+</html>

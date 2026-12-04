@@ -33,9 +33,15 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.rememberAsyncImagePainter
+import com.example.apptcc.ui.theme.Baloo2FontFamily
 import com.example.apptcc.ui.theme.Black
 import com.example.apptcc.ui.theme.Gray
 import com.example.apptcc.ui.theme.Green
+import com.example.apptcc.ui.theme.LudikoDisabledSurface
+import com.example.apptcc.ui.theme.LudikoGreenDeep
+import com.example.apptcc.ui.theme.LudikoGreenSoft
+import com.example.apptcc.ui.theme.LudikoInkPrimary
+import com.example.apptcc.ui.theme.LudikoLilacPrimary
 import com.example.apptcc.ui.theme.Red
 import com.example.apptcc.ui.theme.RoxoPrincipal
 import com.example.apptcc.ui.theme.White
@@ -61,33 +67,30 @@ fun ConfigAScreen(
     var showDeleteSafetyDialog by remember { mutableStateOf(false) }
     var showDeleteSuccessMessage by remember { mutableStateOf(false) }
 
-    // Seleção de foto da galeria do aparelho
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         imageUri = uri
     }
 
-    // Confirmação para deslogar do perfil
     if (showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
-            title = { Text(text = "Sair da conta", fontWeight = FontWeight.Bold) },
-            text = { Text(text = "Tem certeza de que deseja sair da sua conta?") },
+            title = { Text(text = "Sair da conta", fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold) },
+            text = { Text(text = "Tem certeza de que deseja sair da sua conta?", fontFamily = Baloo2FontFamily) },
             confirmButton = {
                 TextButton(onClick = { showLogoutDialog = false; onLogoutClick() }) {
-                    Text(text = "Sair", color = Red, fontWeight = FontWeight.Bold)
+                    Text(text = "Sair", fontFamily = Baloo2FontFamily, color = Red, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showLogoutDialog = false }) {
-                    Text(text = "Cancelar", color = lightGray)
+                    Text(text = "Cancelar", fontFamily = Baloo2FontFamily, color = lightGray)
                 }
             }
         )
     }
 
-    // Bloqueio de segurança matemática para acessar a conta dos pais
     if (showParentAccountSafetyDialog) {
         ParentSafetyDialog(
             userImageUri = imageUri,
@@ -99,7 +102,6 @@ fun ConfigAScreen(
         )
     }
 
-    // Bloqueio de segurança matemática para exclusão definitiva
     if (showDeleteSafetyDialog) {
         ParentSafetyDialog(
             userImageUri = imageUri,
@@ -111,7 +113,6 @@ fun ConfigAScreen(
         )
     }
 
-    // Efeito temporizador após excluir o cadastro
     if (showDeleteSuccessMessage) {
         LaunchedEffect(Unit) {
             delay(2000)
@@ -133,7 +134,7 @@ fun ConfigAScreen(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = "Voltar",
-                        tint = lightGray
+                        tint = Gray
                     )
                 }
             },
@@ -148,7 +149,6 @@ fun ConfigAScreen(
             ) {
                 Spacer(modifier = Modifier.weight(1f))
 
-                // Área do avatar circular do usuário
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(
                         modifier = Modifier
@@ -178,8 +178,6 @@ fun ConfigAScreen(
 
                     Spacer(modifier = Modifier.height(10.dp))
 
-                    //MEXXER AQUI DEPOIS (PRECISA DE BANCO)
-                    // Campo de edição ou exibição do nome do perfil
                     if (isEditingName) {
                         OutlinedTextField(
                             value = userName,
@@ -188,11 +186,12 @@ fun ConfigAScreen(
                             trailingIcon = {
                                 Text(
                                     text = "OK",
+                                    fontFamily = Baloo2FontFamily,
                                     modifier = Modifier
                                         .clickable { isEditingName = false }
                                         .padding(8.dp),
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF9C27B0)
+                                    color = LudikoLilacPrimary
                                 )
                             },
                             modifier = Modifier.fillMaxWidth(0.8f)
@@ -200,8 +199,10 @@ fun ConfigAScreen(
                     } else {
                         Text(
                             text = userName.ifEmpty { "Definir nome" },
+                            fontFamily = Baloo2FontFamily,
                             fontSize = 22.sp,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = FontWeight.Bold,
+                            color = Black,
                             modifier = Modifier
                                 .clickable { isEditingName = true }
                                 .padding(4.dp)
@@ -211,7 +212,6 @@ fun ConfigAScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Menu de opções centrais do perfil
                 Card(
                     shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(containerColor = RoxoPrincipal.copy(alpha = 0.9f)),
@@ -226,28 +226,27 @@ fun ConfigAScreen(
                     ) {
                         Button(
                             onClick = onNavigateToAvatar,
-                            colors = ButtonDefaults.buttonColors(containerColor = White),
+                            colors = ButtonDefaults.buttonColors(containerColor = White, contentColor = Black),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(50.dp)
                         ) {
-                            Text(text = "Avatar", color = Black, fontSize = 18.sp)
+                            Text(text = "Avatar", fontFamily = Baloo2FontFamily, color = Black, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         }
                         Button(
                             onClick = { showParentAccountSafetyDialog = true },
-                            colors = ButtonDefaults.buttonColors(containerColor = White),
+                            colors = ButtonDefaults.buttonColors(containerColor = White, contentColor = Black),
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(50.dp)
                         ) {
-                            Text(text = "Ir para conta dos pais", color = Black, fontSize = 18.sp)
+                            Text(text = "Ir para conta dos pais", fontFamily = Baloo2FontFamily, color = Black, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
 
                 Spacer(modifier = Modifier.weight(0.7f))
 
-                // Opções de encerramento localizadas na base
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -263,10 +262,10 @@ fun ConfigAScreen(
                             imageVector = Icons.AutoMirrored.Filled.ExitToApp,
                             contentDescription = null,
                             modifier = Modifier.size(20.dp),
-                            tint = Color.Gray
+                            tint = Gray
                         )
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text(text = "Sair da conta", color = Gray, fontSize = 18.sp)
+                        Text(text = "Sair da conta", fontFamily = Baloo2FontFamily, color = Gray, fontSize = 18.sp)
                     }
                     Row(
                         modifier = Modifier
@@ -284,9 +283,10 @@ fun ConfigAScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Excluir conta",
+                            fontFamily = Baloo2FontFamily,
                             color = Red,
                             fontSize = 18.sp,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
@@ -294,7 +294,6 @@ fun ConfigAScreen(
             }
         }
 
-        // Overlay de aviso de sucesso ao deletar dados
         AnimatedVisibility(
             visible = showDeleteSuccessMessage,
             enter = fadeIn(),
@@ -302,12 +301,13 @@ fun ConfigAScreen(
             modifier = Modifier.align(Alignment.Center)
         ) {
             Surface(
-                color = Color.Black.copy(alpha = 0.8f),
+                color = LudikoInkPrimary.copy(alpha = 0.88f),
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.padding(24.dp)
             ) {
                 Text(
                     text = "Conta excluída com sucesso!",
+                    fontFamily = Baloo2FontFamily,
                     color = White,
                     modifier = Modifier.padding(24.dp),
                     textAlign = TextAlign.Center,
@@ -319,7 +319,6 @@ fun ConfigAScreen(
     }
 }
 
-// Caixa de verificação por código escrito para validar se quem acessa é um adulto
 @Composable
 fun ParentSafetyDialog(userImageUri: Uri?, onDismiss: () -> Unit, onSuccess: () -> Unit) {
     val numberWords = listOf("ZERO", "UM", "DOIS", "TRÊS", "QUATRO", "CINCO", "SEIS", "SETE", "OITO", "NOVE")
@@ -363,18 +362,20 @@ fun ParentSafetyDialog(userImageUri: Uri?, onDismiss: () -> Unit, onSuccess: () 
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         text = "Insira os números:",
+                        fontFamily = Baloo2FontFamily,
                         fontWeight = FontWeight.Bold,
                         color = Gray
                     )
                     Text(
                         text = targetText,
+                        fontFamily = Baloo2FontFamily,
                         fontSize = 22.sp,
-                        fontWeight = FontWeight.Black,
-                        color = RoxoPrincipal,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = LudikoLilacPrimary,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.padding(4.dp)
                     )
-                    Text(text = "Somente os pais", fontSize = 14.sp, color = Gray)
+                    Text(text = "Somente os pais", fontFamily = Baloo2FontFamily, fontSize = 14.sp, color = Gray)
                     Spacer(modifier = Modifier.height(24.dp))
 
                     Row(
@@ -413,7 +414,6 @@ fun ParentSafetyDialog(userImageUri: Uri?, onDismiss: () -> Unit, onSuccess: () 
                             }
                         }
 
-                        // Teclado numérico interno customizado do diálogo
                         Column(
                             modifier = Modifier.weight(1.2f),
                             verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -448,7 +448,7 @@ fun ParentSafetyDialog(userImageUri: Uri?, onDismiss: () -> Unit, onSuccess: () 
                                                 }
                                             },
                                             shape = RoundedCornerShape(12.dp),
-                                            colors = ButtonDefaults.buttonColors(containerColor = RoxoPrincipal),
+                                            colors = ButtonDefaults.buttonColors(containerColor = RoxoPrincipal, contentColor = Black),
                                             modifier = Modifier
                                                 .weight(if (isDelete) 2f else 1f)
                                                 .height(46.dp),
@@ -456,7 +456,8 @@ fun ParentSafetyDialog(userImageUri: Uri?, onDismiss: () -> Unit, onSuccess: () 
                                         ) {
                                             Text(
                                                 text = digit,
-                                                color = Gray,
+                                                fontFamily = Baloo2FontFamily,
+                                                color = Black,
                                                 fontSize = 18.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
@@ -469,7 +470,6 @@ fun ParentSafetyDialog(userImageUri: Uri?, onDismiss: () -> Unit, onSuccess: () 
 
                     Spacer(modifier = Modifier.height(24.dp))
 
-                    // Indicadores redondos inferiores que mostram os dígitos inseridos
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         repeat(3) { i ->
                             val char = currentInput.getOrNull(i)?.toString() ?: "_"
@@ -477,14 +477,15 @@ fun ParentSafetyDialog(userImageUri: Uri?, onDismiss: () -> Unit, onSuccess: () 
                                 modifier = Modifier
                                     .size(44.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(if (isCorrect) Green.copy(alpha = 0.2f) else Color(0xFFF2F2F2)),
+                                    .background(if (isCorrect) LudikoGreenSoft else LudikoDisabledSurface),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
                                     text = char,
+                                    fontFamily = Baloo2FontFamily,
                                     fontSize = 20.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isCorrect) Green else Black
+                                    color = if (isCorrect) LudikoGreenDeep else Black
                                 )
                             }
                         }

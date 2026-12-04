@@ -5,6 +5,7 @@ import com.example.apptcc.ui.game.GameApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
@@ -12,6 +13,9 @@ import kotlinx.serialization.json.jsonPrimitive
 import retrofit2.Response
 import java.io.IOException
 import java.net.SocketTimeoutException
+
+internal const val DEFAULT_TRANSIENT_RETRY_DELAY_MS = 1_500L
+private val TRANSIENT_HTTP_STATUS_CODES = setOf(502, 503, 504)
 
 interface EducationalFeedbackRepository {
     suspend fun requestFeedback(
@@ -45,55 +49,70 @@ internal fun logCindyDebug(message: String) {
     runCatching { Log.d("CindyAI", message) }
 }
 
-class DefaultEducationalFeedbackRepository(
+class DefaultEducationalFeedbackRepository internal constructor(
     private val apiService: AiFeedbackApiService = AiFeedbackNetworkModule.apiService,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val tokenRefresher: suspend (String?) -> String? = GameApi::refreshAccessToken
+    private val tokenRefresher: suspend (String?) -> String? = GameApi::refreshAccessToken,
+    private val retryDelayMs: Long = DEFAULT_TRANSIENT_RETRY_DELAY_MS
 ) : EducationalFeedbackRepository {
+
+    constructor(
+        apiService: AiFeedbackApiService = AiFeedbackNetworkModule.apiService,
+        ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+        tokenRefresher: suspend (String?) -> String? = GameApi::refreshAccessToken
+    ) : this(apiService, ioDispatcher, tokenRefresher, DEFAULT_TRANSIENT_RETRY_DELAY_MS)
 
     override suspend fun requestFeedback(
         bearerToken: String,
         request: EducationalFeedbackRequest
-    ): Result<EducationalFeedbackDataDto> =
-        executeAiRequest(
+    ): Result<EducationalFeedbackDataDto> {
+        val enrichedRequest = if (request.cachedAudioHashes.isNotEmpty()) {
+            request
+        } else {
+            withContext(ioDispatcher) {
+                request.copy(cachedAudioHashes = readCachedHashesFromStore())
+            }
+        }
+        return executeAiRequest(
             label = "feedback",
             bearerToken = bearerToken,
             ioDispatcher = ioDispatcher,
             tokenRefresher = tokenRefresher,
             messages = ChildMessages,
             call = { header ->
-                val enrichedRequest = if (request.cachedAudioHashes.isNotEmpty()) {
-                    request
-                } else {
-                    request.copy(cachedAudioHashes = readCachedHashesFromStore())
-                }
                 apiService.fetchEducationalFeedback(header, enrichedRequest)
             },
             extractSuccess = ::extractUnifiedFeedbackData,
-            extractError = { payload -> payload?.error }
+            extractError = { payload -> payload?.error },
+            retryDelayMs = retryDelayMs
         )
+    }
 
     override suspend fun requestTip(
         bearerToken: String,
         request: CindyTipRequest
-    ): Result<EducationalFeedbackDataDto> =
-        executeAiRequest(
+    ): Result<EducationalFeedbackDataDto> {
+        val enrichedRequest = if (request.cachedAudioHashes.isNotEmpty()) {
+            request
+        } else {
+            withContext(ioDispatcher) {
+                request.copy(cachedAudioHashes = readCachedHashesFromStore())
+            }
+        }
+        return executeAiRequest(
             label = "dica",
             bearerToken = bearerToken,
             ioDispatcher = ioDispatcher,
             tokenRefresher = tokenRefresher,
             messages = ChildMessages,
             call = { header ->
-                val enrichedRequest = if (request.cachedAudioHashes.isNotEmpty()) {
-                    request
-                } else {
-                    request.copy(cachedAudioHashes = readCachedHashesFromStore())
-                }
                 apiService.fetchCindyTip(header, enrichedRequest)
             },
             extractSuccess = ::extractUnifiedFeedbackData,
-            extractError = { payload -> payload?.error }
+            extractError = { payload -> payload?.error },
+            retryDelayMs = retryDelayMs
         )
+    }
 
     override suspend fun fetchAudioByHash(
         bearerToken: String,
@@ -108,11 +127,12 @@ class DefaultEducationalFeedbackRepository(
             call = { header -> apiService.fetchCachedAudioByHash(header, audioHash) },
             extractSuccess = { payload ->
                 payload?.takeIf { it.success }?.let { body ->
-                    body.audioBase64?.takeIf { it.isNotBlank() }
-                        ?: body.data?.audioBase64?.takeIf { it.isNotBlank() }
+                    body.data?.audioBase64?.takeIf { it.isNotBlank() }
+                        ?: body.audioBase64?.takeIf { it.isNotBlank() }
                 }
             },
-            extractError = { payload -> payload?.error }
+            extractError = { payload -> payload?.error },
+            retryDelayMs = retryDelayMs
         )
 
     private fun readCachedHashesFromStore(): List<String> =
@@ -123,19 +143,19 @@ class DefaultEducationalFeedbackRepository(
     ): EducationalFeedbackDataDto? {
         val data = payload?.takeIf { it.success }?.data ?: return null
         val resolvedAudio = listOf(
-            data.feedback.audioBase64,
             data.audioBase64,
+            data.feedback.audioBase64,
             payload.audioBase64
         ).firstOrNull { !it.isNullOrBlank() }
         val resolvedHash = listOf(
-            data.feedback.audioHash,
             data.audioHash,
+            data.feedback.audioHash,
             payload.audioHash
         ).firstOrNull { !it.isNullOrBlank() }
         val resolvedFromCache =
-            data.feedback.fromAudioCache || data.fromAudioCache || payload.fromAudioCache
+            data.fromAudioCache || data.feedback.fromAudioCache || payload.fromAudioCache
         val resolvedClientCacheHit =
-            data.feedback.clientCacheHit || data.clientCacheHit || payload.clientCacheHit
+            data.clientCacheHit || data.feedback.clientCacheHit || payload.clientCacheHit
         return data.copy(
             audioHash = resolvedHash,
             fromAudioCache = resolvedFromCache,
@@ -172,36 +192,68 @@ internal suspend fun <Res, Data> executeAiRequest(
     messages: AiRequestMessages,
     call: suspend (String) -> Response<Res>,
     extractSuccess: (Res?) -> Data?,
-    extractError: (Res?) -> AiApiErrorDto?
+    extractError: (Res?) -> AiApiErrorDto?,
+    retryDelayMs: Long = DEFAULT_TRANSIENT_RETRY_DELAY_MS
 ): Result<Data> = withContext(ioDispatcher) {
     try {
         val initialRawToken = bearerToken.removePrefix("Bearer ").trim()
-        val effectiveToken = initialRawToken.ifBlank {
+        var currentToken = initialRawToken.ifBlank {
             tokenRefresher(null)?.removePrefix("Bearer ")?.trim().orEmpty()
         }
-        if (effectiveToken.isBlank()) {
+        if (currentToken.isBlank()) {
             return@withContext Result.failure(IllegalStateException(messages.unauthorizedMessage))
         }
 
-        var response = call("Bearer $effectiveToken")
-        if (response.code() == 401) {
-            val refreshed = tokenRefresher(effectiveToken)?.removePrefix("Bearer ")?.trim()
-            if (!refreshed.isNullOrBlank()) {
-                response = call("Bearer $refreshed")
+        var tokenRefreshed = false
+        var response: Response<Res>? = null
+
+        for (attempt in 0..1) {
+            try {
+                var currentResponse = call("Bearer $currentToken")
+                if (currentResponse.code() == 401 && !tokenRefreshed) {
+                    tokenRefreshed = true
+                    val refreshed = tokenRefresher(currentToken)?.removePrefix("Bearer ")?.trim()
+                    if (!refreshed.isNullOrBlank()) {
+                        currentToken = refreshed
+                        currentResponse = call("Bearer $currentToken")
+                    }
+                }
+
+                if (currentResponse.code() in TRANSIENT_HTTP_STATUS_CODES && attempt == 0) {
+                    logCindyDebug("retry automático 1/1 em $label após HTTP ${currentResponse.code()}")
+                    if (retryDelayMs > 0L) delay(retryDelayMs)
+                    continue
+                }
+
+                response = currentResponse
+                break
+            } catch (timeout: SocketTimeoutException) {
+                if (attempt == 0) {
+                    logCindyDebug("retry automático 1/1 em $label após timeout")
+                    if (retryDelayMs > 0L) delay(retryDelayMs)
+                    continue
+                }
+                throw timeout
             }
         }
 
-        val payload = response.body()
-        val successData = if (response.isSuccessful) extractSuccess(payload) else null
-        logCindyDebug("resposta $label HTTP ${response.code()} sucesso=${successData != null}")
+        val finalResponse = response
+            ?: return@withContext Result.failure(IllegalStateException(messages.genericErrorFallback))
+        val payload = finalResponse.body()
+        val successData = if (finalResponse.isSuccessful) extractSuccess(payload) else null
+        logCindyDebug("resposta $label HTTP ${finalResponse.code()} sucesso=${successData != null}")
 
         if (successData != null) {
             Result.success(successData)
         } else {
             val serverMessage = extractError(payload)?.message?.takeIf { it.isNotBlank() }
-                ?: runCatching { response.errorBody()?.string() }.getOrNull()
+                ?: runCatching { finalResponse.errorBody()?.string() }.getOrNull()
                     ?.let(::parseAiErrorMessage)
-            Result.failure(IllegalStateException(resolveAiErrorMessage(response.code(), serverMessage, messages)))
+            Result.failure(
+                IllegalStateException(
+                    resolveAiErrorMessage(finalResponse.code(), serverMessage, messages)
+                )
+            )
         }
     } catch (cancelled: CancellationException) {
         throw cancelled

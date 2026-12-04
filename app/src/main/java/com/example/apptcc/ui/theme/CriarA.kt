@@ -18,7 +18,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -36,19 +35,15 @@ import java.util.*
 
 @Composable
 fun CriarContaAlunoScreen(onSignUpClick: () -> Unit, onBack: () -> Unit) {
-
-    // Estados dos campos de texto da tela
     var nomeAluno by remember { mutableStateOf("") }
     var cpfResponsavel by remember { mutableStateOf("") }
     var dataNascimento by remember { mutableStateOf("") }
 
-    // Estados de controle do calendário e validação
     var mostrarCalendario by remember { mutableStateOf(false) }
     var mensagemErro by remember { mutableStateOf("") }
 
     val localeBr = remember { Locale.forLanguageTag("pt-BR") }
 
-    // Verifica se a data digitada existe e não está no futuro
     fun dataEhValida(dataLimpa: String): Boolean {
         if (dataLimpa.length < 8) return false
         return try {
@@ -60,7 +55,7 @@ fun CriarContaAlunoScreen(onSignUpClick: () -> Unit, onBack: () -> Unit) {
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().background(Color.White).padding(24.dp),
+        modifier = Modifier.fillMaxSize().background(LudikoSurface).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Spacer(modifier = Modifier.height(60.dp))
@@ -68,15 +63,16 @@ fun CriarContaAlunoScreen(onSignUpClick: () -> Unit, onBack: () -> Unit) {
 
         Spacer(modifier = Modifier.height(100.dp))
 
-        // Campo para inserir o nome do aluno
         OutlinedTextField(
             value = nomeAluno, onValueChange = { nomeAluno = it },
-            label = { Text("Nome do aluno(a)", color = lightGray) },
+            label = { Text("Nome do aluno(a)", fontFamily = Baloo2FontFamily, color = lightGray) },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = LudikoInputSurface,
+                unfocusedContainerColor = LudikoInputSurface,
                 focusedBorderColor = RoxoSecundario,
-                unfocusedBorderColor = RoxoElementos,
+                unfocusedBorderColor = LudikoLilacBorder,
                 focusedLabelColor = RoxoSecundario,
                 cursorColor = RoxoSecundario
             )
@@ -84,21 +80,22 @@ fun CriarContaAlunoScreen(onSignUpClick: () -> Unit, onBack: () -> Unit) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Campo para inserir o CPF com máscara automática
         OutlinedTextField(
             value = cpfResponsavel,
             onValueChange = { input ->
                 val digitos = input.filter { it.isDigit() }
                 if (digitos.length <= 11) cpfResponsavel = digitos
             },
-            label = { Text("CPF do responsável", color = lightGray) },
+            label = { Text("CPF do responsável", fontFamily = Baloo2FontFamily, color = lightGray) },
             visualTransformation = CpfVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = LudikoInputSurface,
+                unfocusedContainerColor = LudikoInputSurface,
                 focusedBorderColor = RoxoSecundario,
-                unfocusedBorderColor = RoxoElementos,
+                unfocusedBorderColor = LudikoLilacBorder,
                 focusedLabelColor = RoxoSecundario,
                 cursorColor = RoxoSecundario
             )
@@ -106,14 +103,13 @@ fun CriarContaAlunoScreen(onSignUpClick: () -> Unit, onBack: () -> Unit) {
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Campo para inserir a data com botão para abrir o calendário
         OutlinedTextField(
             value = dataNascimento,
             onValueChange = { input ->
                 val digitos = input.filter { it.isDigit() }
                 if (digitos.length <= 8) dataNascimento = digitos
             },
-            label = { Text("Data de nascimento", color = lightGray) },
+            label = { Text("Data de nascimento", fontFamily = Baloo2FontFamily, color = lightGray) },
             visualTransformation = DataVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             trailingIcon = {
@@ -121,15 +117,17 @@ fun CriarContaAlunoScreen(onSignUpClick: () -> Unit, onBack: () -> Unit) {
                     Icon(
                         Icons.Default.CalendarMonth,
                         contentDescription = null,
-                        tint = RoxoElementos
+                        tint = RoxoSecundario
                     )
                 }
             },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(12.dp),
             colors = OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = LudikoInputSurface,
+                unfocusedContainerColor = LudikoInputSurface,
                 focusedBorderColor = RoxoSecundario,
-                unfocusedBorderColor = RoxoElementos,
+                unfocusedBorderColor = LudikoLilacBorder,
                 focusedLabelColor = RoxoSecundario,
                 cursorColor = RoxoSecundario
             )
@@ -137,11 +135,9 @@ fun CriarContaAlunoScreen(onSignUpClick: () -> Unit, onBack: () -> Unit) {
 
         Spacer(modifier = Modifier.height(5.dp))
 
-        // Exibe o aviso de erro caso exista algum campo incorreto
-        if (mensagemErro.isNotEmpty()) Text(mensagemErro, color = Red, fontSize = 14.sp)
+        if (mensagemErro.isNotEmpty()) Text(mensagemErro, fontFamily = Baloo2FontFamily, color = Red, fontSize = 14.sp)
         Spacer(modifier = Modifier.weight(1f))
 
-        // Botão de envio que roda as validações de preenchimento
         Button(
             onClick = {
                 if (nomeAluno.isBlank() || cpfResponsavel.length < 11 || dataNascimento.length < 8) {
@@ -154,15 +150,14 @@ fun CriarContaAlunoScreen(onSignUpClick: () -> Unit, onBack: () -> Unit) {
                 }
             },
             modifier = Modifier.width(220.dp).height(50.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = RoxoPrincipal),
+            colors = ButtonDefaults.buttonColors(containerColor = RoxoPrincipal, contentColor = Black),
             shape = RoundedCornerShape(25.dp)
         ) {
-            Text("Iniciar", color = Gray, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text("Iniciar", fontFamily = Baloo2FontFamily, color = Black, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
         Spacer(modifier = Modifier.height(50.dp))
     }
 
-    // Exibição condicional da janela flutuante do calendário
     if (mostrarCalendario) {
         LudikoCalendar(
             locale = localeBr,
@@ -180,7 +175,6 @@ fun LudikoCalendar(locale: Locale, onDismiss: () -> Unit, onDateSelected: () -> 
     TODO("Not yet implemented")
 }
 
-// Janela personalizada para seleção de datas
 @Composable
 fun LudikoCalendar(locale: Locale, onDismiss: () -> Unit, onDateSelected: (String) -> Unit) {
     val calendar = remember { Calendar.getInstance() }
@@ -206,26 +200,24 @@ fun LudikoCalendar(locale: Locale, onDismiss: () -> Unit, onDateSelected: (Strin
                     val mesNome = SimpleDateFormat("MMMM 'de' yyyy", locale)
                         .format(calendar.time).lowercase()
 
-                    Text(text = mesNome, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = RoxoElementos)
+                    Text(text = mesNome, fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = RoxoSecundario)
 
                     Row {
-                        // Retroceder um mês no calendário
                         IconButton(onClick = {
                             calendar.add(Calendar.MONTH, -1)
                             currentMonth = calendar.get(Calendar.MONTH)
                             currentYear = calendar.get(Calendar.YEAR)
                         }) {
-                            Icon(Icons.Default.ArrowBackIosNew, contentDescription = null, modifier = Modifier.size(20.dp))
+                            Icon(Icons.Default.ArrowBackIosNew, contentDescription = null, modifier = Modifier.size(20.dp), tint = Black)
                         }
 
-                        // Avançar um mês (bloqueado se for o mês corrente atual)
                         if (currentYear < anoMaximo || (currentYear == anoMaximo && currentMonth < mesMaximo)) {
                             IconButton(onClick = {
                                 calendar.add(Calendar.MONTH, 1)
                                 currentMonth = calendar.get(Calendar.MONTH)
                                 currentYear = calendar.get(Calendar.YEAR)
                             }) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = null, modifier = Modifier.size(20.dp))
+                                Icon(Icons.AutoMirrored.Filled.ArrowForwardIos, contentDescription = null, modifier = Modifier.size(20.dp), tint = Black)
                             }
                         }
                     }
@@ -233,11 +225,10 @@ fun LudikoCalendar(locale: Locale, onDismiss: () -> Unit, onDateSelected: (Strin
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Cabeçalho dos dias da semana
                 val diasSemana = listOf("D", "S", "T", "Q", "Q", "S", "S")
                 Row(modifier = Modifier.fillMaxWidth()) {
                     diasSemana.forEach { dia ->
-                        Text(dia, modifier = Modifier.weight(1f), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, color = RoxoElementos)
+                        Text(dia, fontFamily = Baloo2FontFamily, modifier = Modifier.weight(1f), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold, color = RoxoSecundario)
                     }
                 }
 
@@ -247,7 +238,6 @@ fun LudikoCalendar(locale: Locale, onDismiss: () -> Unit, onDateSelected: (Strin
                 calendar.set(Calendar.DAY_OF_MONTH, 1)
                 val firstDayOfWeek = calendar.get(Calendar.DAY_OF_WEEK) - 1
 
-                // Grade com a distribuição dos dias do mês
                 LazyVerticalGrid(columns = GridCells.Fixed(7), modifier = Modifier.height(240.dp)) {
                     items(firstDayOfWeek) { Box(Modifier.size(40.dp)) }
                     items(daysInMonth) { day ->
@@ -269,6 +259,7 @@ fun LudikoCalendar(locale: Locale, onDismiss: () -> Unit, onDateSelected: (Strin
                         ) {
                             Text(
                                 text = dayNum.toString(),
+                                fontFamily = Baloo2FontFamily,
                                 color = if (ehDiaFuturo) lightGray else Black
                             )
                         }
@@ -276,14 +267,13 @@ fun LudikoCalendar(locale: Locale, onDismiss: () -> Unit, onDateSelected: (Strin
                 }
 
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = onDismiss) { Text("Cancelar", color = lightGray) }
+                    TextButton(onClick = onDismiss) { Text("Cancelar", fontFamily = Baloo2FontFamily, color = lightGray) }
                 }
             }
         }
     }
 }
 
-// Máscara de formatação visual para a data (DD/MM/AAAA)
 class DataVisualTransformation : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val input = text.text
@@ -303,7 +293,6 @@ class DataVisualTransformation : VisualTransformation {
     }
 }
 
-// Máscara de formatação visual para o CPF (XXX.XXX.XXX-XX)
 class CpfVisualTransformation : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         val input = text.text

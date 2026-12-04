@@ -1,525 +1,106 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Laboratório de Frações e Medidas - 4º Ano</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            touch-action: manipulation;
-            font-family: 'Nunito', 'Segoe UI', Tahoma, sans-serif;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            height: 100vh;
-            width: 100vw;
-            overflow: hidden;
-            background: url('images/fundobase.jpeg') no-repeat center center fixed;
-            background-size: cover;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: space-between;
-            color: #2d3436;
-        }
-
-        /* HUD Superior */
-        #hud {
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px 28px;
-            z-index: 20;
-        }
-
-        .hud-left {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-        }
-
-        .icon-btn {
-            background: transparent;
-            border: none;
-            outline: none;
-            padding: 0;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.15s ease;
-        }
-
-        .icon-btn:hover {
-            transform: scale(1.08);
-        }
-
-        .icon-btn:active {
-            transform: scale(0.94);
-        }
-
-        .icon-btn img {
-            width: 54px;
-            height: 54px;
-            object-fit: contain;
-            display: block;
-        }
-
-        .hud-pill {
-            background: #ffffff;
-            border-radius: 999px;
-            padding: 8px 24px 8px 18px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-weight: 800;
-            font-size: 20px;
-            color: #1f2427;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-        }
-
-        .hud-pill .star-icon {
-            font-size: 24px;
-            line-height: 1;
-        }
-
-        .level-badge {
-            font-size: 14px;
-            background: #eef2f7;
-            padding: 2px 10px;
-            border-radius: 12px;
-            color: #636e72;
-            font-weight: 800;
-            margin-left: 4px;
-        }
-
-        .lives-container {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .life-heart {
-            width: 48px;
-            height: 48px;
-            object-fit: contain;
-            transition: filter 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
-        }
-
-        .life-heart.lost {
-            filter: grayscale(1);
-            opacity: 0.25;
-            transform: scale(0.85);
-        }
-
-        /* Área de Jogo Full Screen */
-        #game-area {
-            width: 100%;
-            max-width: 1050px;
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            gap: 14px;
-            padding: 0 20px 14px 20px;
-            position: relative;
-        }
-
-        /* Instrução / Receita */
-        #recipe-banner {
-            font-size: 17px;
-            font-weight: 800;
-            color: #24292e;
-            text-align: center;
-            background: rgba(255, 255, 255, 0.94);
-            padding: 10px 24px;
-            border-radius: 20px;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.07);
-            max-width: 880px;
-            backdrop-filter: blur(4px);
-        }
-
-        /* Monitor das Quantidades */
-        #cauldron-monitor {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-            background: #1e293b;
-            color: #55efc4;
-            font-weight: 900;
-            font-size: 19px;
-            padding: 8px 24px;
-            border-radius: 14px;
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
-            letter-spacing: 0.5px;
-        }
-
-        #cauldron-monitor span.separator {
-            color: #64748b;
-        }
-
-        /* Slots de Encaixe da Mistura */
-        #mixing-slots {
-            display: flex;
-            gap: 20px;
-            width: 100%;
-            justify-content: center;
-        }
-
-        .slot {
-            width: 260px;
-            height: 95px;
-            border: 2px dashed #94a3b8;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, 0.72);
-            backdrop-filter: blur(2px);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            color: #64748b;
-            font-size: 15px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
-            text-align: center;
-            padding: 8px 12px;
-        }
-
-        .slot.drag-over,
-        .slot.slot-target-active {
-            background: #ffffff;
-            border-color: #0984e3;
-            border-style: solid;
-            box-shadow: 0 0 0 4px rgba(9, 132, 227, 0.25);
-            transform: scale(1.02);
-        }
-
-        .slot.filled {
-            border: 2px solid #2d3436;
-            border-style: solid;
-            font-weight: 900;
-            color: #1e293b;
-            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.1);
-        }
-
-        /* Paleta Direta de Ingredientes */
-        #ingredients-palette {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 10px;
-            width: 100%;
-            max-width: 820px;
-        }
-
-        .palette-group {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 6px;
-            width: 100%;
-        }
-
-        .palette-label {
-            font-size: 13px;
-            font-weight: 800;
-            color: #475569;
-            background: rgba(255, 255, 255, 0.75);
-            padding: 2px 12px;
-            border-radius: 10px;
-        }
-
-        /* Barra Fracionável */
-        .fraction-bar {
-            display: flex;
-            width: 100%;
-            max-width: 480px;
-            height: 48px;
-            border: 2px solid #2d3436;
-            border-radius: 14px;
-            overflow: hidden;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            background: #dfe6e9;
-            cursor: pointer;
-        }
-
-        .fraction-slice {
-            flex: 1;
-            background: #fab1a0;
-            border-right: 2px dashed #2d3436;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 900;
-            color: #2d3436;
-            font-size: 13px;
-            transition: background 0.15s ease, transform 0.1s ease;
-        }
-
-        .fraction-slice:last-child {
-            border-right: none;
-        }
-
-        .fraction-slice.selected {
-            background: #ffeaa7;
-            color: #2d3436;
-        }
-
-        /* Frascos de Capacidade */
-        .flask-row {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 10px;
-        }
-
-        .flask-card {
-            border: 2px solid #2d3436;
-            border-radius: 14px;
-            padding: 8px 16px;
-            text-align: center;
-            background: #74b9ff;
-            color: #0c2461;
-            font-weight: 900;
-            font-size: 14px;
-            cursor: grab;
-            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .flask-card:active {
-            cursor: grabbing;
-        }
-
-        .flask-card.selected {
-            border-color: #0984e3;
-            box-shadow: 0 0 0 3px #0984e3, 0 8px 16px rgba(0, 0, 0, 0.2);
-            transform: translateY(-3px);
-        }
-
-        /* Botões de Ação */
-        .action-row {
-            display: flex;
-            gap: 14px;
-            margin-top: 4px;
-        }
-
-        .btn-action {
-            padding: 10px 22px;
-            font-size: 15px;
-            font-weight: 900;
-            border: 2px solid #2d3436;
-            border-radius: 16px;
-            cursor: pointer;
-            box-shadow: 0 4px 0 #2d3436;
-            background: #ffffff;
-            color: #2d3436;
-            transition: transform 0.1s ease, box-shadow 0.1s ease;
-        }
-
-        .btn-action:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 0 #2d3436;
-        }
-
-        .btn-action:active {
-            transform: translateY(2px);
-            box-shadow: 0 2px 0 #2d3436;
-        }
-
-        #btn-validate {
-            background: #2ed573;
-            color: #06441d;
-            border-color: #06441d;
-            box-shadow: 0 4px 0 #06441d;
-        }
-
-        #btn-validate:active {
-            box-shadow: 0 2px 0 #06441d;
-        }
-
-        #btn-reset {
-            background: #ff6b81;
-            color: #5c0f1c;
-            border-color: #5c0f1c;
-            box-shadow: 0 4px 0 #5c0f1c;
-        }
-
-        #btn-reset:active {
-            box-shadow: 0 2px 0 #5c0f1c;
-        }
-
-        #btn-hint {
-            background: #70a1ff;
-            color: #0c2b64;
-            border-color: #0c2b64;
-            box-shadow: 0 4px 0 #0c2b64;
-        }
-
-        #btn-hint:active {
-            box-shadow: 0 2px 0 #0c2b64;
-        }
-
-        /* Modal Sem Alert */
-        #modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.6);
-            backdrop-filter: blur(3px);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 100;
-        }
-
-        #modal-card {
-            background: #ffffff;
-            border: 3px solid #2d3436;
-            border-radius: 24px;
-            padding: 26px 30px;
-            text-align: center;
-            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.25);
-            max-width: 420px;
-            width: 90%;
-        }
-
-        #modal-card h3 {
-            margin: 0 0 10px;
-            font-size: 22px;
-            font-weight: 900;
-            color: #1e293b;
-        }
-
-        #modal-card p {
-            margin: 0 0 20px;
-            font-weight: 700;
-            color: #475569;
-            font-size: 15px;
-            line-height: 1.4;
-        }
-
-        @media (max-width: 768px) {
-            #hud {
-                padding: 10px 14px;
-            }
-            .icon-btn img {
-                width: 46px;
-                height: 46px;
-            }
-            .hud-pill {
-                font-size: 16px;
-                padding: 6px 16px 6px 12px;
-            }
-            .life-heart {
-                width: 38px;
-                height: 38px;
-            }
-            #recipe-banner {
-                font-size: 14px;
-                padding: 8px 14px;
-            }
-            #mixing-slots {
-                gap: 10px;
-            }
-            .slot {
-                width: 160px;
-                height: 75px;
-                font-size: 12px;
-            }
-            .flask-card {
-                font-size: 12px;
-                padding: 6px 12px;
-            }
-            .btn-action {
-                font-size: 13px;
-                padding: 8px 14px;
-            }
-        }
-    </style>
-<link rel="stylesheet" href="../../fourth-year.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Construtor de Cercas na Malha — 4º Ano</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../ludiko-theme.css">
 </head>
 <body>
+  <div id="rotate-suggestion">
+    <div class="rotate-card">
+      <div class="rotate-icon">📱</div>
+      <p>Por favor, gire o seu dispositivo para a posição horizontal para jogar melhor!</p>
+    </div>
+  </div>
 
-    <!-- HUD Superior -->
+  <div id="game-container">
     <header id="hud">
-        <div class="hud-left">
-            <button class="icon-btn" id="btn-home" aria-label="Reiniciar o jogo">
-                <img src="images/home.png" alt="Início">
-            </button>
-            <button class="icon-btn" id="btn-sound" aria-label="Ouvir a receita e instruções">
-                <img src="images/somicone.png" alt="Áudio Leitor">
-            </button>
-            <div class="hud-pill">
-                <span class="star-icon">⭐</span>
-                <span><span id="score-val">0</span> pts</span>
-                <span class="level-badge" id="level-indicator">Fase 1</span>
-            </div>
-        </div>
+      <div class="hud-left">
+        <button id="btn-home" class="hud-btn" title="Tela Inicial">
+          <img src="image/home.png" alt="Home">
+        </button>
+        <button id="btn-sound" class="hud-btn" title="Alternar Som">
+          <img src="image/sound.png" alt="Som">
+        </button>
+      </div>
 
-        <div class="lives-container" id="lives-box" aria-label="Vidas">
-            <img src="images/vida.png" alt="Coração" class="life-heart">
-            <img src="images/vida.png" alt="Coração" class="life-heart">
-            <img src="images/vida.png" alt="Coração" class="life-heart">
+      <div class="hud-center">
+        <div class="score-capsule">
+          <svg class="pixel-star" viewBox="0 0 16 16" width="24" height="24">
+            <path d="M7 1h2v2H7z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M6 3h4v2H6z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M1 5h14v2H1z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M2 7h12v2H2z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M3 9h10v2H3z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M4 11h3v4H4zM9 11h3v4H9z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M7 2h1v2H7zM2 6h3v1H2z" fill="#fff59d"/>
+            <path d="M4 10h1v2H4zM11 10h1v2H11z" fill="#f57c00"/>
+          </svg>
+          <span class="score-text"><span id="score-val">0</span> pts</span>
+          <div class="phase-badge">Fase <span id="phase-val">1</span>/4</div>
         </div>
+      </div>
+
+      <div class="hud-right">
+        <div id="lives-panel">
+          <img src="image/heart.png" class="heart-icon" alt="Vida">
+          <img src="image/heart.png" class="heart-icon" alt="Vida">
+          <img src="image/heart.png" class="heart-icon" alt="Vida">
+        </div>
+      </div>
     </header>
 
-    <!-- Área de Jogo -->
-    <main id="game-area">
-        <div id="recipe-banner">Carregando receita...</div>
-
-        <div id="cauldron-monitor">
-            <span>BARRA: <span id="monitor-fraction">0/0</span></span>
-            <span class="separator">|</span>
-            <span>LÍQUIDO: <span id="monitor-liquid">0 mL</span></span>
+    <main id="play-area">
+      <div class="grid-section">
+        <div class="target-card">
+          <h2>Missão do Construtor</h2>
+          <p id="target-desc">Desenhe a cerca perfeita clicando nos quadradinhos!</p>
+          <div class="stats-row">
+            <div class="stat-box">Perímetro Atual: <strong id="current-perim">0</strong> m</div>
+            <div class="stat-box">Perímetro Alvo: <strong id="target-perim">12</strong> m</div>
+          </div>
         </div>
 
-        <div id="mixing-slots">
-            <div class="slot" id="slot-fraction" data-type="fraction">
-                <span>Toque na barra ou arraste para dosar</span>
-            </div>
-            <div class="slot" id="slot-liquid" data-type="liquid">
-                <span>Selecione ou arraste o frasco</span>
-            </div>
+        <div id="grid-container" class="grid-7x5"></div>
+      </div>
+
+      <div class="controls-section">
+        <div class="shape-selector">
+          <h3>Qual a figura formada?</h3>
+          <div class="shape-options" id="shape-options"></div>
         </div>
 
-        <div id="ingredients-palette">
-            <div class="palette-group">
-                <span class="palette-label">1. Toque nos pedaços da barra para dosar a fração:</span>
-                <div class="fraction-bar" id="fraction-bar-source" draggable="true"></div>
-            </div>
-
-            <div class="palette-group">
-                <span class="palette-label">2. Escolha o frasco com o volume correto:</span>
-                <div class="flask-row" id="flask-source"></div>
-            </div>
+        <div class="action-buttons">
+          <button id="btn-reset-grid" class="game-btn btn-yellow">Limpar Malha</button>
+          <button id="btn-check" class="game-btn btn-purple">Verificar Cerca</button>
         </div>
-
-        <div class="action-row">
-            <button class="btn-action" id="btn-reset">Limpar Bancada</button>
-            <button class="btn-action" id="btn-hint">💡 Dica</button>
-            <button class="btn-action" id="btn-validate">Misturar Receita</button>
-        </div>
-
-        <div id="modal-overlay">
-            <div id="modal-card">
-                <h3 id="modal-title">Título</h3>
-                <p id="modal-msg">Mensagem explicativa.</p>
-                <button class="btn-action" id="btn-modal-next" style="background:#2ed573; color:#06441d;">Avançar ➜</button>
-            </div>
-        </div>
+      </div>
     </main>
 
-    <script src="../../game-runtime.js"></script>
-<script src="../../game-session.js"></script>
-<script src="gm2.js"></script>
+    <div id="clip-container">
+      <div id="clip-dialog">
+        <p id="clip-text">Construa cercas na malha e descubra o perímetro das figuras!</p>
+      </div>
+      <img src="image/logo.png" id="clip-mascot" alt="Mascote Clip">
+    </div>
+
+    <div id="end-overlay" class="overlay hidden">
+      <div class="modal-card">
+        <h1 id="modal-title">Fim de Jogo!</h1>
+        <p id="modal-msg">Você dominou o cálculo de perímetros!</p>
+        <div class="modal-score">Pontuação Final: <span id="final-score">0</span></div>
+        <div class="modal-buttons">
+          <button id="btn-popup-restart" class="game-btn btn-purple">🔄 Reiniciar Jogo</button>
+          <button id="btn-popup-home" class="game-btn btn-yellow">🏠 Tela Inicial</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../game-runtime.js"></script>
+  <script src="../../game-session.js"></script>
+  <script src="gm2.js"></script>
 </body>
 </html>

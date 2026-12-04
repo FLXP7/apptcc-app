@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Operação Fita Corrompida — 5º Ano</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../ludiko-theme.css">
+</head>
+<body>
+  <div id="game-viewport">
+
+    <div class="pastel-bg-shapes" aria-hidden="true">
+      <span class="shape shape-circle-mint"></span>
+      <span class="shape shape-triangle-peach"></span>
+      <span class="shape shape-pill-lavender"></span>
+      <span class="shape shape-ring-blue"></span>
+      <span class="shape shape-square-lilac"></span>
+    </div>
+
+
+    <header id="hud-bar">
+      <div class="hud-left">
+        <button id="btn-home" class="hud-btn" title="Reiniciar Gravador" aria-label="Reiniciar Gravador">
+          <img src="image/home.png" alt="Início">
+        </button>
+        <button id="btn-sound" class="hud-btn" title="Ouvir o Clip novamente" aria-label="Ouvir novamente">
+          <img src="image/sound.png" alt="Som">
+        </button>
+      </div>
+
+      <div class="hud-center">
+        <div class="status-pill">
+          Fita <span id="stage-num">1</span>/4 &nbsp;|&nbsp; Frequência: <strong id="score-val">0</strong> Hz
+        </div>
+      </div>
+
+      <div id="lives-panel" aria-label="Vidas restantes">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 1">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 2">
+        <img src="image/heart.png" class="heart-icon" alt="Vida 3">
+      </div>
+    </header>
+
+
+    <div id="play-area">
+
+      <main id="cassette-deck">
+        <div class="tape-header">
+          <span class="rec-dot">●</span>
+          <span id="tape-mission">MISSÃO: Sintonize a frequência e carimbe a pontuação certa na fita!</span>
+        </div>
+
+
+        <div id="tape-screen">
+          <div id="corrupted-transcript" class="static-blur">Carregando fita magnética...</div>
+        </div>
+
+
+        <div id="tuner-console">
+          <div class="dial-group">
+            <label for="freq-slider">
+              SINTONIZADOR DE ONDA (Arraste até alinhar o sinal):
+              <span class="freq-badge"><strong id="freq-readout">50</strong> MHz</span>
+            </label>
+            <input type="range" id="freq-slider" min="10" max="100" value="50">
+          </div>
+
+          <div id="stamp-rack">
+
+          </div>
+        </div>
+      </main>
+
+
+      <div id="wave-stage" aria-hidden="true">
+        <canvas id="sonar-wave-canvas"></canvas>
+      </div>
+    </div>
+
+
+    <aside id="clip-anchor">
+      <div id="clip-body" title="Clique no Clip para repetir a gravação!">
+        <img src="image/logo.png" id="clip-img" alt="Mascote Clip">
+      </div>
+      <div id="clip-bubble">
+        <p id="clip-voice-text">
+          Arraste o controle deslizante até a onda ficar verde e nítida. Depois, carimbe a fita com a opção correta!
+        </p>
+      </div>
+    </aside>
+
+
+    <div id="end-overlay" class="hidden">
+      <div class="modal-card">
+        <img src="image/logo.png" class="modal-clip" alt="Clip">
+        <h2 id="modal-title">Fitas Restauradas!</h2>
+        <p id="modal-desc"></p>
+        <div class="modal-actions">
+          <button id="btn-popup-restart" class="modal-btn btn-restart">🔄 Reiniciar Jogo</button>
+          <button id="btn-popup-home" class="modal-btn btn-home-link">🏠 Tela Inicial</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../game-runtime.js"></script>
+  <script src="../../game-session.js"></script>
+  <script src="gl3.js"></script>
+</body>
+</html>

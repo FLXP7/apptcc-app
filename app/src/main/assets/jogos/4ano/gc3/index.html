@@ -1,415 +1,108 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>A Caravana do Tempo</title>
-<style>
-  :root{
-    --terra:#C97B4A; --terra-deep:#612E13;
-    --bioma:#2E8555; --bioma-deep:#164B2E;
-    --celeste:#2A77A5;
-    --ouro:#F5BD38; --ouro-deep:#8C5D08;
-    --ink:#28180E;
-  }
-  *{ box-sizing:border-box; }
-  html, body {
-    margin: 0;
-    padding: 0;
-    width: 100vw;
-    height: 100vh;
-    overflow: hidden;
-    font-family: 'Nunito', sans-serif;
-    color: var(--ink);
-    background: url('images/fundobase.jpeg') no-repeat center center fixed;
-    background-size: cover;
-  }
-  h1, h2, .display { font-family: 'Fredoka', sans-serif; }
-
-  #app {
-    width: 100%;
-    height: 100vh;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 16px 28px 12px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  /* HUD SUPERIOR BASEADO NA IMAGEM DE REFERÊNCIA */
-  .hud-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    padding: 6px 0;
-  }
-  .hud-left { 
-    display: flex; 
-    align-items: center; 
-    gap: 16px; 
-  }
-  /* Ícones maiores e transparentes como na imagem */
-  .hud-icon-btn {
-    background: none;
-    border: none;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 56px;
-    height: 56px;
-    padding: 0;
-    transition: transform .15s;
-  }
-  .hud-icon-btn:hover { transform: scale(1.1); }
-  .hud-icon-btn:active { transform: scale(0.92); }
-  .hud-icon-btn img { 
-    width: 52px; 
-    height: 52px; 
-    object-fit: contain; 
-    display: block; 
-  }
-
-  /* Pílula branca com a estrela e pontuação */
-  .hud-score {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: #ffffff;
-    border-radius: 28px;
-    padding: 8px 22px;
-    font-family: 'Fredoka', sans-serif;
-    font-weight: 600;
-    font-size: 1.35rem;
-    color: #1a1a1a;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
-  }
-  .hud-score .star-icon {
-    font-size: 1.5rem;
-    line-height: 1;
-  }
-
-  /* Vidas à direita, maiores como na referência */
-  .hud-lives { 
-    display: flex; 
-    gap: 10px; 
-    align-items: center; 
-  }
-  .hud-lives span { 
-    display: inline-flex; 
-    align-items: center; 
-    transition: transform .3s; 
-  }
-  .hud-lives span img { 
-    width: 48px; 
-    height: 48px; 
-    object-fit: contain; 
-    display: block;
-    filter: drop-shadow(0 2px 5px rgba(0,0,0,0.18));
-  }
-  .hud-lives span.lost { 
-    filter: grayscale(1) opacity(0.25); 
-    transform: scale(0.85); 
-  }
-
-  /* Topbar livre */
-  .topbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 0 4px;
-  }
-  .title-block h1 {
-    margin: 0;
-    font-size: 1.45rem;
-    color: var(--terra-deep);
-    text-shadow: 1px 1px 0 rgba(255,255,255,0.9), 0 2px 6px rgba(255,255,255,0.8);
-  }
-  .title-block p {
-    margin: 0;
-    font-size: 0.95rem;
-    font-weight: 800;
-    color: #4b230d;
-    text-shadow: 1px 1px 0 rgba(255,255,255,0.9);
-  }
-  .wagon-icon { font-size: 34px; animation: bump 2.4s ease-in-out infinite; }
-  @keyframes bump { 0%,100%{ transform: translateY(0);} 50%{ transform: translateY(-4px);} }
-
-  /* Marcadores de fases */
-  .progress-map { display: flex; gap: 12px; justify-content: center; }
-  .seal {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1rem;
-    font-weight: 800;
-    background: rgba(255, 255, 255, 0.6);
-    border: 2px solid rgba(255, 255, 255, 0.95);
-    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-    transition: transform .3s;
-  }
-  .seal.active {
-    background: linear-gradient(145deg, var(--ouro), #c48c15);
-    color: #fff;
-    transform: scale(1.15);
-    border-color: #fff;
-  }
-  .seal.done {
-    background: linear-gradient(145deg, var(--bioma), var(--bioma-deep));
-    color: #fff;
-    border-color: #fff;
-  }
-
-  /* Área central aberta */
-  .game-surface {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-evenly;
-    min-height: 0;
-    padding: 2px 0;
-  }
-  .instructions {
-    text-align: center;
-    font-size: 1.05rem;
-    font-weight: 800;
-    color: #3b1807;
-    margin: 2px 0;
-    line-height: 1.25;
-    text-shadow: 0 1px 3px rgba(255,255,255,0.95), 0 0 10px rgba(255,255,255,0.85);
-  }
-  .context-note {
-    font-size: 0.88rem;
-    font-weight: 800;
-    line-height: 1.3;
-    text-align: center;
-    color: #351b0b;
-    margin: 2px auto;
-    max-width: 820px;
-    background: rgba(255, 255, 255, 0.55);
-    padding: 5px 14px;
-    border-radius: 16px;
-    border: 1px solid rgba(255,255,255,0.85);
-    backdrop-filter: blur(4px);
-    text-shadow: 0 1px 2px rgba(255,255,255,0.9);
-  }
-
-  /* Fase 1 - Nós livres */
-  .nav-stage-free {
-    position: relative;
-    width: 100%;
-    max-width: 760px;
-    height: 48vh;
-    margin: 0 auto;
-  }
-  svg.route-lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
-  .nav-node {
-    position: absolute;
-    width: 88px;
-    height: 76px;
-    transform: translate(-50%,-50%);
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.9);
-    border: 3px solid var(--terra-deep);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.6rem;
-    cursor: pointer;
-    box-shadow: 0 6px 14px rgba(0,0,0,0.22);
-    z-index: 2;
-    transition: transform .15s, background .15s;
-    text-align: center;
-    padding: 3px;
-  }
-  .nav-node span.txt {
-    font-size: 0.55rem;
-    font-weight: 900;
-    color: var(--terra-deep);
-    line-height: 1.1;
-    margin-top: 2px;
-  }
-  .nav-node:hover { transform: translate(-50%,-50%) scale(1.08); background: #fff; }
-  .nav-node.selected { background: var(--ouro); border-color: var(--ouro-deep); transform: translate(-50%,-50%) scale(1.12); }
-  .nav-node.connected { background: var(--bioma); border-color: var(--bioma-deep); color: #fff; }
-  .nav-node.connected span.txt { color: #fff; }
-
-  /* Fase 2 - Heranças */
-  .heritage-board-free {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    max-width: 430px;
-    margin: 0 auto;
-  }
-  .heritage-slot {
-    height: 70px;
-    border-radius: 16px;
-    background: rgba(255,255,255,0.45);
-    border: 3px dashed var(--terra-deep);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    text-align: center;
-    padding: 3px;
-    backdrop-filter: blur(2px);
-  }
-  .heritage-slot span.txt { font-size: 0.52rem; font-weight: 900; color: var(--terra-deep); margin-top: 1px; }
-  .heritage-slot.filled { border-style: solid; background: rgba(255,255,255,0.92); box-shadow: 0 4px 10px rgba(0,0,0,0.18); }
-  .frag-tray-free {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    justify-content: center;
-    max-width: 780px;
-    margin: 0 auto;
-  }
-  .frag-chip {
-    width: 68px;
-    height: 68px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.95);
-    border: 2px solid var(--ouro-deep);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.45rem;
-    cursor: grab;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-    transition: transform .15s;
-    text-align: center;
-    padding: 2px;
-  }
-  .frag-chip span.txt { font-size: 0.52rem; font-weight: 900; color: var(--ink); margin-top: 2px; line-height: 1.1; }
-  .frag-chip:active { cursor: grabbing; transform: scale(1.12); }
-  .frag-chip.used { opacity: 0.2; pointer-events: none; }
-
-  /* Fase 3 - Linha do tempo */
-  .timeline-stage-free {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    max-width: 620px;
-    width: 100%;
-    margin: 0 auto;
-  }
-  .timeline-track {
-    position: relative;
-    height: 12px;
-    border-radius: 8px;
-    background: rgba(0,0,0,0.22);
-    margin: 22px 10px 10px;
-  }
-  .timeline-fill {
-    position: absolute;
-    left: 0;
-    top: 0;
-    height: 100%;
-    border-radius: 8px;
-    background: linear-gradient(90deg, var(--ouro), var(--bioma));
-    transition: width .4s;
-  }
-  .era-slots { display: flex; justify-content: space-between; margin-top: -34px; }
-  .era-slot {
-    width: 76px;
-    height: 76px;
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.55);
-    border: 3px dashed var(--terra-deep);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    text-align: center;
-    font-size: 1.5rem;
-    backdrop-filter: blur(3px);
-  }
-  .era-slot.filled { border-style: solid; background: rgba(255,255,255,0.92); box-shadow: 0 4px 10px rgba(0,0,0,0.18); }
-  .era-slot span.icon { font-size: 1.5rem; }
-  .era-slot span.era-name { font-size: 0.6rem; font-weight: 900; color: var(--terra-deep); }
-  .era-tray-free { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 4px; }
-  .era-chip {
-    padding: 9px 16px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.95);
-    border: 2px solid var(--ouro-deep);
-    font-size: 0.95rem;
-    font-weight: 800;
-    color: var(--ink);
-    cursor: grab;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-    display: flex;
-    gap: 6px;
-    align-items: center;
-  }
-  .era-chip.used { opacity: 0.2; pointer-events: none; }
-
-  /* Feedback */
-  .feedback-banner {
-    text-align: center;
-    font-family: 'Fredoka';
-    font-size: 1.15rem;
-    font-weight: 700;
-    padding: 6px 12px;
-    border-radius: 18px;
-    margin-top: 2px;
-    min-height: 28px;
-    text-shadow: 0 1px 2px rgba(255,255,255,0.9);
-  }
-  .feedback-banner.good { color: var(--bioma-deep); background: rgba(255,255,255,0.65); }
-  .feedback-banner.bad { color: #9c1f0f; background: rgba(255,255,255,0.65); }
-
-  .shake { animation: shakeit .4s; }
-  @keyframes shakeit {
-    0%,100%{transform:translateX(0);} 20%{transform:translateX(-8px) rotate(-1deg);}
-    40%{transform:translateX(8px) rotate(1deg);} 60%{transform:translateX(-6px);} 80%{transform:translateX(6px);}
-  }
-  .confetti-piece { position: fixed; top: -10px; z-index: 999; border-radius: 2px; pointer-events: none; animation: confettiFall linear forwards; }
-  @keyframes confettiFall { to { transform: translateY(105vh) rotate(600deg); opacity: 0.3; } }
-
-  .overlay { position: fixed; inset: 0; background: rgba(30,16,6,0.65); display: flex; align-items: center; justify-content: center; z-index: 500; backdrop-filter: blur(5px); }
-  .overlay-card {
-    background: #FFF9EE;
-    border-radius: 26px;
-    padding: 30px 24px;
-    text-align: center;
-    max-width: 420px;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-    animation: pop .4s ease;
-  }
-  @keyframes pop { 0%{transform:scale(1);} 40%{transform:scale(1.12);} 100%{transform:scale(1);} }
-  .overlay-card h2 { margin-top: 0; color: var(--terra-deep); font-size: 1.45rem; }
-  .overlay-card p { font-weight: 700; color: #4b230d; }
-  .big-btn {
-    font-family: 'Fredoka';
-    font-size: 1.1rem;
-    font-weight: 700;
-    padding: 12px 32px;
-    border-radius: 40px;
-    border: none;
-    background: linear-gradient(145deg, var(--ouro), var(--ouro-deep));
-    color: #fff;
-    box-shadow: 0 5px 0 var(--ouro-deep);
-    cursor: pointer;
-    margin-top: 10px;
-  }
-  .big-btn:active { transform: translateY(4px); box-shadow: none; }
-</style>
-<link rel="stylesheet" href="../../fourth-year.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Bússola Campo e Cidade — 4º Ano</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../../ludiko-theme.css">
 </head>
 <body>
-<div id="app"></div>
-<script src="../../game-runtime.js"></script>
-<script src="../../game-session.js"></script>
-<script src="gc3.js"></script>
+  <div id="rotate-suggestion">
+    <div class="rotate-card">
+      <div class="rotate-icon">📱</div>
+      <p>Por favor, gire o seu dispositivo para a posição horizontal para jogar melhor!</p>
+    </div>
+  </div>
+
+  <div id="game-container">
+    <header id="hud">
+      <div class="hud-left">
+        <button id="btn-home" class="hud-btn" title="Tela Inicial">
+          <img src="image/home.png" alt="Home">
+        </button>
+        <button id="btn-sound" class="hud-btn" title="Alternar Som">
+          <img src="image/sound.png" alt="Som">
+        </button>
+      </div>
+
+      <div class="hud-center">
+        <div class="score-capsule">
+          <svg class="pixel-star" viewBox="0 0 16 16" width="24" height="24">
+            <path d="M7 1h2v2H7z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M6 3h4v2H6z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M1 5h14v2H1z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M2 7h12v2H2z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M3 9h10v2H3z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M4 11h3v4H4zM9 11h3v4H9z" fill="#ffca28" stroke="#1d1736" stroke-width="0.8"/>
+            <path d="M7 2h1v2H7zM2 6h3v1H2z" fill="#fff59d"/>
+            <path d="M4 10h1v2H4zM11 10h1v2H11z" fill="#f57c00"/>
+          </svg>
+          <span class="score-text"><span id="score-val">0</span> pts</span>
+          <div class="phase-badge">Fase <span id="phase-val">1</span>/4</div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div id="lives-panel">
+          <img src="image/heart.png" class="heart-icon" alt="Vida">
+          <img src="image/heart.png" class="heart-icon" alt="Vida">
+          <img src="image/heart.png" class="heart-icon" alt="Vida">
+        </div>
+      </div>
+    </header>
+
+    <main id="play-area">
+      <div class="route-panel">
+        <div class="route-card">
+          <h2 id="route-title">Rota de Transporte</h2>
+          <p id="route-desc">Oriente o transporte de matérias-primas e serviços usando a bússola!</p>
+        </div>
+        <div class="map-view" id="map-view">
+          <div class="loc-box north" id="loc-n">Norte</div>
+          <div class="loc-box west" id="loc-o">Oeste</div>
+          <div class="loc-box center" id="loc-c">Centro</div>
+          <div class="loc-box east" id="loc-l">Leste</div>
+          <div class="loc-box south" id="loc-s">Sul</div>
+        </div>
+      </div>
+
+      <div class="compass-panel">
+        <h3>Bússola Interativa</h3>
+        <div class="compass-rose">
+          <button class="dir-btn dir-n" onclick="selectDirection('N')">N</button>
+          <div class="middle-row">
+            <button class="dir-btn dir-o" onclick="selectDirection('O')">O</button>
+            <div class="compass-center">🧩</div>
+            <button class="dir-btn dir-l" onclick="selectDirection('L')">L</button>
+          </div>
+          <button class="dir-btn dir-s" onclick="selectDirection('S')">S</button>
+        </div>
+      </div>
+    </main>
+
+    <div id="clip-container">
+      <div id="clip-dialog">
+        <p id="clip-text">Use os pontos cardeais para conectar os recursos do Campo e os produtos da Cidade!</p>
+      </div>
+      <img src="image/logo.png" id="clip-mascot" alt="Mascote Clip">
+    </div>
+
+    <div id="end-overlay" class="overlay hidden">
+      <div class="modal-card">
+        <h1 id="modal-title">Fim de Jogo!</h1>
+        <p id="modal-msg">Você dominou a geografia e os pontos cardeais com sucesso!</p>
+        <div class="modal-score">Pontuação Final: <span id="final-score">0</span></div>
+        <div class="modal-buttons">
+          <button id="btn-popup-restart" class="game-btn btn-purple">🔄 Reiniciar Jogo</button>
+          <button id="btn-popup-home" class="game-btn btn-yellow">🏠 Tela Inicial</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../game-runtime.js"></script>
+  <script src="../../game-session.js"></script>
+  <script src="gc3.js"></script>
 </body>
 </html>

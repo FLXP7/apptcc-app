@@ -12,7 +12,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -24,25 +23,26 @@ import androidx.compose.ui.unit.sp
 fun TimeLimitScreen(onBackClick: () -> Unit) {
     val context = LocalContext.current
 
-    // Estados da tela
     var currentTime by remember { mutableStateOf("1:00:00") }
     var showEditDialog by remember { mutableStateOf(false) }
     var inputTime by remember { mutableStateOf("") }
 
-    // Cores do tema da tela
-    val azulFundo = Color(0xFFBBDBE8)
-    val azulBotao = Color(0xFF769AAD)
-    val textoEscuro = Color(0xFF333333)
-    val azulTituloModal = Color(0xFF2C5E72)
+    val azulFundo = LudikoTealSoft
+    val azulBotao = LudikoTealPrimary
+    val azulTituloModal = LudikoTealDeep
 
     Scaffold(
+        containerColor = LudikoSurface,
         topBar = {
             TopAppBar(
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = LudikoSurface, titleContentColor = LudikoInkPrimary),
                 title = {
                     Text(
                         text = "Tempo-limite de atividades",
+                        fontFamily = Baloo2FontFamily,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold,
+                        color = LudikoInkPrimary,
                         modifier = Modifier.padding(top = 16.dp)
                     )
                 },
@@ -54,7 +54,7 @@ fun TimeLimitScreen(onBackClick: () -> Unit) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Voltar",
-                            tint = Color.Gray
+                            tint = LudikoInkSecondary
                         )
                     }
                 }
@@ -68,18 +68,17 @@ fun TimeLimitScreen(onBackClick: () -> Unit) {
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Texto de instrução para o usuário
             Text(
                 text = "Defina um limite diário de uso que sua criança terá disponível para jogar.",
+                fontFamily = Baloo2FontFamily,
                 fontSize = 16.sp,
-                color = Color.DarkGray,
+                color = LudikoInkSecondary,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 24.dp),
                 textAlign = TextAlign.Center
             )
 
-            // Painel central de informações
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -95,8 +94,6 @@ fun TimeLimitScreen(onBackClick: () -> Unit) {
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-
-                    // Área clicável para abrir a edição do tempo
                     Row(
                         modifier = Modifier
                             .clickable {
@@ -109,21 +106,22 @@ fun TimeLimitScreen(onBackClick: () -> Unit) {
                     ) {
                         Text(
                             text = currentTime,
+                            fontFamily = Baloo2FontFamily,
                             fontSize = 46.sp,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = FontWeight.Bold,
+                            color = LudikoInkPrimary,
                             modifier = Modifier.padding(end = 8.dp)
                         )
                         Icon(
                             imageVector = Icons.Default.Edit,
                             contentDescription = "Editar tempo",
-                            tint = Color.Gray,
+                            tint = LudikoTealDeep,
                             modifier = Modifier.size(24.dp)
                         )
                     }
 
                     Spacer(modifier = Modifier.height(24.dp))
 
-                    // Lista de tempos sugeridos para escolha rápida
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
@@ -135,12 +133,11 @@ fun TimeLimitScreen(onBackClick: () -> Unit) {
 
                     Spacer(modifier = Modifier.height(40.dp))
 
-                    // Botão para salvar a configuração final
                     Button(
                         onClick = {
                             Toast.makeText(context, "Alteração salva", Toast.LENGTH_SHORT).show()
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = azulBotao),
+                        colors = ButtonDefaults.buttonColors(containerColor = azulBotao, contentColor = LudikoSurface),
                         shape = RoundedCornerShape(24.dp),
                         modifier = Modifier
                             .width(180.dp)
@@ -149,9 +146,10 @@ fun TimeLimitScreen(onBackClick: () -> Unit) {
                     ) {
                         Text(
                             text = "Salvar",
+                            fontFamily = Baloo2FontFamily,
                             fontSize = 20.sp,
-                            color = textoEscuro,
-                            fontWeight = FontWeight.Medium
+                            color = LudikoSurface,
+                            fontWeight = FontWeight.Bold
                         )
                     }
                 }
@@ -159,13 +157,13 @@ fun TimeLimitScreen(onBackClick: () -> Unit) {
         }
     }
 
-    // Janela flutuante para edição personalizada do tempo
     if (showEditDialog) {
         AlertDialog(
             onDismissRequest = { showEditDialog = false },
             title = {
                 Text(
                     text = "Editar Tempo Limite",
+                    fontFamily = Baloo2FontFamily,
                     color = azulTituloModal,
                     fontWeight = FontWeight.Bold
                 )
@@ -174,11 +172,13 @@ fun TimeLimitScreen(onBackClick: () -> Unit) {
                 OutlinedTextField(
                     value = inputTime,
                     onValueChange = { inputTime = it },
-                    label = { Text("Novo tempo") },
+                    label = { Text("Novo tempo", fontFamily = Baloo2FontFamily) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
+                        focusedContainerColor = LudikoInputSurface,
+                        unfocusedContainerColor = LudikoInputSurface,
                         focusedBorderColor = azulBotao,
-                        unfocusedBorderColor = azulFundo,
+                        unfocusedBorderColor = LudikoTealBorder,
                         focusedLabelColor = azulTituloModal,
                         cursorColor = azulBotao
                     ),
@@ -188,42 +188,42 @@ fun TimeLimitScreen(onBackClick: () -> Unit) {
             confirmButton = {
                 Button(
                     onClick = {
-                        // Verifica se o campo não está vazio antes de atualizar
                         if (inputTime.isNotBlank()) {
                             currentTime = inputTime
                         }
                         showEditDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = azulBotao)
+                    colors = ButtonDefaults.buttonColors(containerColor = azulBotao, contentColor = LudikoSurface)
                 ) {
-                    Text("OK", color = Color.White)
+                    Text("OK", fontFamily = Baloo2FontFamily, color = LudikoSurface)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showEditDialog = false }) {
-                    Text("Cancelar", color = Color.Gray)
+                    Text("Cancelar", fontFamily = Baloo2FontFamily, color = LudikoInkSecondary)
                 }
             },
-            containerColor = Color.White,
+            containerColor = LudikoSurface,
             shape = RoundedCornerShape(16.dp)
         )
     }
 }
 
-// Botão estilizado para as opções de tempo sugeridas
 @Composable
 fun RecommendedTimeButton(time: String, onClick: () -> Unit) {
     Box(
         modifier = Modifier
-            .background(Color.White.copy(alpha = 0.5f), RoundedCornerShape(12.dp))
+            .background(LudikoSurface.copy(alpha = 0.85f), RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = time,
+            fontFamily = Baloo2FontFamily,
             fontSize = 15.sp,
-            color = Color(0xFF222222)
+            fontWeight = FontWeight.SemiBold,
+            color = LudikoInkPrimary
         )
     }
 }

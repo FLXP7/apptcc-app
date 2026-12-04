@@ -13,7 +13,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -24,23 +23,32 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.apptcc.ui.theme.Baloo2FontFamily
+import com.example.apptcc.ui.theme.LudikoBackground
+import com.example.apptcc.ui.theme.LudikoInkMuted
+import com.example.apptcc.ui.theme.LudikoInkPrimary
+import com.example.apptcc.ui.theme.LudikoInkSecondary
+import com.example.apptcc.ui.theme.LudikoSurface
+import com.example.apptcc.ui.theme.LudikoTealBorderSoft
+import com.example.apptcc.ui.theme.LudikoTealSoft
 
-private val SoftBlueHeader = Color(0xFFD6E8FF)
-private val Ink = Color(0xFF1E293B)
-private val LightDivider = Color(0xFFE2E8F0)
-private val MutedGray = Color(0xFFEDF2F7)
+private val SoftBlueHeader = LudikoTealSoft
+private val Ink = LudikoInkPrimary
+private val SecondaryInk = LudikoInkSecondary
+private val MutedInk = LudikoInkMuted
+private val LightDivider = LudikoTealBorderSoft
+private val MutedGray = LudikoBackground
 
 @Composable
 fun ParentsDashboardScreen(uiState: ParentsDashboardUiState, onConfigClick: () -> Unit) {
     Scaffold(
-        containerColor = Color.White
+        containerColor = LudikoSurface
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
-            // Topo da tela com saudação e link de configurações
             item {
                 Box(
                     modifier = Modifier
@@ -51,9 +59,9 @@ fun ParentsDashboardScreen(uiState: ParentsDashboardUiState, onConfigClick: () -
                     Text(
                         text = "Olá, ${uiState.parentName}",
                         color = Ink,
-                        fontFamily = com.example.apptcc.ui.theme.BricolageGrotesqueFontFamily,
+                        fontFamily = Baloo2FontFamily,
                         fontSize = 17.sp,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.Bold,
                         modifier = Modifier.align(Alignment.CenterStart)
                     )
                     IconButton(
@@ -63,18 +71,17 @@ fun ParentsDashboardScreen(uiState: ParentsDashboardUiState, onConfigClick: () -
                         Icon(
                             imageVector = Icons.Rounded.Settings,
                             contentDescription = "Configurações",
-                            tint = Ink.copy(alpha = 0.8f)
+                            tint = Ink
                         )
                     }
                 }
             }
 
-            // Pergunta introdutória de boas-vindas
             item {
                 Text(
                     text = "Vamos ver como sua\ncriança está se saindo?",
                     color = Ink,
-                    fontFamily = com.example.apptcc.ui.theme.Baloo2FontFamily,
+                    fontFamily = Baloo2FontFamily,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                     lineHeight = 28.sp,
@@ -86,7 +93,6 @@ fun ParentsDashboardScreen(uiState: ParentsDashboardUiState, onConfigClick: () -
                 DividerHorizontal()
             }
 
-            // Seção 1: Listagem lateral dos gráficos circulares de progresso
             item {
                 DashboardSectionTitle(title = "Desempenho")
 
@@ -105,8 +111,9 @@ fun ParentsDashboardScreen(uiState: ParentsDashboardUiState, onConfigClick: () -
                             Text(
                                 text = topic.title,
                                 color = Ink,
+                                fontFamily = Baloo2FontFamily,
                                 fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
+                                fontWeight = FontWeight.SemiBold,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -116,7 +123,6 @@ fun ParentsDashboardScreen(uiState: ParentsDashboardUiState, onConfigClick: () -
                 DividerHorizontal()
             }
 
-            // Seção 2: Contador numérico de acertos diários
             item {
                 DashboardSectionTitle(title = "Acertos")
                 Row(
@@ -129,21 +135,22 @@ fun ParentsDashboardScreen(uiState: ParentsDashboardUiState, onConfigClick: () -
                     Text(
                         text = "${uiState.dailyCorrectAnswers} ",
                         color = Ink,
+                        fontFamily = Baloo2FontFamily,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.ExtraBold
                     )
                     Text(
                         text = "Acertos diários",
-                        color = Ink.copy(alpha = 0.6f),
+                        color = SecondaryInk,
+                        fontFamily = Baloo2FontFamily,
                         fontSize = 16.sp,
-                        fontWeight = FontWeight.Normal
+                        fontWeight = FontWeight.Medium
                     )
                 }
                 Spacer(modifier = Modifier.height(16.dp))
                 DividerHorizontal()
             }
 
-            // Seção 3: Gráfico com barras de tempo de uso por dia
             item {
                 DashboardSectionTitle(title = "Tempo de uso")
                 BarChartWithRulerView(usageData = uiState.weeklyUsage)
@@ -151,7 +158,6 @@ fun ParentsDashboardScreen(uiState: ParentsDashboardUiState, onConfigClick: () -
                 DividerHorizontal()
             }
 
-            // Seção 4: Informativo do jogo mais jogado pela criança
             item {
                 DashboardSectionTitle(title = "Atividade mais acessada")
                 Row(
@@ -176,14 +182,15 @@ fun ParentsDashboardScreen(uiState: ParentsDashboardUiState, onConfigClick: () -
                         Text(
                             text = uiState.mostAccessedGame.gameTitle,
                             color = Ink,
+                            fontFamily = Baloo2FontFamily,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            // CORRIGIDO: "acessada" -> "acessado" para concordar com o termo correto "Jogo" ou "Exercício"
                             text = "${uiState.mostAccessedGame.accessCount} vezes acessado no\núltimo mês",
-                            color = Ink.copy(alpha = 0.6f),
+                            color = SecondaryInk,
+                            fontFamily = Baloo2FontFamily,
                             fontSize = 13.sp,
                             lineHeight = 18.sp
                         )
@@ -195,20 +202,18 @@ fun ParentsDashboardScreen(uiState: ParentsDashboardUiState, onConfigClick: () -
     }
 }
 
-// Estilo unificado para os títulos das seções do painel
 @Composable
 private fun DashboardSectionTitle(title: String) {
     Text(
         text = title,
         color = Ink,
-        fontFamily = com.example.apptcc.ui.theme.BricolageGrotesqueFontFamily,
+        fontFamily = Baloo2FontFamily,
         fontSize = 16.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.padding(horizontal = 24.dp, vertical = 14.dp)
     )
 }
 
-// Linha fina cinza para divisão visual das informações
 @Composable
 private fun DividerHorizontal() {
     Box(
@@ -219,7 +224,6 @@ private fun DividerHorizontal() {
     )
 }
 
-// Gráfico circular em formato rosca que calcula e exibe percentuais
 @Composable
 private fun PieChartView(progress: Float, baseColor: Color) {
     Box(
@@ -231,7 +235,6 @@ private fun PieChartView(progress: Float, baseColor: Color) {
             val arcSize = Size(size.width - strokeWidth, size.height - strokeWidth)
             val topLeftOffset = Offset(strokeWidth / 2, strokeWidth / 2)
 
-            // Arco cinza de fundo
             drawArc(
                 color = MutedGray,
                 startAngle = 0f,
@@ -242,7 +245,6 @@ private fun PieChartView(progress: Float, baseColor: Color) {
                 style = Stroke(width = strokeWidth)
             )
 
-            // Arco colorido preenchido conforme a porcentagem
             drawArc(
                 color = baseColor,
                 startAngle = -90f,
@@ -257,13 +259,13 @@ private fun PieChartView(progress: Float, baseColor: Color) {
         Text(
             text = "${(progress * 100).toInt()}%",
             color = Ink,
+            fontFamily = Baloo2FontFamily,
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold
         )
     }
 }
 
-// Estrutura do gráfico de barras verticais com régua indicadora lateral
 @Composable
 private fun BarChartWithRulerView(usageData: List<DailyUsageUi>) {
     Row(
@@ -273,7 +275,6 @@ private fun BarChartWithRulerView(usageData: List<DailyUsageUi>) {
             .padding(horizontal = 24.dp),
         verticalAlignment = Alignment.Bottom
     ) {
-        // Marcações de horas da régua lateral esquerda
         Column(
             modifier = Modifier
                 .fillMaxHeight()
@@ -281,14 +282,13 @@ private fun BarChartWithRulerView(usageData: List<DailyUsageUi>) {
             verticalArrangement = Arrangement.SpaceBetween,
             horizontalAlignment = Alignment.End
         ) {
-            Text(text = "4h", color = Ink.copy(alpha = 0.4f), fontSize = 11.sp)
-            Text(text = "3h", color = Ink.copy(alpha = 0.4f), fontSize = 11.sp)
-            Text(text = "2h", color = Ink.copy(alpha = 0.4f), fontSize = 11.sp)
-            Text(text = "1h", color = Ink.copy(alpha = 0.4f), fontSize = 11.sp)
-            Text(text = "0m", color = Ink.copy(alpha = 0.4f), fontSize = 11.sp)
+            Text(text = "4h", color = MutedInk, fontFamily = Baloo2FontFamily, fontSize = 11.sp)
+            Text(text = "3h", color = MutedInk, fontFamily = Baloo2FontFamily, fontSize = 11.sp)
+            Text(text = "2h", color = MutedInk, fontFamily = Baloo2FontFamily, fontSize = 11.sp)
+            Text(text = "1h", color = MutedInk, fontFamily = Baloo2FontFamily, fontSize = 11.sp)
+            Text(text = "0m", color = MutedInk, fontFamily = Baloo2FontFamily, fontSize = 11.sp)
         }
 
-        // Renderização individual das colunas de dados
         Row(
             modifier = Modifier
                 .weight(1f)
@@ -296,7 +296,7 @@ private fun BarChartWithRulerView(usageData: List<DailyUsageUi>) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.Bottom
         ) {
-            val maxMinutesRange = 240f // Limite correspondente ao teto de 4 horas
+            val maxMinutesRange = 240f
 
             usageData.forEach { data ->
                 Column(
@@ -314,9 +314,10 @@ private fun BarChartWithRulerView(usageData: List<DailyUsageUi>) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = data.dayLetter,
-                        color = Ink.copy(alpha = 0.7f),
+                        color = SecondaryInk,
+                        fontFamily = Baloo2FontFamily,
                         fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
             }
