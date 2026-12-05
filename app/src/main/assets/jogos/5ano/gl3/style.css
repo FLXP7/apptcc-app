@@ -513,21 +513,6 @@ body, html {
 }
 
 @media (max-width: 640px) and (orientation: portrait) {
-  #rotate-suggestion {
-    display: block;
-    position: fixed;
-    bottom: 8px;
-    right: 12px;
-    z-index: 40;
-    background: var(--pastel-cream);
-    border: 2px solid #f59e0b;
-    color: #92400e;
-    font-size: 0.78rem;
-    font-weight: 800;
-    padding: 4px 10px;
-    border-radius: 999px;
-  }
-
   #cassette-deck {
     padding: 14px;
   }

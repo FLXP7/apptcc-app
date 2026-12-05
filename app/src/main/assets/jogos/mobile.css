@@ -1,11 +1,34 @@
-/* Layout de celular para os jogos legados. As missões e o trem mantêm seu próprio layout. */
+@font-face {
+  font-family: 'Fredoka';
+  src: url('fonts/baloo2_regular.ttf') format('truetype');
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fredoka';
+  src: url('fonts/baloo2_semibold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fredoka';
+  src: url('fonts/baloo2_bold.ttf') format('truetype');
+  font-weight: 700 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @media (max-width: 700px), (max-height: 500px) {
   html, body { width:100%; height:auto; min-height:100%; overflow-x:hidden; overflow-y:auto; }
   #game-container, .jogo { width:100%; height:auto; min-height:100svh; overflow:visible; display:flex; flex-direction:column; justify-content:flex-start; align-items:stretch; padding:12px; gap:16px; }
   .topo-controles, .topo { position:relative; inset:auto; width:100%; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; order:0; min-height:48px; flex-shrink:0; }
   .botoes-esquerda, .controles-esquerda { display:flex; gap:6px; }
   .topo .vidas, .topo-controles .vidas-container { position:static; margin-left:auto; display:flex; gap:3px; }
-  .btn-icone, .botao-icone, .botaoImagem { width:44px; height:44px; min-width:44px; min-height:44px; padding:0; }
+  .btn-icone, .botao-icone, .botaoImagem { width:48px; height:48px; min-width:48px; min-height:48px; padding:0; }
   .btn-icone img, .botao-icone img, .botaoImagem img { width:44px; height:44px; object-fit:contain; }
   .vidas img, .vidas-container img, .coracao { width:30px; height:30px; object-fit:contain; }
   .orientacao-titulo { position:relative; inset:auto; transform:none; width:100%; max-width:100%; white-space:normal; font-size:18px; line-height:1.35; padding:12px; margin:0; order:1; }
@@ -30,6 +53,12 @@
   .balao-texto { width:100%; height:100%; margin-bottom:24px; font-size:32px; }
   .opcoes-container, .opcoes { gap:12px; max-width:100%; width:100%; flex-wrap:wrap; justify-content:center; }
   .opcao-numero, .opcao, .letra { max-width:calc(33.333% - 12px); min-width:48px; min-height:48px; font-size:clamp(22px,6vw,32px); }
+  .conteudo-jogo .opcoes { width:min(94%, 360px); gap:12px; }
+  .conteudo-jogo .opcoes .opcao { max-width:none; width:100%; min-height:54px; display:flex; align-items:center; justify-content:center; padding:12px 16px; }
+  .conteudo-jogo .personagem-area { width:100%; height:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; }
+  .conteudo-jogo .balao { position:relative; top:auto; left:auto; width:min(94%, 340px); min-height:auto; padding:18px 22px; border-radius:28px; }
+  .conteudo-jogo .balao::before, .conteudo-jogo .balao::after { display:none; }
+  .conteudo-jogo .personagem { position:relative; left:auto; bottom:auto; transform:none; width:190px; max-height:210px; order:2; }
   .area-moderno .opcoes { grid-template-columns:repeat(2,minmax(0,1fr)); padding:10px; }
   .area-moderno .opcao { width:100%; max-width:none; min-width:0; padding:8px; }
   .area-moderno .opcao img { max-width:100%; }
@@ -43,7 +72,6 @@
   .jogo > .home { top:12px; left:12px; }
   .jogo > .som { top:12px; left:64px; }
   .jogo > .vidas { top:19px; right:12px; }
-  /* Quando as vidas ficam fora do header, reserve o lado direito para elas. */
   .jogo:has(> .vidas) > .topo { justify-content:flex-start; padding-right:110px; }
   .areaImagem { width:min(75vw,240px); height:180px; }
   .palavra { font-size:clamp(28px,8vw,46px); letter-spacing:4px; max-width:100%; overflow-wrap:anywhere; }

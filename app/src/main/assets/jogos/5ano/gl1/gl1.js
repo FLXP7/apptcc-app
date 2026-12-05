@@ -3,7 +3,7 @@ const missions = [
     left: '“Não',
     right: 'deixei a comporta do coral aberta!”',
     goal: 'Meta da Costura: Fazer a guardiã NEGAR a culpa (ela fechou a comporta!).',
-    voice: 'A correnteza rasgou a pontuação! Segure e arraste até o rasgo a bolha que faz a guardiã negar a culpa e provar que fechou a comporta.',
+    voice: 'A correnteza rasgou a pontuação! Arraste ou toque na bolha que faz a guardiã negar a culpa e provar que fechou a comporta.',
     bubbles: [
       {
         label: ', (vírgula)',
@@ -26,7 +26,7 @@ const missions = [
     left: 'As águas do recife esquentaram,',
     right: 'as tartarugas procuraram águas mais fundas.',
     goal: 'Meta da Costura: Unir as partes com um conectivo que indique CONSEQUÊNCIA.',
-    voice: 'Agora as duas partes da notícia se soltaram! Arraste para o rasgo a bolha com o conectivo que mostra a consequência do aquecimento da água.',
+    voice: 'Agora as duas partes da notícia se soltaram! Arraste ou toque na bolha com o conectivo que mostra a consequência do aquecimento da água.',
     bubbles: [
       {
         label: 'portanto',
@@ -49,7 +49,7 @@ const missions = [
     left: 'O submarino de pesquisa',
     right: 'que havia sumido ontem — foi achado perto da ilha.',
     goal: 'Meta da Costura: Abrir a explicação intercalada com a pontuação adequada.',
-    voice: 'Repare que depois do rasgo há um travessão fechando uma explicação. Qual bolha devemos arrastar para abrir essa explicação?',
+    voice: 'Repare que depois do rasgo há um travessão fechando uma explicação. Qual bolha devemos levar para abrir essa explicação?',
     bubbles: [
       {
         label: '— (travessão)',
@@ -103,6 +103,7 @@ class StarlightStitchGame {
     this.bubbles = [];
     this.particles = [];
     this.draggedBubble = null;
+    this.didDrag = false;
     this.selectedBubble = null;
     this.rafActive = false;
     this.pointer = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
@@ -122,10 +123,18 @@ class StarlightStitchGame {
 
     this.initVoices();
     this.resizeCanvas();
-    window.addEventListener('resize', () => this.resizeCanvas());
+    window.addEventListener('resize', () => {
+      this.resizeCanvas();
+      this.layoutBubbles();
+    });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        this.resizeCanvas();
+        this.layoutBubbles();
+      }, 200);
+    });
     this.setupControls();
     this.loadStage();
-    window.addEventListener('resize', () => this.layoutBubbles());
   }
 
   initVoices() {
@@ -144,6 +153,7 @@ class StarlightStitchGame {
   }
 
   resizeCanvas() {
+    if (!this.canvas) return;
     this.canvas.width = window.innerWidth;
     this.canvas.height = window.innerHeight;
   }
@@ -180,6 +190,9 @@ class StarlightStitchGame {
       this.reactClipToPointer(e.clientX, e.clientY);
 
       if (this.draggedBubble) {
+        const moved = Math.hypot(e.clientX - this.draggedBubble.startX, e.clientY - this.draggedBubble.startY);
+        if (moved > 8) this.didDrag = true;
+        if (!this.didDrag) return;
         const oceanRect = this.oceanEl.getBoundingClientRect();
         this.draggedBubble.x = e.clientX - this.draggedBubble.offsetX;
         this.draggedBubble.y = e.clientY - this.draggedBubble.offsetY;
@@ -190,21 +203,40 @@ class StarlightStitchGame {
       }
     });
 
+    const cancelDrag = () => {
+      if (!this.draggedBubble) return;
+      this.draggedBubble.el.classList.remove('dragging');
+      this.slotEl.classList.remove('slot-hover');
+      this.draggedBubble = null;
+      this.didDrag = false;
+      this.layoutBubbles();
+    };
+
     window.addEventListener('pointerup', () => {
       if (this.draggedBubble) {
-        this.releaseBubble(this.draggedBubble);
+        const current = this.draggedBubble;
+        const dragged = this.didDrag;
         this.draggedBubble = null;
+        if (dragged) {
+          this.releaseBubble(current);
+        } else {
+          current.el.classList.remove('dragging');
+          this.slotEl.classList.remove('slot-hover');
+        }
       }
     });
+
+    window.addEventListener('pointercancel', cancelDrag);
   }
 
   reactClipToPointer(px, py) {
+    if (!this.clipBody) return;
     const rect = this.clipBody.getBoundingClientRect();
     const cx = rect.left + rect.width / 2;
     const cy = rect.top + rect.height / 2;
     const angle = Math.atan2(py - cy, px - cx) * (180 / Math.PI);
     const tilt = Math.max(-8, Math.min(8, angle * 0.1));
-    this.clipBody.style.transform = `rotate(${tilt}deg) translateY(${Math.sin(Date.now() * 0.004) * 5}px)`;
+    this.clipBody.style.transform = `rotate(${tilt}deg)`;
   }
 
   initAudio() {
@@ -291,14 +323,48 @@ class StarlightStitchGame {
 
   layoutBubbles() {
     const oceanW = this.oceanEl.clientWidth || window.innerWidth || 360;
-    const count = this.bubbles.length || 1;
-    const step = Math.max(104, (oceanW - 24) / count);
-    this.bubbles.forEach((b, idx) => {
-      b.x = Math.max(8, Math.min(oceanW - 132, 12 + idx * step));
-      b.y = 18 + (idx % 2) * 48;
-      b.el.style.left = `${b.x}px`;
-      b.el.style.top = `${b.y}px`;
+    const count = this.bubbles.length;
+    if (!count) return;
+    const padX = 12;
+    const gapX = 12;
+    const gapY = 14;
+    const rows = [];
+    let currentRow = [];
+    let currentW = 0;
+
+    this.bubbles.forEach((b) => {
+      const bw = Math.min(oceanW - padX * 2, Math.max(118, b.el.offsetWidth || 140));
+      const bh = Math.max(52, b.el.offsetHeight || 58);
+      if (currentRow.length > 0 && currentW + gapX + bw > oceanW - padX * 2) {
+        rows.push(currentRow);
+        currentRow = [{ b, bw, bh }];
+        currentW = bw;
+      } else {
+        currentRow.push({ b, bw, bh });
+        currentW += (currentRow.length > 1 ? gapX : 0) + bw;
+      }
     });
+    if (currentRow.length) rows.push(currentRow);
+
+    let y = 14;
+    rows.forEach((row) => {
+      const totalW = row.reduce((sum, item) => sum + item.bw, 0) + gapX * (row.length - 1);
+      let x = Math.max(padX, (oceanW - totalW) / 2);
+      let rowH = 0;
+      row.forEach(({ b, bw, bh }) => {
+        if (b !== this.draggedBubble) {
+          b.x = x;
+          b.y = y;
+          b.el.style.left = `${x}px`;
+          b.el.style.top = `${y}px`;
+        }
+        x += bw + gapX;
+        rowH = Math.max(rowH, bh);
+      });
+      y += rowH + gapY;
+    });
+
+    this.oceanEl.style.minHeight = `${Math.max(156, y + 10)}px`;
   }
 
   startFxLoop() {
@@ -318,29 +384,28 @@ class StarlightStitchGame {
     document.getElementById('text-left').textContent = m.left;
     document.getElementById('text-right').textContent = m.right;
     document.getElementById('meaning-goal').textContent = m.goal;
-    this.slotEl.innerHTML = '<span class="slot-spark">✦ ARRASTE A BOLHA AQUI ✦</span>';
+    this.slotEl.innerHTML = '<span class="slot-spark">✦ ARRASTE OU TOQUE AQUI ✦</span>';
     this.bannerEl.classList.remove('stitched-success');
 
     this.oceanEl.innerHTML = '';
     this.bubbles = [];
 
     const shuffled = [...m.bubbles].sort(() => Math.random() - 0.5);
-    shuffled.forEach((bData, idx) => {
+    shuffled.forEach((bData) => {
       const el = document.createElement('div');
       el.className = 'word-bubble';
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
       el.textContent = bData.label;
       this.oceanEl.appendChild(el);
-
-      const startX = window.innerWidth * 0.22 + idx * (window.innerWidth * 0.22);
-      const startY = 40 + idx * 52;
 
       const bubbleObj = {
         el,
         data: bData,
-        x: startX,
-        y: startY,
-        vy: -0.55 - Math.random() * 0.35,
-        wobbleOffset: Math.random() * 100,
+        x: 0,
+        y: 0,
+        startX: 0,
+        startY: 0,
         offsetX: 0,
         offsetY: 0
       };
@@ -349,13 +414,21 @@ class StarlightStitchGame {
         if (this.isTransitioning || this.gameEnded) return;
         this.initAudio();
         this.draggedBubble = bubbleObj;
+        this.didDrag = false;
+        bubbleObj.startX = e.clientX;
+        bubbleObj.startY = e.clientY;
         el.classList.add('dragging');
         const rect = el.getBoundingClientRect();
         bubbleObj.offsetX = e.clientX - rect.left;
         bubbleObj.offsetY = e.clientY - rect.top;
       });
+
       el.addEventListener('click', () => {
         if (this.isTransitioning || this.gameEnded) return;
+        if (this.didDrag) {
+          this.didDrag = false;
+          return;
+        }
         this.initAudio();
         if (this.selectedBubble === bubbleObj) {
           this.clearSelectedBubble();
@@ -374,9 +447,10 @@ class StarlightStitchGame {
     setTimeout(() => this.speak(m.voice), 350);
   }
 
-  checkSlotProximity() {
+  checkSlotProximity(bubble = this.draggedBubble) {
+    if (!bubble) return false;
     const slotRect = this.slotEl.getBoundingClientRect();
-    const bRect = this.draggedBubble.el.getBoundingClientRect();
+    const bRect = bubble.el.getBoundingClientRect();
     const overlap = !(
       bRect.right < slotRect.left ||
       bRect.left > slotRect.right ||
@@ -389,7 +463,7 @@ class StarlightStitchGame {
 
   releaseBubble(bubble) {
     bubble.el.classList.remove('dragging');
-    const isOverSlot = this.checkSlotProximity();
+    const isOverSlot = this.checkSlotProximity(bubble);
     this.slotEl.classList.remove('slot-hover');
     if (!isOverSlot) {
       this.layoutBubbles();
@@ -408,7 +482,8 @@ class StarlightStitchGame {
       this.score += 150;
       window.LudikoGame?.correct();
       document.getElementById('score-val').textContent = this.score;
-      this.spawnBurst(this.pointer.x, this.pointer.y, '#10b981');
+      const slotRect = this.slotEl.getBoundingClientRect();
+      this.spawnBurst(slotRect.left + slotRect.width / 2, slotRect.top + slotRect.height / 2, '#10b981');
       this.speak(bubble.data.reply);
 
       this.bubbles.forEach(b => (b.el.style.pointerEvents = 'none'));
@@ -423,7 +498,7 @@ class StarlightStitchGame {
       if (this.hearts[this.lives]) this.hearts[this.lives].classList.add('lost');
       this.spawnBurst(this.pointer.x, this.pointer.y, '#f43f5e');
       this.speak(bubble.data.reply);
-      bubble.y = Math.max(80, this.oceanEl.clientHeight - 100);
+      this.layoutBubbles();
 
       if (this.lives <= 0) {
         this.isTransitioning = true;
@@ -448,28 +523,13 @@ class StarlightStitchGame {
   }
 
   updateLoop() {
+    if (!this.ctx || !this.canvas) {
+      this.rafActive = false;
+      return;
+    }
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
-    const oceanRect = this.oceanEl.getBoundingClientRect();
-    const time = Date.now() * 0.0025;
-
-    this.bubbles.forEach((b) => {
-      if (b !== this.draggedBubble) {
-        b.y += b.vy;
-        b.x += Math.sin(time + b.wobbleOffset) * 0.65;
-
-        if (b.y < 10) {
-          b.y = Math.max(80, oceanRect.height - 90);
-        }
-        b.el.style.left = `${b.x}px`;
-        b.el.style.top = `${b.y}px`;
-      } else {
-        b.el.style.left = `${b.x - oceanRect.left}px`;
-        b.el.style.top = `${b.y - oceanRect.top}px`;
-      }
-    });
-
-    if (this.draggedBubble) {
+    if (this.draggedBubble && this.didDrag && this.spoolEl) {
       const spoolRect = this.spoolEl.getBoundingClientRect();
       const startX = spoolRect.left + spoolRect.width / 2;
       const startY = spoolRect.top + spoolRect.height / 2;
@@ -496,7 +556,7 @@ class StarlightStitchGame {
       const p = this.particles[i];
       p.x += p.vx;
       p.y += p.vy;
-      p.life -= 0.03;
+      p.life -= 0.035;
       if (p.life <= 0) {
         this.particles.splice(i, 1);
         continue;
@@ -509,7 +569,12 @@ class StarlightStitchGame {
       this.ctx.globalAlpha = 1;
     }
 
-    window.addEventListener('resize', () => this.layoutBubbles());
+    if ((this.draggedBubble && this.didDrag) || this.particles.length > 0) {
+      requestAnimationFrame(() => this.updateLoop());
+    } else {
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      this.rafActive = false;
+    }
   }
 
   endGame(won) {

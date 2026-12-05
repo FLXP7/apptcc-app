@@ -101,6 +101,8 @@ class CorruptedTapeGame {
     this.isTransitioning = false;
     this.gameEnded = false;
     this.isTuned = false;
+    this.wavePhase = 0;
+    this.waveRafId = null;
     this.audioCtx = null;
     this.bgmStarted = false;
     this.googleVoice = null;
@@ -119,11 +121,15 @@ class CorruptedTapeGame {
     this.resize();
 
     window.addEventListener('resize', () => this.resize());
+    window.addEventListener('load', () => this.resize());
     window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 200));
+    if (typeof ResizeObserver === 'function' && this.waveStage) {
+      new ResizeObserver(() => this.resize()).observe(this.waveStage);
+    }
+    requestAnimationFrame(() => this.resize());
 
     this.bindEvents();
     this.loadStage();
-    this.drawWave();
   }
 
   initVoice() {
@@ -141,12 +147,11 @@ class CorruptedTapeGame {
     }
   }
 
-
   resize() {
-    if (!this.waveStage) return;
+    if (!this.waveStage || !this.canvas) return;
     const rect = this.waveStage.getBoundingClientRect();
-    this.canvas.width = rect.width || window.innerWidth;
-    this.canvas.height = rect.height || 76;
+    this.canvas.width = Math.max(300, Math.floor(rect.width || window.innerWidth || 360));
+    this.canvas.height = Math.max(64, Math.floor(rect.height || 96));
     this.drawWave();
   }
 
@@ -168,6 +173,10 @@ class CorruptedTapeGame {
     document.getElementById('clip-body').addEventListener('click', repeat);
 
     this.slider.addEventListener('input', () => {
+      this.initAudio();
+      this.checkTuning();
+    });
+    this.slider.addEventListener('change', () => {
       this.initAudio();
       this.checkTuning();
     });
@@ -273,6 +282,7 @@ class CorruptedTapeGame {
     const shuffled = [...t.stamps].sort(() => Math.random() - 0.5);
     shuffled.forEach(s => {
       const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = 'stamp-btn';
       btn.textContent = s.label;
       btn.disabled = true;
@@ -281,7 +291,6 @@ class CorruptedTapeGame {
     });
 
     this.checkTuning();
-    this.drawWave();
     setTimeout(() => this.speak(t.voice), 350);
   }
 
@@ -311,6 +320,7 @@ class CorruptedTapeGame {
       this.slider.classList.remove('tuned-thumb');
       document.querySelectorAll('.stamp-btn').forEach(b => (b.disabled = true));
     }
+    this.wavePhase += 0.35;
     this.drawWave();
   }
 
@@ -358,7 +368,7 @@ class CorruptedTapeGame {
     const t = tapes[this.stage];
     const diff = t ? Math.abs(Number(this.slider.value) - t.targetFreq) : 0;
     const noise = Math.min(26, diff * 0.65);
-    const time = Date.now() * 0.006;
+    const time = this.wavePhase + Date.now() * 0.004;
 
     this.ctx.save();
     this.ctx.beginPath();
@@ -366,7 +376,7 @@ class CorruptedTapeGame {
 
     for (let x = 0; x <= this.canvas.width; x += 6) {
       const cleanWave = Math.sin(x * 0.016 + time) * 16;
-      const staticJitter = this.isTuned ? 0 : (Math.random() - 0.5) * noise;
+      const staticJitter = this.isTuned ? 0 : Math.sin(x * 0.19 + time * 3.1) * noise * 0.55;
       const y = baseY + cleanWave + staticJitter;
       if (x === 0) this.ctx.moveTo(x, y);
       else this.ctx.lineTo(x, y);
@@ -380,8 +390,6 @@ class CorruptedTapeGame {
     this.ctx.shadowBlur = 10;
     this.ctx.stroke();
     this.ctx.restore();
-
-    this.drawWave();
   }
 
   endGame(won) {

@@ -1,7 +1,7 @@
 const bioMissions = [
   {
     title: 'ALERTA 1: Oxigenação Celular — Direcione o Oxigênio para os Pulmões!',
-    voice: 'O corpo precisa de oxigênio! Arraste a molécula de O₂ até os pulmões para favorecer a troca gasosa.',
+    voice: 'O corpo precisa de oxigênio! Arraste ou toque na molécula de O₂ e depois nos pulmões para favorecer a troca gasosa.',
     molecules: [
       { name: 'Oxigênio (O₂)', organ: 'pulmoes', isToxin: false },
       { name: 'Glicose', organ: 'intestino', isToxin: false },
@@ -50,6 +50,7 @@ class BioControlGame {
     this.gameEnded = false;
     this.molecules = [];
     this.dragged = null;
+    this.didDrag = false;
     this.selectedMol = null;
     this.audioCtx = null;
     this.bgmStarted = false;
@@ -64,6 +65,7 @@ class BioControlGame {
     this.bindEvents();
     this.loadStage();
     window.addEventListener('resize', () => this.positionMolecules());
+    window.addEventListener('orientationchange', () => setTimeout(() => this.positionMolecules(), 200));
   }
 
   initVoice() {
@@ -111,6 +113,9 @@ class BioControlGame {
 
     window.addEventListener('pointermove', (e) => {
       if (!this.dragged) return;
+      const moved = Math.hypot(e.clientX - this.dragged.startX, e.clientY - this.dragged.startY);
+      if (moved > 8) this.didDrag = true;
+      if (!this.didDrag) return;
       const rArena = this.arenaEl.getBoundingClientRect();
       this.dragged.x = e.clientX - rArena.left - this.dragged.offX;
       this.dragged.y = e.clientY - rArena.top - this.dragged.offY;
@@ -126,6 +131,9 @@ class BioControlGame {
 
     window.addEventListener('pointerup', (e) => {
       if (!this.dragged) return;
+      const current = this.dragged;
+      const dragged = this.didDrag;
+      this.dragged = null;
       let droppedOrgan = null;
       this.stations.forEach((st) => {
         const r = st.getBoundingClientRect();
@@ -134,11 +142,21 @@ class BioControlGame {
         }
         st.classList.remove('organ-hover');
       });
-      if (droppedOrgan) {
-        this.checkDrop(this.dragged, droppedOrgan);
-        this.clearSelectedMol();
+      if (dragged) {
+        if (droppedOrgan) {
+          this.checkDrop(current, droppedOrgan);
+          this.clearSelectedMol();
+        }
+        this.positionMolecules();
       }
+    });
+
+    window.addEventListener('pointercancel', () => {
+      if (!this.dragged) return;
+      this.stations.forEach(st => st.classList.remove('organ-hover'));
       this.dragged = null;
+      this.didDrag = false;
+      this.positionMolecules();
     });
   }
 
@@ -225,14 +243,48 @@ class BioControlGame {
 
   positionMolecules() {
     const arenaW = this.arenaEl.clientWidth || window.innerWidth || 360;
-    const count = this.molecules.length || 1;
-    const step = Math.max(110, (arenaW - 32) / count);
-    this.molecules.forEach((mol, idx) => {
-      mol.x = Math.max(10, Math.min(arenaW - 140, 16 + idx * step));
-      mol.y = 18 + (idx % 2) * 44;
-      mol.el.style.left = `${mol.x}px`;
-      mol.el.style.top = `${mol.y}px`;
+    const count = this.molecules.length;
+    if (!count) return;
+    const padX = 10;
+    const gapX = 12;
+    const gapY = 14;
+    const rows = [];
+    let currentRow = [];
+    let currentW = 0;
+
+    this.molecules.forEach((mol) => {
+      const mw = Math.min(arenaW - padX * 2, Math.max(122, mol.el.offsetWidth || 136));
+      const mh = Math.max(50, mol.el.offsetHeight || 54);
+      if (currentRow.length > 0 && currentW + gapX + mw > arenaW - padX * 2) {
+        rows.push(currentRow);
+        currentRow = [{ mol, mw, mh }];
+        currentW = mw;
+      } else {
+        currentRow.push({ mol, mw, mh });
+        currentW += (currentRow.length > 1 ? gapX : 0) + mw;
+      }
     });
+    if (currentRow.length) rows.push(currentRow);
+
+    let y = 12;
+    rows.forEach((row) => {
+      const totalW = row.reduce((sum, item) => sum + item.mw, 0) + gapX * (row.length - 1);
+      let x = Math.max(padX, (arenaW - totalW) / 2);
+      let rowH = 0;
+      row.forEach(({ mol, mw, mh }) => {
+        if (mol !== this.dragged) {
+          mol.x = x;
+          mol.y = y;
+          mol.el.style.left = `${x}px`;
+          mol.el.style.top = `${y}px`;
+        }
+        x += mw + gapX;
+        rowH = Math.max(rowH, mh);
+      });
+      y += rowH + gapY;
+    });
+
+    this.arenaEl.style.minHeight = `${Math.max(136, y + 10)}px`;
   }
 
   loadStage() {
@@ -248,26 +300,33 @@ class BioControlGame {
     this.arenaEl.innerHTML = '';
     this.molecules = [];
 
-    m.molecules.forEach((mData, idx) => {
+    m.molecules.forEach((mData) => {
       const el = document.createElement('div');
       el.className = `bio-molecule ${mData.isToxin ? 'toxin-type' : ''}`;
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
       el.textContent = mData.name;
       this.arenaEl.appendChild(el);
 
-      const x = window.innerWidth * 0.18 + idx * (window.innerWidth * 0.22);
-      const y = window.innerHeight * 0.08 + (idx % 2) * 48;
-      const molObj = { el, data: mData, x, y, phase: idx * 1.2, offX: 0, offY: 0 };
+      const molObj = { el, data: mData, x: 0, y: 0, startX: 0, startY: 0, offX: 0, offY: 0 };
 
       el.addEventListener('pointerdown', (e) => {
         if (this.isTransitioning || this.gameEnded) return;
         this.initAudio();
         this.dragged = molObj;
+        this.didDrag = false;
+        molObj.startX = e.clientX;
+        molObj.startY = e.clientY;
         const r = el.getBoundingClientRect();
         molObj.offX = e.clientX - r.left;
         molObj.offY = e.clientY - r.top;
       });
       el.addEventListener('click', () => {
         if (this.isTransitioning || this.gameEnded) return;
+        if (this.didDrag) {
+          this.didDrag = false;
+          return;
+        }
         this.initAudio();
         if (this.selectedMol === molObj) {
           this.clearSelectedMol();
@@ -290,7 +349,8 @@ class BioControlGame {
     if (this.isTransitioning || this.gameEnded) return;
     const m = bioMissions[this.stage];
     if (!m) return;
-    if (mol.data.organ === organKey) {
+    const targetMol = m.molecules[0];
+    if (mol.data.name === targetMol.name && organKey === targetMol.organ) {
       this.isTransitioning = true;
       this.playSfx('win');
       this.score += 250;
@@ -309,6 +369,9 @@ class BioControlGame {
         this.stage++;
         this.loadStage();
       }, 2800);
+    } else if (mol.data.organ === organKey) {
+      this.playSfx('win');
+      this.speak(`Boa observação sobre ${mol.data.name}! Mas agora o alerta pede para levar ${targetMol.name} ao órgão certo.`);
     } else {
       this.playSfx('err');
       this.lives = Math.max(0, this.lives - 1);
@@ -321,7 +384,6 @@ class BioControlGame {
       }
     }
   }
-
 
   endGame(won) {
     if (this.gameEnded) return;

@@ -1,332 +1,71 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-
 <head>
-
-    <!-- Define os caracteres usados na página -->
-
-    <meta charset="UTF-8">
-
-
-    <!-- Faz a página se adaptar ao tamanho da tela -->
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0"
-    >
-
-
-    <!-- Nome da página -->
-
-    <title>Detetive do Sinal Misterioso</title>
-
-
-    <!-- Importa o arquivo de estilos -->
-
-    <link
-        rel="stylesheet"
-        href="style.css"
-    >
-
-
-    <!-- Importa a fonte usada no jogo -->
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-    >
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detetive do Sinal Misterioso</title>
+  <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="../../../mobile.css">
 </head>
-
 <body>
-
-
-    <!-- Área principal do jogo -->
-
-    <div id="game-container">
-
-
-        <!-- Barra superior com os controles -->
-
-        <header class="topo-controles">
-
-
-            <!-- Área com home, som e pontuação -->
-
-            <div class="controles-esquerda">
-
-
-                <!-- Botão para voltar à página inicial -->
-
-                <button
-                    id="homeBtn"
-                    class="btn-icone"
-                    aria-label="Voltar"
-                >
-
-                    <img
-                        src="img/home.png"
-                        alt="Home"
-                    >
-
-                </button>
-
-
-                <!-- Botão para repetir a orientação falada -->
-
-                <button
-                    id="somBtn"
-                    class="btn-icone"
-                    aria-label="Ouvir instrução novamente"
-                >
-
-                    <img
-                        src="img/somicone.png"
-                        alt="Som"
-                    >
-
-                </button>
-
-
-                <!-- Área que mostra a pontuação -->
-
-                <div class="pontuacao">
-
-
-                    <!-- Imagem usada na pontuação -->
-
-                    <img
-                        src="img/distintivo.png"
-                        alt="Pontuação"
-                        class="distintivo"
-                    >
-
-
-                    <!-- Pontuação alterada pelo JavaScript -->
-
-                    <span id="pontos">
-                        0 pts
-                    </span>
-
-
-                </div>
-
-
-            </div>
-
-
-            <!-- Área que mostra as vidas -->
-
-            <div
-                id="vidas"
-                class="vidas-container"
-            >
-
-
-                <!-- Primeira vida -->
-
-                <img
-                    src="img/vida.png"
-                    alt="Vida"
-                    class="coracao"
-                >
-
-
-                <!-- Segunda vida -->
-
-                <img
-                    src="img/vida.png"
-                    alt="Vida"
-                    class="coracao"
-                >
-
-
-                <!-- Terceira vida -->
-
-                <img
-                    src="img/vida.png"
-                    alt="Vida"
-                    class="coracao"
-                >
-
-
-            </div>
-
-
-        </header>
-
-
-        <!-- Conteúdo principal do jogo -->
-
-        <main class="conteudo-jogo">
-
-
-            <!-- Texto com a orientação da rodada -->
-
-            <p
-                id="orientacaoTexto"
-                class="orientacao"
-            >
-                Clique na lupa e descubra qual sinal completa a frase!
-            </p>
-
-
-            <!-- Área do bilhete secreto -->
-
-            <div
-                id="bilhete"
-                class="bilhete"
-            >
-
-
-                <!-- Imagem usada como bilhete -->
-
-                <img
-                    src="img/bilhete.png"
-                    alt="Bilhete secreto"
-                    class="bilhete-imagem"
-                >
-
-
-                <!-- Frase que precisa ser completada -->
-
-                <div
-                    id="frase"
-                    class="frase"
-                >
-
-                    Socorro, eu vi um fantasma
-
-
-                    <!-- Espaço onde será colocado o sinal correto -->
-
-                    <span
-                        id="lacuna"
-                        class="lacuna"
-                    >
-                        __
-                    </span>
-
-
-                </div>
-
-
-                <!-- Botão da lupa para iniciar a investigação -->
-
-                <button
-                    id="lupaBtn"
-                    class="lupa-btn"
-                    aria-label="Investigar o sinal misterioso"
-                >
-
-                    <img
-                        src="img/lupa.png"
-                        alt="Lupa"
-                    >
-
-                </button>
-
-
-            </div>
-
-
-            <!-- Texto mostrado antes e depois de clicar na lupa -->
-
-            <p
-                id="perguntaFerramenta"
-                class="pergunta-ferramenta"
-            >
-                Clique na lupa para investigar!
-            </p>
-
-
-            <!-- Área com as opções de sinais -->
-
-            <div
-                id="opcoes"
-                class="opcoes bloqueadas"
-            >
-
-
-                <!-- Opção de interrogação -->
-
-                <button
-                    class="opcao"
-                    disabled
-                >
-                    ?
-                </button>
-
-
-                <!-- Opção de exclamação -->
-
-                <button
-                    class="opcao"
-                    disabled
-                >
-                    !
-                </button>
-
-
-                <!-- Opção de ponto final -->
-
-                <button
-                    class="opcao"
-                    disabled
-                >
-                    .
-                </button>
-
-
-            </div>
-
-
-        </main>
-
-
-        <!-- Janela mostrada após uma resposta -->
-
-        <div
-            id="mensagem"
-            class="mensagem"
-        >
-
-
-            <!-- Título alterado pelo JavaScript -->
-
-            <h2 id="tituloMensagem">
-                Muito bem!
-            </h2>
-
-
-            <!-- Texto alterado pelo JavaScript -->
-
-            <p id="textoMensagem">
-                Você encontrou o sinal correto!
-            </p>
-
-
-            <!-- Botão para continuar ou reiniciar -->
-
-            <button id="proximoBtn">
-                Continuar
-            </button>
-
-
+  <div id="game-container">
+    <header class="topo-controles">
+      <div class="controles-esquerda">
+        <button id="homeBtn" class="btn-icone" aria-label="Voltar">
+          <img src="img/home.png" alt="Home">
+        </button>
+        <button id="somBtn" class="btn-icone" aria-label="Ouvir instrução novamente">
+          <img src="img/somicone.png" alt="Som">
+        </button>
+        <div class="pontuacao">
+          <img src="img/distintivo.png" alt="Pontuação" class="distintivo">
+          <span id="pontos">0 pts</span>
         </div>
+      </div>
 
+      <div id="vidas" class="vidas-container">
+        <img src="img/vida.png" alt="Vida" class="coracao">
+        <img src="img/vida.png" alt="Vida" class="coracao">
+        <img src="img/vida.png" alt="Vida" class="coracao">
+      </div>
+    </header>
 
+    <main class="conteudo-jogo">
+      <p id="orientacaoTexto" class="orientacao">
+        Clique na lupa e descubra qual sinal completa a frase!
+      </p>
+
+      <div id="bilhete" class="bilhete">
+        <img src="img/bilhete.png" alt="Bilhete secreto" class="bilhete-imagem">
+        <div id="frase" class="frase">
+          Socorro, eu vi um fantasma
+          <span id="lacuna" class="lacuna">__</span>
+        </div>
+        <button id="lupaBtn" class="lupa-btn" aria-label="Investigar o sinal misterioso">
+          <img src="img/lupa.png" alt="Lupa">
+        </button>
+      </div>
+
+      <p id="perguntaFerramenta" class="pergunta-ferramenta">
+        Clique na lupa para investigar!
+      </p>
+
+      <div id="opcoes" class="opcoes bloqueadas">
+        <button class="opcao" disabled>?</button>
+        <button class="opcao" disabled>!</button>
+        <button class="opcao" disabled>.</button>
+      </div>
+    </main>
+
+    <div id="mensagem" class="mensagem">
+      <h2 id="tituloMensagem">Muito bem!</h2>
+      <p id="textoMensagem">Você encontrou o sinal correto!</p>
+      <button id="proximoBtn">Continuar</button>
     </div>
+  </div>
 
-
-    <!-- Importa o código JavaScript do jogo -->
-
-    <script src="../../../game-runtime.js"></script>
-<script src="../../../game-session.js"></script>
-<script src="port3.js"></script>
-
-
+  <script src="../../../game-runtime.js"></script>
+  <script src="../../../game-session.js"></script>
+  <script src="port3.js"></script>
 </body>
-
 </html>

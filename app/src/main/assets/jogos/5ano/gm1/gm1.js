@@ -3,7 +3,7 @@ const marketOrders = [
     goal: 'PEDIDO 1: Equilibre a balança para obter exatamente 3/4 (três quartos) de elixir estelar!',
     targetDisplay: '3/4',
     targetValue: 0.75,
-    voice: 'Um mercador pediu exatamente três quartos de elixir estelar! Arraste os frascos decimais ou fracionários até o prato direito para nivelar a balança!',
+    voice: 'Um mercador pediu exatamente três quartos de elixir estelar! Toque ou arraste os frascos decimais ou fracionários até o prato direito para nivelar a balança!',
     tokens: [
       { label: '0,50', sub: 'Metade', val: 0.5 },
       { label: '0,25', sub: 'Um quarto', val: 0.25 },
@@ -31,7 +31,7 @@ const marketOrders = [
     goal: 'PEDIDO 3: Equilibre o prato com o equivalente decimal de 3/5 (três quintos)!',
     targetDisplay: '3/5',
     targetValue: 0.6,
-    voice: 'Desafio de equivalência! Quanto vale três quintos em número decimal? Arraste os pesos até equilibrar a trave!',
+    voice: 'Desafio de equivalência! Quanto vale três quintos em número decimal? Toque ou arraste os pesos até equilibrar a trave!',
     tokens: [
       { label: '0,30', sub: 'Três décimos', val: 0.3 },
       { label: '0,30', sub: 'Três décimos', val: 0.3 },
@@ -97,7 +97,6 @@ class FloatingMarketGame {
 
     this.bindEvents();
     this.loadStage();
-    
   }
 
   resizeCanvas() {
@@ -134,7 +133,7 @@ class FloatingMarketGame {
       p.x += p.vx;
       p.y += p.vy;
       p.vy += 0.05;
-      p.alpha -= 0.022;
+      p.alpha -= 0.032;
 
       if (p.alpha <= 0) {
         this.particles.splice(i, 1);
@@ -214,9 +213,16 @@ class FloatingMarketGame {
       this.rightPan.classList.remove('pan-hover');
 
       const moved = Math.hypot(e.clientX - this.draggedToken.startX, e.clientY - this.draggedToken.startY);
-      if (over || moved < 12) {
+      if (over || moved < 14) {
         this.addWeightToPan(this.draggedToken.data, e.clientX, e.clientY);
       }
+      this.draggedToken = null;
+      this.layoutTokens();
+    });
+
+    window.addEventListener('pointercancel', () => {
+      if (!this.draggedToken) return;
+      this.rightPan.classList.remove('pan-hover');
       this.draggedToken = null;
       this.layoutTokens();
     });
@@ -312,18 +318,30 @@ class FloatingMarketGame {
     const count = this.floatingTokens.length;
     if (!count) return;
     const w = this.oceanEl.clientWidth || window.innerWidth || 360;
-    const tokenSize = Math.min(110, Math.max(76, (w - 32) / Math.max(count, 3)));
     const cols = w < 560 ? 3 : count;
-    const stepX = (w - 24) / Math.max(1, cols);
-    this.floatingTokens.forEach((tok, idx) => {
-      if (tok === this.draggedToken) return;
-      const col = idx % cols;
-      const row = Math.floor(idx / cols);
-      tok.x = Math.max(8, Math.min(w - tokenSize - 8, 12 + col * stepX));
-      tok.y = 12 + row * 78 + (cols === count ? (idx % 2) * 26 : 0);
-      tok.el.style.left = `${tok.x}px`;
-      tok.el.style.top = `${tok.y}px`;
-    });
+    const gapX = 12;
+    const gapY = 14;
+    const tokenSize = Math.min(108, Math.max(84, Math.floor((w - 24 - gapX * (cols - 1)) / cols)));
+    const totalRows = Math.ceil(count / cols);
+
+    for (let row = 0; row < totalRows; row++) {
+      const start = row * cols;
+      const rowItems = this.floatingTokens.slice(start, start + cols);
+      const rowW = rowItems.length * tokenSize + (rowItems.length - 1) * gapX;
+      const startX = Math.max(8, (w - rowW) / 2);
+
+      rowItems.forEach((tok, colIdx) => {
+        if (tok === this.draggedToken) return;
+        tok.el.style.width = `${tokenSize}px`;
+        tok.el.style.height = `${tokenSize}px`;
+        tok.x = startX + colIdx * (tokenSize + gapX);
+        tok.y = 10 + row * (tokenSize + gapY);
+        tok.el.style.left = `${tok.x}px`;
+        tok.el.style.top = `${tok.y}px`;
+      });
+    }
+
+    this.oceanEl.style.minHeight = `${Math.max(150, totalRows * (tokenSize + gapY) + 18)}px`;
   }
 
   loadStage() {
@@ -342,9 +360,11 @@ class FloatingMarketGame {
     this.oceanEl.innerHTML = '';
     this.floatingTokens = [];
 
-    order.tokens.forEach((tData, idx) => {
+    order.tokens.forEach((tData) => {
       const el = document.createElement('div');
       el.className = 'weight-token';
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
       el.innerHTML = `<span class="token-main">${tData.label}</span><span class="token-sub">${tData.sub}</span>`;
       this.oceanEl.appendChild(el);
 
@@ -353,7 +373,8 @@ class FloatingMarketGame {
         data: tData,
         x: 0,
         y: 0,
-        phase: idx * 1.1,
+        startX: 0,
+        startY: 0,
         offX: 0,
         offY: 0
       };
@@ -403,7 +424,7 @@ class FloatingMarketGame {
     document.getElementById('user-liquid').style.width = `${Math.min(100, this.userSum * 100)}%`;
 
     const diff = this.userSum - order.targetValue;
-    const angle = Math.max(-14, Math.min(14, diff * 24));
+    const angle = Math.max(-12, Math.min(12, diff * 22));
     this.beamEl.style.setProperty('--beam-angle', `${angle}deg`);
   }
 
@@ -445,20 +466,15 @@ class FloatingMarketGame {
   }
 
   loop() {
-    const t = Date.now() * 0.0022;
-    this.floatingTokens.forEach((tok) => {
-      if (tok !== this.draggedToken) {
-        const dy = tok.y + Math.sin(t + tok.phase) * 9;
-        tok.el.style.left = `${tok.x}px`;
-        tok.el.style.top = `${dy}px`;
-      } else {
-        tok.el.style.left = `${tok.x}px`;
-        tok.el.style.top = `${tok.y}px`;
-      }
-    });
-
     this.updateAndDrawParticles();
-    
+    if (this.particles.length > 0) {
+      requestAnimationFrame(() => this.loop());
+    } else {
+      if (this.ctx && this.canvas) {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      }
+      this.rafActive = false;
+    }
   }
 
   endGame(won) {

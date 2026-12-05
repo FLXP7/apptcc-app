@@ -401,21 +401,6 @@ html, body {
 }
 
 @media (max-width: 640px) and (orientation: portrait) {
-  #rotate-suggestion {
-    display: block;
-    position: fixed;
-    top: 78px;
-    right: 12px;
-    background: var(--pastel-cream);
-    color: #92400e;
-    border: 2px solid #fde68a;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 0.75rem;
-    font-weight: 800;
-    z-index: 45;
-  }
-
   #hud-bar {
     padding: 10px 14px;
   }

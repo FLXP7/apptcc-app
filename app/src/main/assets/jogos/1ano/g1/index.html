@@ -8,11 +8,7 @@
   <link rel="stylesheet" href="../../mobile.css">
 </head>
 <body>
-
   <div id="game-container">
-    
-    <audio id="bg-music" loop src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=underwater-ambient-112188.mp3"></audio>
-
     <div class="orientacao-titulo">
       <span id="texto-instrucao">Para onde vai este animal?</span>
     </div>
@@ -35,7 +31,6 @@
     </header>
 
     <main class="area-jogo">
-      
       <div class="animal-container">
         <img id="animal-atual" class="animal-item" draggable="true" src="" alt="Animal para arrastar">
       </div>
@@ -45,16 +40,13 @@
         <div class="habitat-card" data-habitat="floresta">
           <img src="img/floresta.png" alt="Floresta">
         </div>
-
         <div class="habitat-card" data-habitat="agua">
           <img src="img/agua.png" alt="Água">
         </div>
-
         <div class="habitat-card" data-habitat="selva">
           <img src="img/selva.png" alt="Selva">
         </div>
       </div>
-
     </main>
 
     <div id="modal-feedback" class="modal">
@@ -64,11 +56,10 @@
         <button id="btn-reiniciar" class="btn-acao">Jogar Novamente</button>
       </div>
     </div>
-
   </div>
 
   <script src="../../game-runtime.js"></script>
-<script src="../../game-session.js"></script>
-<script src="g1.js"></script>
+  <script src="../../game-session.js"></script>
+  <script src="g1.js"></script>
 </body>
 </html>

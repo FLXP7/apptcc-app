@@ -2,7 +2,7 @@ const engineBlueprints = [
   {
     goal: 'MOTOR 1: Monte a propulsão → [Substantivo] + [Verbo de Ação] + [Advérbio de Modo]',
     roles: ['SUBSTANTIVO', 'VERBO', 'ADVÉRBIO'],
-    voice: 'Precisamos ligar a hélice! Encaixe primeiro quem realiza a ação, depois o verbo e, por último, o advérbio de modo. Depois, segure a válvula!',
+    voice: 'Precisamos ligar a hélice! Encaixe primeiro quem realiza a ação, depois o verbo e, por último, o advérbio de modo. Depois, toque ou segure a válvula!',
     gears: [
       { word: 'O submarino', type: 'substantivo', slot: 0 },
       { word: 'mergulhou', type: 'verbo', slot: 1 },
@@ -64,6 +64,7 @@ class SyntaxEngineGame {
     this.floatingGears = [];
     this.particles = [];
     this.dragged = null;
+    this.didDrag = false;
     this.selectedGear = null;
     this.rafActive = false;
     this.isPressurizing = false;
@@ -83,10 +84,18 @@ class SyntaxEngineGame {
 
     this.initVoice();
     this.resize();
-    window.addEventListener('resize', () => this.resize());
+    window.addEventListener('resize', () => {
+      this.resize();
+      this.layoutGears();
+    });
+    window.addEventListener('orientationchange', () => {
+      setTimeout(() => {
+        this.resize();
+        this.layoutGears();
+      }, 200);
+    });
     this.bindEvents();
     this.loadStage();
-    window.addEventListener('resize', () => this.layoutGears());
   }
 
   initVoice() {
@@ -104,8 +113,8 @@ class SyntaxEngineGame {
     }
   }
 
-
   resize() {
+    if (!this.canvas) return;
     this.canvas.width = window.innerWidth;
     this.canvas.height = window.innerHeight;
   }
@@ -140,6 +149,9 @@ class SyntaxEngineGame {
 
     window.addEventListener('pointermove', (e) => {
       if (!this.dragged) return;
+      const moved = Math.hypot(e.clientX - this.dragged.startX, e.clientY - this.dragged.startY);
+      if (moved > 8) this.didDrag = true;
+      if (!this.didDrag) return;
       const oceanRect = this.oceanEl.getBoundingClientRect();
       this.dragged.x = e.clientX - oceanRect.left - this.dragged.offsetX;
       this.dragged.y = e.clientY - oceanRect.top - this.dragged.offsetY;
@@ -148,14 +160,30 @@ class SyntaxEngineGame {
       this.highlightHoveredSlot(e.clientX, e.clientY);
     });
 
+    const cancelInteraction = () => {
+      if (this.dragged) {
+        this.dragged = null;
+        this.didDrag = false;
+        this.slots.forEach(s => s.classList.remove('slot-active'));
+        this.layoutGears();
+      }
+      this.isPressurizing = false;
+    };
+
     window.addEventListener('pointerup', (e) => {
       if (this.dragged) {
-        this.dropGear(e.clientX, e.clientY);
+        const current = this.dragged;
+        const dragged = this.didDrag;
         this.dragged = null;
         this.slots.forEach(s => s.classList.remove('slot-active'));
+        if (dragged) {
+          this.dropGear(current, e.clientX, e.clientY);
+        }
       }
       this.isPressurizing = false;
     });
+
+    window.addEventListener('pointercancel', cancelInteraction);
 
     this.valveBtn.addEventListener('pointerdown', () => {
       if (this.valveBtn.disabled || this.isTransitioning || this.gameEnded) return;
@@ -266,14 +294,36 @@ class SyntaxEngineGame {
   layoutGears() {
     const oceanW = this.oceanEl.clientWidth || window.innerWidth || 360;
     const unmounted = this.floatingGears.filter(g => !g.mounted);
-    const count = unmounted.length || 1;
-    const step = Math.max(90, (oceanW - 24) / count);
-    unmounted.forEach((g, idx) => {
-      g.x = Math.max(6, Math.min(oceanW - 116, 10 + idx * step));
-      g.y = 14 + ((idx % 2) * 44);
-      g.el.style.left = `${g.x}px`;
-      g.el.style.top = `${g.y}px`;
-    });
+    const count = unmounted.length;
+    if (!count) {
+      this.oceanEl.style.minHeight = '120px';
+      return;
+    }
+
+    const gearSize = oceanW < 560 ? 96 : 114;
+    const gapX = 12;
+    const gapY = 14;
+    const cols = Math.max(2, Math.min(count, Math.floor((oceanW - 16 + gapX) / (gearSize + gapX))));
+    const totalRows = Math.ceil(count / cols);
+
+    for (let row = 0; row < totalRows; row++) {
+      const start = row * cols;
+      const rowItems = unmounted.slice(start, start + cols);
+      const rowW = rowItems.length * gearSize + (rowItems.length - 1) * gapX;
+      const startX = Math.max(8, (oceanW - rowW) / 2);
+
+      rowItems.forEach((g, colIdx) => {
+        if (g === this.dragged) return;
+        g.el.style.width = `${gearSize}px`;
+        g.el.style.height = `${gearSize}px`;
+        g.x = startX + colIdx * (gearSize + gapX);
+        g.y = 10 + row * (gearSize + gapY);
+        g.el.style.left = `${g.x}px`;
+        g.el.style.top = `${g.y}px`;
+      });
+    }
+
+    this.oceanEl.style.minHeight = `${Math.max(150, totalRows * (gearSize + gapY) + 18)}px`;
   }
 
   startAnimLoop() {
@@ -305,24 +355,22 @@ class SyntaxEngineGame {
     this.floatingGears = [];
 
     const shuffled = [...bp.gears].sort(() => Math.random() - 0.5);
-    const spanX = Math.max(260, window.innerWidth * 0.72);
-    const startX = (window.innerWidth - spanX) * 0.5;
 
-    shuffled.forEach((gData, idx) => {
+    shuffled.forEach((gData) => {
       const el = document.createElement('div');
       el.className = 'gear-piece';
+      el.setAttribute('role', 'button');
+      el.setAttribute('tabindex', '0');
       el.innerHTML = `<span class="gear-word">${gData.word}</span><span class="gear-hint">⚙</span>`;
       this.oceanEl.appendChild(el);
-
-      const x = startX + (idx / Math.max(1, shuffled.length - 1)) * (spanX - 120);
-      const y = 16 + ((idx % 2) * 46);
 
       const gearObj = {
         el,
         data: gData,
-        x,
-        y,
-        phase: idx * 1.3,
+        x: 0,
+        y: 0,
+        startX: 0,
+        startY: 0,
         mounted: false,
         offsetX: 0,
         offsetY: 0
@@ -332,12 +380,19 @@ class SyntaxEngineGame {
         if (gearObj.mounted || this.isTransitioning || this.gameEnded) return;
         this.initAudio();
         this.dragged = gearObj;
+        this.didDrag = false;
+        gearObj.startX = e.clientX;
+        gearObj.startY = e.clientY;
         const rect = el.getBoundingClientRect();
         gearObj.offsetX = e.clientX - rect.left;
         gearObj.offsetY = e.clientY - rect.top;
       });
       el.addEventListener('click', () => {
         if (gearObj.mounted || this.isTransitioning || this.gameEnded) return;
+        if (this.didDrag) {
+          this.didDrag = false;
+          return;
+        }
         this.initAudio();
         if (this.selectedGear === gearObj) {
           this.clearSelectedGear();
@@ -366,7 +421,7 @@ class SyntaxEngineGame {
     });
   }
 
-  dropGear(cx, cy) {
+  dropGear(gearObj, cx, cy) {
     let targetSlotIdx = -1;
     this.slots.forEach((slot, idx) => {
       const r = slot.getBoundingClientRect();
@@ -378,7 +433,7 @@ class SyntaxEngineGame {
       this.layoutGears();
       return;
     }
-    this.tryMountGear(this.dragged, targetSlotIdx, cx, cy);
+    this.tryMountGear(gearObj, targetSlotIdx, cx, cy);
   }
 
   tryMountGear(g, targetSlotIdx, cx, cy) {
@@ -389,6 +444,8 @@ class SyntaxEngineGame {
       g.el.classList.add('mounted');
       g.el.style.left = '';
       g.el.style.top = '';
+      g.el.style.width = '';
+      g.el.style.height = '';
       this.slots[targetSlotIdx].appendChild(g.el);
       this.mountedGears[targetSlotIdx] = g;
       this.spawnSteam(cx, cy, '#38bdf8');
@@ -416,7 +473,7 @@ class SyntaxEngineGame {
 
   spawnSteam(x, y, color) {
     if (!this.ctx) return;
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 16; i++) {
       this.particles.push({
         x,
         y,
@@ -431,27 +488,28 @@ class SyntaxEngineGame {
   }
 
   animate() {
+    if (!this.ctx || !this.canvas) {
+      this.rafActive = false;
+      return;
+    }
     this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    const t = Date.now() * 0.002;
-
-    this.floatingGears.forEach((g) => {
-      if (!g.mounted && g !== this.dragged) {
-        const floatY = g.y + Math.sin(t + g.phase) * 10;
-        g.el.style.left = `${g.x}px`;
-        g.el.style.top = `${floatY}px`;
-      } else if (g === this.dragged) {
-        g.el.style.left = `${g.x}px`;
-        g.el.style.top = `${g.y}px`;
-      }
-    });
 
     if (this.isPressurizing && !this.valveBtn.disabled) {
-      this.pressure = Math.min(100, this.pressure + 1.4);
+      this.pressure = Math.min(100, this.pressure + 2.4);
       this.pressureFill.style.width = `${this.pressure}%`;
-      document.querySelector('.valve-wheel').style.transform = `rotate(${this.pressure * 7}deg)`;
+      const wheel = document.querySelector('.valve-wheel');
+      if (wheel) wheel.style.transform = `rotate(${this.pressure * 7}deg)`;
 
       const vRect = this.valveBtn.getBoundingClientRect();
-      this.spawnSteam(vRect.left + vRect.width / 2, vRect.top, '#f59e0b');
+      this.particles.push({
+        x: vRect.left + vRect.width / 2,
+        y: vRect.top,
+        vx: (Math.random() - 0.5) * 4,
+        vy: -Math.random() * 3 - 1,
+        r: 4.5,
+        life: 0.85,
+        color: '#f59e0b'
+      });
 
       if (this.pressure >= 100) {
         this.isPressurizing = false;
@@ -464,7 +522,7 @@ class SyntaxEngineGame {
       const p = this.particles[i];
       p.x += p.vx;
       p.y += p.vy;
-      p.life -= 0.03;
+      p.life -= 0.035;
       if (p.life <= 0) {
         this.particles.splice(i, 1);
         continue;
@@ -477,7 +535,12 @@ class SyntaxEngineGame {
       this.ctx.globalAlpha = 1;
     }
 
-    window.addEventListener('resize', () => this.layoutGears());
+    if (this.isPressurizing || this.particles.length > 0) {
+      requestAnimationFrame(() => this.animate());
+    } else {
+      this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      this.rafActive = false;
+    }
   }
 
   igniteEngine() {
@@ -485,7 +548,7 @@ class SyntaxEngineGame {
     this.isTransitioning = true;
     this.playMechanicalSfx('success');
     this.mountedGears.forEach((g, idx) => {
-      g.el.classList.add(idx % 2 === 0 ? 'spinning-cw' : 'spinning-ccw');
+      if (g) g.el.classList.add(idx % 2 === 0 ? 'spinning-cw' : 'spinning-ccw');
     });
 
     const bp = engineBlueprints[this.stage];

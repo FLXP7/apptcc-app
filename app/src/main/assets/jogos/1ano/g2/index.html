@@ -8,13 +8,9 @@
   <link rel="stylesheet" href="../../mobile.css">
 </head>
 <body>
-
   <div id="game-container">
-    
-    <audio id="bg-music" loop src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=underwater-ambient-112188.mp3"></audio>
-
     <div class="orientacao-titulo">
-    <span id="texto-instrucao">Onde jogamos este lixo?</span>
+      <span id="texto-instrucao">Onde jogamos este lixo?</span>
     </div>
 
     <header class="topo-controles">
@@ -35,7 +31,6 @@
     </header>
 
     <main class="area-jogo">
-      
       <div class="objeto-container">
         <img id="objeto-atual" class="objeto-item" draggable="true" src="" alt="Objeto para reciclar">
       </div>
@@ -45,20 +40,16 @@
         <div class="lixeira-card" data-tipo="papel">
           <img src="img/papel.png" alt="Lixeira de Papel">
         </div>
-
         <div class="lixeira-card" data-tipo="plastico">
           <img src="img/plastico.png" alt="Lixeira de Plastico">
         </div>
-
         <div class="lixeira-card" data-tipo="vidro">
           <img src="img/vidro.png" alt="Lixeira de Vidro">
         </div>
-
         <div class="lixeira-card" data-tipo="metal">
           <img src="img/metal.png" alt="Lixeira de Metal">
         </div>
       </div>
-
     </main>
 
     <div id="modal-feedback" class="modal">
@@ -68,11 +59,10 @@
         <button id="btn-reiniciar" class="btn-acao">Jogar Novamente</button>
       </div>
     </div>
-
   </div>
 
   <script src="../../game-runtime.js"></script>
-<script src="../../game-session.js"></script>
-<script src="g2.js"></script>
+  <script src="../../game-session.js"></script>
+  <script src="g2.js"></script>
 </body>
 </html>

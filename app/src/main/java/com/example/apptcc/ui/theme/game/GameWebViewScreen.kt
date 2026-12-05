@@ -100,7 +100,7 @@ fun GameWebViewScreen(
             savedScore?.let { latestFinish(child!!.name, it) } ?: latestBack()
         } else if (webView != null && !loading && error == null) {
             leaving = true
-            webView?.evaluateJavascript("(function(){if(!window.LudikoGame)return false;window.LudikoGame.finish(false, typeof vidas === 'number' ? vidas : document.querySelectorAll('.coracao:not(.perdida)').length);return true;})()") { result ->
+            webView?.evaluateJavascript("(function(){if(!window.LudikoGame)return false;var l=typeof vidas==='number'?vidas:(window.__ludikoGame&&typeof window.__ludikoGame.lives==='number'?window.__ludikoGame.lives:document.querySelectorAll('.coracao:not(.perdida),.heart-icon:not(.lost),.heart:not(.lost)').length);window.LudikoGame.finish(false,l);return true;})()") { result ->
                 if (result != "true") latestBack()
             }
         } else latestBack()

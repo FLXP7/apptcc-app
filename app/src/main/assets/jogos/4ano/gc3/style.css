@@ -190,6 +190,7 @@ body {
 .map-view {
   flex: 1;
   width: 100%;
+  min-height: 210px;
   background: #e8f5e9;
   border: 2.5px solid #2d264b;
   border-radius: 18px;
@@ -204,18 +205,19 @@ body {
   background: #ffffff;
   border: 2px solid #2d264b;
   border-radius: 12px;
-  padding: 6px 12px;
+  padding: 5px 10px;
   font-weight: 800;
-  font-size: 13px;
+  font-size: 12px;
   box-shadow: 0 3px 0 #2d264b;
   text-align: center;
+  max-width: 42%;
 }
 
-.loc-box.north { top: 12px; }
-.loc-box.south { bottom: 12px; }
-.loc-box.west { left: 12px; }
-.loc-box.east { right: 12px; }
-.loc-box.center { background: #fff9c4; border-color: #ffb703; }
+.loc-box.north { top: 10px; left: 50%; transform: translateX(-50%); }
+.loc-box.south { bottom: 10px; left: 50%; transform: translateX(-50%); }
+.loc-box.west { left: 8px; top: 50%; transform: translateY(-50%); }
+.loc-box.east { right: 8px; top: 50%; transform: translateY(-50%); }
+.loc-box.center { background: #fff9c4; border-color: #ffb703; z-index: 2; }
 
 .compass-panel h3 {
   font-size: 18px;
@@ -400,10 +402,4 @@ body {
   background: #ffb703;
   color: #2d264b;
   box-shadow: 0 4px 0 #d48b00;
-}
-
-@media (max-aspect-ratio: 13/9) and (max-width: 768px) {
-  #rotate-suggestion {
-    display: flex;
-  }
 }

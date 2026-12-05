@@ -172,6 +172,15 @@ class VoicesCrossroadsGame {
         this.cardEl.style.transform = 'translateX(0px) rotate(0deg)';
       }
     });
+
+    window.addEventListener('pointercancel', () => {
+      if (!this.dragged) return;
+      this.dragged = false;
+      this.hintLeft.classList.remove('active-hint');
+      this.hintRight.classList.remove('active-hint');
+      this.cardEl.style.transition = 'transform 0.25s ease';
+      this.cardEl.style.transform = 'translateX(0px) rotate(0deg)';
+    });
   }
 
   initAudio() {

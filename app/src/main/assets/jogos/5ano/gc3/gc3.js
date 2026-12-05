@@ -1,9 +1,9 @@
 const regions = [
-  { id: 'norte', name: 'NORTE', biome: 'Amazônia', rx: 0.24, ry: 0.28, color: '#6ee7b7' },
-  { id: 'nordeste', name: 'NORDESTE', biome: 'Caatinga / Litoral', rx: 0.76, ry: 0.30, color: '#fde68a' },
-  { id: 'centro', name: 'CENTRO-OESTE', biome: 'Cerrado / Pantanal', rx: 0.42, ry: 0.54, color: '#fed7aa' },
-  { id: 'sudeste', name: 'SUDESTE', biome: 'Mata Atlântica / Urbano', rx: 0.70, ry: 0.68, color: '#bae6fd' },
-  { id: 'sul', name: 'SUL', biome: 'Pampa / Araucárias', rx: 0.50, ry: 0.84, color: '#ddd6fe' }
+  { id: 'norte', name: 'NORTE', biome: 'Amazônia', rx: 0.22, ry: 0.20, color: '#6ee7b7' },
+  { id: 'nordeste', name: 'NORDESTE', biome: 'Caatinga', rx: 0.78, ry: 0.22, color: '#fde68a' },
+  { id: 'centro', name: 'CENTRO-OESTE', biome: 'Cerrado', rx: 0.44, ry: 0.50, color: '#fed7aa' },
+  { id: 'sudeste', name: 'SUDESTE', biome: 'Mata Atlântica', rx: 0.78, ry: 0.68, color: '#bae6fd' },
+  { id: 'sul', name: 'SUL', biome: 'Pampa', rx: 0.36, ry: 0.82, color: '#ddd6fe' }
 ];
 
 const geoMissions = [
@@ -11,21 +11,21 @@ const geoMissions = [
     title: 'ROTA 1: Escoamento Agrícola — Conecte o CENTRO-OESTE ao SUDESTE por via sustentável!',
     from: 'centro',
     to: 'sudeste',
-    voice: 'O campo do Centro-Oeste produziu alimentos para abastecer as grandes cidades do Sudeste! Escolha o transporte sustentável, clique no Centro-Oeste e depois no Sudeste.',
+    voice: 'O campo do Centro-Oeste produziu alimentos para abastecer as grandes cidades do Sudeste! Escolha o transporte sustentável, toque no Centro-Oeste e depois no Sudeste.',
     winReply: 'Conexão concluída! O campo abasteceu os centros urbanos do Sudeste sem agredir o Cerrado nem a Mata Atlântica!'
   },
   {
     title: 'ROTA 2: Integração Regional — Ligue o NORTE ao NORDESTE usando transporte limpo!',
     from: 'norte',
     to: 'nordeste',
-    voice: 'Precisamos integrar a região Norte ao Nordeste preservando a Amazônia! Clique no Norte e depois no Nordeste com transporte sustentável.',
+    voice: 'Precisamos integrar a região Norte ao Nordeste preservando a Amazônia! Toque no Norte e depois no Nordeste com transporte sustentável.',
     winReply: 'Excelente! A integração regional fortaleceu o comércio mantendo a Amazônia protegida!'
   },
   {
     title: 'ROTA 3: Corredor Produtivo — Conecte o SUL ao SUDESTE com baixo impacto!',
     from: 'sul',
     to: 'sudeste',
-    voice: 'Agora vamos interligar os polos produtivos e urbanos entre o Sul e o Sudeste! Clique no Sul e depois no Sudeste.',
+    voice: 'Agora vamos interligar os polos produtivos e urbanos entre o Sul e o Sudeste! Toque no Sul e depois no Sudeste.',
     winReply: 'Perfeito! As redes de transporte aproximaram o campo e a cidade entre o Sul e o Sudeste!'
   },
   {
@@ -46,8 +46,6 @@ class TerraformBrasilGame {
     this.gameEnded = false;
     this.selectedRegion = null;
     this.drawnRoute = null;
-    this.syncRegionButtons();
-    this.drawMap();
     this.transportMode = 'hidrovia';
     this.metrics = { rural: 50, urban: 50, eco: 80 };
     this.audioCtx = null;
@@ -60,12 +58,17 @@ class TerraformBrasilGame {
     this.hearts = document.querySelectorAll('.heart-icon');
 
     this.initVoice();
+    this.buildRegionButtons();
     this.resize();
     window.addEventListener('resize', () => this.resize());
+    window.addEventListener('load', () => this.resize());
+    window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 200));
+    if (typeof ResizeObserver === 'function' && this.canvas?.parentElement) {
+      new ResizeObserver(() => this.resize()).observe(this.canvas.parentElement);
+    }
+    requestAnimationFrame(() => this.resize());
     this.bindEvents();
     this.loadMission();
-    this.buildRegionButtons();
-    this.drawMap();
   }
 
   initVoice() {
@@ -88,8 +91,8 @@ class TerraformBrasilGame {
     const parent = this.canvas.parentElement;
     if (!parent) return;
     const rect = parent.getBoundingClientRect();
-    this.canvas.width = Math.max(300, Math.floor(rect.width));
-    this.canvas.height = Math.max(200, Math.floor(rect.height));
+    this.canvas.width = Math.max(300, Math.floor(rect.width || 320));
+    this.canvas.height = Math.max(190, Math.floor(rect.height || 200));
     this.drawMap();
   }
 
@@ -189,28 +192,37 @@ class TerraformBrasilGame {
       this.validateRoute();
     });
 
-    this.canvas.addEventListener('pointerdown', (e) => {
-      this.initAudio();
-      this.resize();
-      const rect = this.canvas.getBoundingClientRect();
-      const scaleX = this.canvas.width / (rect.width || 1);
-      const scaleY = this.canvas.height / (rect.height || 1);
-      const px = (e.clientX - rect.left) * scaleX;
-      const py = (e.clientY - rect.top) * scaleY;
-
-      let clickedRegion = null;
-      for (const reg of regions) {
-        const cx = reg.rx * this.canvas.width;
-        const cy = reg.ry * this.canvas.height;
-        if (Math.hypot(px - cx, py - cy) <= 52) {
-          clickedRegion = reg;
-          break;
+    if (this.canvas) {
+      this.canvas.addEventListener('pointerdown', (e) => {
+        this.initAudio();
+        const rect = this.canvas.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0 &&
+            (Math.abs(this.canvas.width - Math.floor(rect.width)) > 2 ||
+             Math.abs(this.canvas.height - Math.floor(rect.height)) > 2)) {
+          this.canvas.width = Math.max(300, Math.floor(rect.width));
+          this.canvas.height = Math.max(190, Math.floor(rect.height));
         }
-      }
+        const scaleX = this.canvas.width / (rect.width || 1);
+        const scaleY = this.canvas.height / (rect.height || 1);
+        const px = (e.clientX - rect.left) * scaleX;
+        const py = (e.clientY - rect.top) * scaleY;
 
-      if (!clickedRegion) return;
-      this.handleRegionTap(clickedRegion);
-    });
+        let clickedRegion = null;
+        let bestDist = 56;
+        for (const reg of regions) {
+          const cx = reg.rx * this.canvas.width;
+          const cy = reg.ry * this.canvas.height;
+          const d = Math.hypot(px - cx, py - cy);
+          if (d <= bestDist) {
+            bestDist = d;
+            clickedRegion = reg;
+          }
+        }
+
+        if (!clickedRegion) return;
+        this.handleRegionTap(clickedRegion);
+      });
+    }
   }
 
   initAudio() {
@@ -313,7 +325,7 @@ class TerraformBrasilGame {
     if (!m) return;
 
     if (!this.drawnRoute) {
-      this.speak('Clique primeiro na região de origem e depois na região de destino no mapa!');
+      this.speak('Toque primeiro na região de origem e depois na região de destino no mapa ou nos botões!');
       return;
     }
 
@@ -326,7 +338,7 @@ class TerraformBrasilGame {
       this.lives = Math.max(0, this.lives - 1);
       window.LudikoGame?.wrong();
       if (this.hearts[this.lives]) this.hearts[this.lives].classList.add('lost');
-      this.speak('Essa rota ligou regiões diferentes das pedidas na missão! Clique em Refazer Rota e tente novamente.');
+      this.speak('Essa rota ligou regiões diferentes das pedidas na missão! Toque em Refazer Rota e tente novamente.');
       if (this.lives <= 0) {
         this.isTransitioning = true;
         setTimeout(() => this.endGame(false), 1200);
@@ -408,29 +420,27 @@ class TerraformBrasilGame {
       const cx = reg.rx * w;
       const cy = reg.ry * h;
       const isSelected = this.selectedRegion && this.selectedRegion.id === reg.id;
+      const isEndpoint = this.drawnRoute && (this.drawnRoute.from.id === reg.id || this.drawnRoute.to.id === reg.id);
 
       this.ctx.save();
       this.ctx.beginPath();
-      this.ctx.arc(cx, cy, isSelected ? 22 : 18, 0, Math.PI * 2);
+      this.ctx.arc(cx, cy, isSelected || isEndpoint ? 20 : 16, 0, Math.PI * 2);
       this.ctx.fillStyle = reg.color;
       this.ctx.fill();
-      this.ctx.lineWidth = isSelected ? 3.5 : 2.5;
-      this.ctx.strokeStyle = isSelected ? '#6c3ce9' : '#2d264b';
+      this.ctx.lineWidth = isSelected || isEndpoint ? 3.5 : 2.5;
+      this.ctx.strokeStyle = isSelected || isEndpoint ? '#6c3ce9' : '#2d264b';
       this.ctx.stroke();
 
-      this.ctx.font = '800 12px Nunito, sans-serif';
-      this.ctx.fillStyle = '#1e293b';
+      this.ctx.font = '800 11px "Baloo 2", sans-serif';
+      this.ctx.fillStyle = '#1e1836';
       this.ctx.textAlign = 'center';
-      this.ctx.fillText(reg.name, cx, cy - 23);
+      this.ctx.fillText(reg.name, cx, Math.max(14, cy - 22));
 
-      this.ctx.font = '700 10px Nunito, sans-serif';
-      this.ctx.fillStyle = '#475569';
-      this.ctx.fillText(reg.biome, cx, cy + 31);
+      this.ctx.font = '700 9.5px "Baloo 2", sans-serif';
+      this.ctx.fillStyle = '#334155';
+      this.ctx.fillText(reg.biome, cx, Math.min(h - 6, cy + 29));
       this.ctx.restore();
     });
-
-    this.buildRegionButtons();
-    this.drawMap();
   }
 
   endGame(won) {

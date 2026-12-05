@@ -478,22 +478,4 @@ html, body {
 
 #rotate-suggestion {
   display: none;
-  position: fixed;
-  top: 11.5vh;
-  right: 2vw;
-  background: var(--ludiko-yellow-bg);
-  color: var(--ludiko-text-dark);
-  border: 2px solid var(--ludiko-border-dark);
-  padding: 4px 10px;
-  border-radius: 14px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  z-index: 45;
-  pointer-events: none;
-}
-
-@media (max-width: 480px) and (orientation: portrait) {
-  #rotate-suggestion {
-    display: block;
-  }
 }
