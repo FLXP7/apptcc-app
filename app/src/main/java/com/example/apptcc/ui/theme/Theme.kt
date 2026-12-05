@@ -8,6 +8,7 @@ fun AppTccTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = AccountColors,
         typography = Typography,
+        shapes = LudikoShapes,
         content = content
     )
 }

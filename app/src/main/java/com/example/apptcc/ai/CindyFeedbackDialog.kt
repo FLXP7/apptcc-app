@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -64,16 +65,32 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.apptcc.ui.theme.Baloo2FontFamily
 import com.example.apptcc.ui.theme.GameColors
+import com.example.apptcc.ui.theme.LudikoBorders
+import com.example.apptcc.ui.theme.LudikoCindyAccent
+import com.example.apptcc.ui.theme.LudikoCindyAccentDeep
+import com.example.apptcc.ui.theme.LudikoCindyBadgeBg
+import com.example.apptcc.ui.theme.LudikoCindyBadgeBorder
+import com.example.apptcc.ui.theme.LudikoCindyBadgeInk
+import com.example.apptcc.ui.theme.LudikoCindyBorder
+import com.example.apptcc.ui.theme.LudikoCindyInk
+import com.example.apptcc.ui.theme.LudikoCindyTipBg
+import com.example.apptcc.ui.theme.LudikoCindyTipBorder
+import com.example.apptcc.ui.theme.LudikoCindyTipInk
+import com.example.apptcc.ui.theme.LudikoCindyTitle
+import com.example.apptcc.ui.theme.LudikoElevation
 import com.example.apptcc.ui.theme.LudikoErrorDeep
+import com.example.apptcc.ui.theme.LudikoPillShape
+import com.example.apptcc.ui.theme.LudikoRadius
+import com.example.apptcc.ui.theme.LudikoSurface
 import kotlinx.coroutines.delay
 
 private const val COLD_START_HINT_DELAY_MS = 6_000L
 
-private val DialogCardShape = RoundedCornerShape(30.dp)
-private val PillShape = RoundedCornerShape(50)
-private val TipCardShape = RoundedCornerShape(18.dp)
-private val PrimaryActionShape = RoundedCornerShape(18.dp)
-private val ErrorActionShape = RoundedCornerShape(16.dp)
+private val DialogCardShape = RoundedCornerShape(LudikoRadius.Modal)
+private val PillShape = LudikoPillShape
+private val TipCardShape = RoundedCornerShape(LudikoRadius.Button)
+private val PrimaryActionShape = RoundedCornerShape(LudikoRadius.Button)
+private val ErrorActionShape = RoundedCornerShape(LudikoRadius.Input)
 private val ThinkingDotsSpec = infiniteRepeatable<Float>(tween(1200, easing = FastOutSlowInEasing))
 
 @Composable
@@ -123,8 +140,9 @@ fun CindyFeedbackDialog(
                 .fillMaxWidth()
                 .padding(horizontal = 4.dp),
             shape = DialogCardShape,
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            elevation = CardDefaults.cardElevation(defaultElevation = 12.dp)
+            border = BorderStroke(LudikoBorders.Emphasis, LudikoCindyBorder),
+            colors = CardDefaults.cardColors(containerColor = LudikoSurface),
+            elevation = CardDefaults.cardElevation(defaultElevation = LudikoElevation.Modal)
         ) {
             AnimatedContent(
                 targetState = uiState,
@@ -225,9 +243,9 @@ private fun CindySpeakingContent(
                     ) {
                         Text(
                             text = "Cindy",
-                            color = GameColors.PurpleDepth,
+                            color = LudikoCindyTitle,
                             fontFamily = Baloo2FontFamily,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.ExtraBold,
                             fontSize = 16.sp
                         )
                         if (hasCachedAudio || spokenText.isNotBlank()) {
@@ -264,7 +282,8 @@ private fun CindySpeakingContent(
         }
 
         Surface(
-            color = GameColors.Solar,
+            color = LudikoCindyBadgeBg,
+            border = BorderStroke(LudikoBorders.Tactile, LudikoCindyBadgeBorder),
             shape = PillShape
         ) {
             Row(
@@ -275,14 +294,14 @@ private fun CindySpeakingContent(
                 Icon(
                     imageVector = Icons.Rounded.EmojiEvents,
                     contentDescription = null,
-                    tint = GameColors.OrangeDepth,
+                    tint = LudikoCindyBadgeInk,
                     modifier = Modifier.size(22.dp)
                 )
                 Text(
                     text = feedback.encouragementBadge,
-                    color = GameColors.Ink,
+                    color = LudikoCindyBadgeInk,
                     fontFamily = Baloo2FontFamily,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.ExtraBold,
                     fontSize = 14.sp
                 )
             }
@@ -296,7 +315,8 @@ private fun CindySpeakingContent(
         }
 
         Surface(
-            color = GameColors.Mint,
+            color = LudikoCindyTipBg,
+            border = BorderStroke(LudikoBorders.Tactile, LudikoCindyTipBorder),
             shape = TipCardShape,
             modifier = Modifier.fillMaxWidth()
         ) {
@@ -307,14 +327,14 @@ private fun CindySpeakingContent(
                 Icon(
                     imageVector = Icons.Rounded.Lightbulb,
                     contentDescription = null,
-                    tint = GameColors.GreenDepth,
+                    tint = LudikoCindyTipInk,
                     modifier = Modifier.size(24.dp)
                 )
                 Text(
                     text = feedback.nextStepTip,
-                    color = GameColors.Ink,
+                    color = LudikoCindyTipInk,
                     fontFamily = Baloo2FontFamily,
-                    fontWeight = FontWeight.SemiBold,
+                    fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
                     lineHeight = 20.sp
                 )
@@ -328,8 +348,8 @@ private fun CindySpeakingContent(
                 .height(52.dp),
             shape = PrimaryActionShape,
             colors = ButtonDefaults.buttonColors(
-                containerColor = GameColors.Purple,
-                contentColor = Color.White
+                containerColor = LudikoCindyAccent,
+                contentColor = LudikoSurface
             )
         ) {
             Text(
@@ -486,8 +506,8 @@ private fun CindyErrorContent(
                         .height(48.dp),
                     shape = ErrorActionShape,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = GameColors.Purple,
-                        contentColor = Color.White
+                        containerColor = LudikoCindyAccent,
+                        contentColor = LudikoSurface
                     )
                 ) {
                     Icon(
@@ -542,7 +562,8 @@ private fun CindyVoiceControls(
     ) {
         Surface(
             onClick = onPlayOrStopVoice,
-            color = if (isActive) GameColors.Purple else Color.White,
+            color = if (isActive) LudikoCindyAccent else LudikoSurface,
+            border = BorderStroke(LudikoBorders.Standard, LudikoCindyBorder),
             shape = PillShape,
             modifier = Modifier.heightIn(min = 36.dp)
         ) {
@@ -554,13 +575,13 @@ private fun CindyVoiceControls(
                 when {
                     isLoading -> {
                         CircularProgressIndicator(
-                            color = Color.White,
+                            color = LudikoSurface,
                             strokeWidth = 2.dp,
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
                             text = "Voz...",
-                            color = Color.White,
+                            color = LudikoSurface,
                             fontFamily = Baloo2FontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
@@ -570,12 +591,12 @@ private fun CindyVoiceControls(
                         Icon(
                             imageVector = Icons.Rounded.Stop,
                             contentDescription = "Parar voz da Cindy",
-                            tint = Color.White,
+                            tint = LudikoSurface,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = "Parar",
-                            color = Color.White,
+                            color = LudikoSurface,
                             fontFamily = Baloo2FontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
@@ -585,12 +606,12 @@ private fun CindyVoiceControls(
                         Icon(
                             imageVector = Icons.Rounded.Replay,
                             contentDescription = "Ouvir novamente a Cindy",
-                            tint = GameColors.PurpleDepth,
+                            tint = LudikoCindyAccentDeep,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = "Ouvir novamente",
-                            color = GameColors.PurpleDepth,
+                            color = LudikoCindyAccentDeep,
                             fontFamily = Baloo2FontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
@@ -600,12 +621,12 @@ private fun CindyVoiceControls(
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
                             contentDescription = "Ouvir Cindy",
-                            tint = GameColors.PurpleDepth,
+                            tint = LudikoCindyAccentDeep,
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = "Ouvir",
-                            color = GameColors.PurpleDepth,
+                            color = LudikoCindyAccentDeep,
                             fontFamily = Baloo2FontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
@@ -617,7 +638,8 @@ private fun CindyVoiceControls(
 
         Surface(
             onClick = onToggleVoiceEnabled,
-            color = if (voiceEnabled) GameColors.Lilac else Color.White,
+            color = if (voiceEnabled) GameColors.Lilac else LudikoSurface,
+            border = BorderStroke(LudikoBorders.Standard, LudikoCindyBorder),
             shape = CircleShape,
             modifier = Modifier.size(36.dp)
         ) {

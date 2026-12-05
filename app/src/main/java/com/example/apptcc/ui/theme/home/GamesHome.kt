@@ -44,12 +44,17 @@ import com.example.apptcc.ui.game.ChildAvatar
 import com.example.apptcc.ui.theme.Baloo2FontFamily
 import com.example.apptcc.ui.theme.GameClayButton
 import com.example.apptcc.ui.theme.GameColors
+import com.example.apptcc.ui.theme.LudikoBackground
+import com.example.apptcc.ui.theme.LudikoBorders
 import com.example.apptcc.ui.theme.LudikoDisabledSurface
+import com.example.apptcc.ui.theme.LudikoElevation
 import com.example.apptcc.ui.theme.LudikoGreenDeep
 import com.example.apptcc.ui.theme.LudikoGreenSoft
 import com.example.apptcc.ui.theme.LudikoHeroRainbow
 import com.example.apptcc.ui.theme.LudikoLilacBorder
 import com.example.apptcc.ui.theme.LudikoLilacSurface
+import com.example.apptcc.ui.theme.LudikoRadius
+import com.example.apptcc.ui.theme.LudikoSurface
 import com.example.apptcc.ui.theme.LudikoTealSurface
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue
@@ -67,19 +72,19 @@ fun GamesCatalogScreen(uiState: HomeUiState, onConfigClick: () -> Unit,
         query.isBlank() || card.title.contains(query.trim(), ignoreCase = true)
     }) }.filter { it.cards.isNotEmpty() }
 
-    LazyColumn(Modifier.fillMaxSize().background(Color.White).testTag("games-catalog"),
+    LazyColumn(Modifier.fillMaxSize().background(LudikoBackground).testTag("games-catalog"),
         state = rememberLazyListState(), contentPadding = PaddingValues(bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item(key = "player") { HomeHeader(uiState.childName, onConfigClick, uiState.avatar, onAvatarClick, schoolYear, avatarDrawableKeys) }
         item(key = "welcome") { GamesWelcome(uiState) }
         item(key = "search") {
             OutlinedTextField(query, { query = it }, Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
-                singleLine = true, shape = RoundedCornerShape(20.dp),
+                singleLine = true, shape = RoundedCornerShape(LudikoRadius.Card),
                 placeholder = { Text("Encontrar uma brincadeira", fontFamily = Baloo2FontFamily) },
                 leadingIcon = { Icon(Icons.Rounded.Search, null, tint = GameColors.Purple) },
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = GameColors.LilacSurface,
-                    unfocusedContainerColor = GameColors.LilacSurface,
+                    focusedContainerColor = LudikoSurface,
+                    unfocusedContainerColor = LudikoSurface,
                     focusedBorderColor = GameColors.Purple,
                     unfocusedBorderColor = LudikoLilacBorder),
                 trailingIcon = { if (query.isNotEmpty()) IconButton(onClick = { query = "" }) {
@@ -110,12 +115,12 @@ fun HomeHeader(name: String, onConfigClick: () -> Unit, avatar: ChildAvatar = Ch
                avatarDrawableKeys: List<String> = emptyList()) {
     Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Surface(onClick = onAvatarClick, shape = RoundedCornerShape(20.dp), color = GameColors.Lilac,
-            border = BorderStroke(1.5.dp, LudikoLilacBorder),
+        Surface(onClick = onAvatarClick, shape = RoundedCornerShape(LudikoRadius.Card), color = GameColors.Lilac,
+            border = BorderStroke(LudikoBorders.Standard, LudikoLilacBorder),
             modifier = Modifier.size(58.dp)) {
             LudikoAvatarPortraitBadge(
                 equippedDrawableKeysOrderedByZIndex = avatarDrawableKeys,
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(LudikoRadius.Card),
                 contentDescription = "Avatar: ${avatar.characterOption.name}",
                 modifier = Modifier.fillMaxSize()
             )
@@ -125,10 +130,10 @@ fun HomeHeader(name: String, onConfigClick: () -> Unit, avatar: ChildAvatar = Ch
             Text(if (year.isBlank()) "SUA AVENTURA" else "$year · SUA AVENTURA", color = GameColors.PurpleDepth,
                 fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = .5.sp)
             Text("Olá, $name!", color = GameColors.Ink, fontFamily = Baloo2FontFamily,
-                fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.Bold)
+                fontSize = 26.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold)
         }
-        Surface(onClick = onConfigClick, modifier = Modifier.size(50.dp), shape = RoundedCornerShape(18.dp),
-            color = LudikoTealSurface, shadowElevation = 1.dp) {
+        Surface(onClick = onConfigClick, modifier = Modifier.size(50.dp), shape = RoundedCornerShape(LudikoRadius.Button),
+            color = LudikoTealSurface, shadowElevation = LudikoElevation.Subtle) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.Lock, "Área dos pais e configurações", tint = GameColors.BlueDepth, modifier = Modifier.size(22.dp))
             }
@@ -142,7 +147,7 @@ private fun GamesWelcome(state: HomeUiState) {
     val floating by transition.animateFloat(-3f, 3f,
         infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "flutuação")
     val available = state.sections.sumOf { section -> section.cards.count { it.enabled && it.slug != null } }
-    Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(RoundedCornerShape(26.dp))
+    Box(Modifier.padding(horizontal = 20.dp).fillMaxWidth().clip(RoundedCornerShape(LudikoRadius.Hero))
         .background(Brush.verticalGradient(listOf(GameColors.LilacSurface, GameColors.Lilac)))) {
         GamesWelcomeDecoration(Modifier.matchParentSize())
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -152,7 +157,7 @@ private fun GamesWelcome(state: HomeUiState) {
                         fontWeight = FontWeight.Bold, letterSpacing = .6.sp)
                     Text(buildAnnotatedString {
                         "Ludiko!".forEachIndexed { index, letter -> withStyle(SpanStyle(color = LudikoHeroRainbow[index])) { append(letter) } }
-                    }, fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold, fontSize = 37.sp, lineHeight = 40.sp)
+                    }, fontFamily = Baloo2FontFamily, fontWeight = FontWeight.ExtraBold, fontSize = 37.sp, lineHeight = 40.sp)
                     Text("Escolha seu mundo\ne embarque na aventura.", fontFamily = Baloo2FontFamily, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 20.sp, color = GameColors.Ink)
                 }
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -164,7 +169,7 @@ private fun GamesWelcome(state: HomeUiState) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 AdventureStat("${state.score} pontos", Icons.Rounded.AutoAwesome, LudikoGreenSoft, LudikoGreenDeep)
                 AdventureStat(if (available == 1) "1 aventura" else "$available aventuras",
-                    Icons.Rounded.SportsEsports, Color.White.copy(alpha = .94f), GameColors.PurpleDepth)
+                    Icons.Rounded.SportsEsports, LudikoSurface.copy(alpha = .94f), GameColors.PurpleDepth)
             }
         }
     }
@@ -172,7 +177,7 @@ private fun GamesWelcome(state: HomeUiState) {
 
 @Composable
 private fun AdventureStat(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, color: Color, ink: Color) {
-    Row(Modifier.background(color, RoundedCornerShape(14.dp)).padding(horizontal = 10.dp, vertical = 8.dp),
+    Row(Modifier.background(color, RoundedCornerShape(LudikoRadius.Compact)).padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Icon(icon, null, Modifier.size(18.dp), tint = ink)
         Text(text, color = ink, fontFamily = Baloo2FontFamily, fontSize = 12.sp, fontWeight = FontWeight.Bold)
@@ -191,10 +196,10 @@ private fun GamesCategories(categories: List<CategoryItemUi>, selected: String?,
             items(listOf(CategoryItemUi("Todos", Icons.Rounded.Apps, GameColors.Lilac, "")) + categories, key = { it.id }) { category ->
                 val active = selected.orEmpty() == category.id
                 val palette = gameWorldPalette(category.title)
-                Box(Modifier.padding(bottom = 4.dp).background(if (active) palette.depth else LudikoLilacBorder, RoundedCornerShape(20.dp))) {
-                    Row(Modifier.clip(RoundedCornerShape(20.dp))
-                        .background(if (active) palette.tint else LudikoLilacSurface)
-                        .border(1.dp, if (active) palette.depth else LudikoLilacBorder, RoundedCornerShape(20.dp))
+                Box(Modifier.padding(bottom = LudikoElevation.ToyDepth).background(if (active) palette.depth else LudikoLilacBorder, RoundedCornerShape(LudikoRadius.Card))) {
+                    Row(Modifier.clip(RoundedCornerShape(LudikoRadius.Card))
+                        .background(if (active) palette.tint else LudikoSurface)
+                        .border(LudikoBorders.Hairline, if (active) palette.depth else LudikoLilacBorder, RoundedCornerShape(LudikoRadius.Card))
                         .selectable(active, role = Role.Tab, onClick = { select(category.id.ifEmpty { null }) })
                         .heightIn(min = 54.dp).padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -247,7 +252,7 @@ private fun GamesWorld(section: ActivitySectionUi, category: CategoryItemUi?, nu
                     verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } },
                         enabled = pager.currentPage > 0 && !pager.isScrollInProgress,
-                        modifier = Modifier.background(Color.White.copy(alpha = .85f), CircleShape)) {
+                        modifier = Modifier.background(LudikoSurface.copy(alpha = .85f), CircleShape)) {
                         Icon(Icons.Rounded.ChevronLeft, "Aventura anterior em ${section.title}", tint = palette.ink)
                     }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
@@ -263,7 +268,7 @@ private fun GamesWorld(section: ActivitySectionUi, category: CategoryItemUi?, nu
                     }
                     IconButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } },
                         enabled = pager.currentPage < section.cards.lastIndex && !pager.isScrollInProgress,
-                        modifier = Modifier.background(Color.White.copy(alpha = .85f), CircleShape)) {
+                        modifier = Modifier.background(LudikoSurface.copy(alpha = .85f), CircleShape)) {
                         Icon(Icons.Rounded.ChevronRight, "Próxima aventura em ${section.title}", tint = palette.ink)
                     }
                 }
@@ -280,13 +285,13 @@ private fun GamesAdventureCard(card: ActivityCardUi, number: Int, palette: GameW
     val available = card.enabled && card.slug != null
     val play = { if (available) onGameClick(requireNotNull(card.slug)); Unit }
     Card(onClick = play, enabled = available, modifier = Modifier.fillMaxWidth().testTag("adventure:${card.slug ?: card.title}"),
-        shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, palette.tint),
-        colors = CardDefaults.cardColors(containerColor = Color.White, contentColor = GameColors.Ink,
+        shape = RoundedCornerShape(LudikoRadius.CardLarge), border = BorderStroke(LudikoBorders.Hairline, palette.tint),
+        colors = CardDefaults.cardColors(containerColor = LudikoSurface, contentColor = GameColors.Ink,
             disabledContainerColor = LudikoDisabledSurface, disabledContentColor = GameColors.Muted),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)) {
+        elevation = CardDefaults.cardElevation(defaultElevation = LudikoElevation.Raised)) {
         Box {
             GameAdventureArtwork(card, palette, Modifier.fillMaxWidth().height(150.dp))
-            Surface(Modifier.padding(12.dp), shape = RoundedCornerShape(12.dp), color = Color.White.copy(alpha = .94f)) {
+            Surface(Modifier.padding(12.dp), shape = RoundedCornerShape(LudikoRadius.Chip), color = LudikoSurface.copy(alpha = .94f)) {
                 Text("AVENTURA ${number.toString().padStart(2, '0')}", Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
                     color = palette.ink, fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = .6.sp)
             }

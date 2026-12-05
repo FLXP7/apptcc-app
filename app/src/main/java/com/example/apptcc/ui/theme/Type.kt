@@ -13,7 +13,7 @@ val Baloo2FontFamily = FontFamily(
     Font(R.font.baloo2_medium, FontWeight.Medium),
     Font(R.font.baloo2_semibold, FontWeight.SemiBold),
     Font(R.font.baloo2_bold, FontWeight.Bold),
-    Font(R.font.baloo2_bold, FontWeight.ExtraBold)
+    Font(R.font.baloo2_extrabold, FontWeight.ExtraBold)
 )
 
 val BricolageGrotesqueFontFamily = Baloo2FontFamily

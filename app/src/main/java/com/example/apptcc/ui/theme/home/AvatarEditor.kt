@@ -24,9 +24,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.apptcc.ui.game.ChildAvatar
 import com.example.apptcc.ui.theme.Baloo2FontFamily
+import com.example.apptcc.ui.theme.LudikoBorders
 import com.example.apptcc.ui.theme.LudikoLilacBorder
 import com.example.apptcc.ui.theme.LudikoLilacPrimary
 import com.example.apptcc.ui.theme.LudikoLilacSurface
+import com.example.apptcc.ui.theme.LudikoRadius
+import com.example.apptcc.ui.theme.LudikoSurface
 import com.example.apptcc.ui.theme.RoundedActionButton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -48,7 +51,7 @@ fun AvatarEditor(childId: String, initial: ChildAvatar, onDismiss: () -> Unit,
     var error by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val draft = ChildAvatar(character, color)
-    AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, shape = RoundedCornerShape(24.dp), containerColor = Color.White,
+    AlertDialog(onDismissRequest = { if (!busy) onDismiss() }, shape = RoundedCornerShape(LudikoRadius.CardLarge), containerColor = LudikoSurface,
         title = { Text("Seu avatar", fontFamily = Baloo2FontFamily, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold) },
         text = {
             Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState()),
@@ -61,9 +64,9 @@ fun AvatarEditor(childId: String, initial: ChildAvatar, onDismiss: () -> Unit,
                             row.forEach { option ->
                                 val selected = character == option.id
                                 Column(Modifier.weight(1f)
-                                    .background(if (selected) LudikoLilacSurface else Color.White, RoundedCornerShape(16.dp))
-                                    .border(if (selected) 2.dp else 1.dp,
-                                    if (selected) LudikoLilacPrimary else LudikoLilacBorder, RoundedCornerShape(16.dp))
+                                    .background(if (selected) LudikoLilacSurface else LudikoSurface, RoundedCornerShape(LudikoRadius.Input))
+                                    .border(if (selected) LudikoBorders.Tactile else LudikoBorders.Hairline,
+                                    if (selected) LudikoLilacPrimary else LudikoLilacBorder, RoundedCornerShape(LudikoRadius.Input))
                                     .selectable(selected, enabled = !busy, role = Role.RadioButton, onClick = { character = option.id; error = null })
                                     .padding(vertical = 10.dp, horizontal = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(option.emoji, fontSize = 30.sp)
@@ -80,9 +83,9 @@ fun AvatarEditor(childId: String, initial: ChildAvatar, onDismiss: () -> Unit,
                             row.forEach { option ->
                                 val selected = color == option.hex
                                 Column(Modifier.weight(1f)
-                                    .background(if (selected) LudikoLilacSurface else Color.White, RoundedCornerShape(16.dp))
-                                    .border(if (selected) 2.dp else 1.dp,
-                                    if (selected) LudikoLilacPrimary else LudikoLilacBorder, RoundedCornerShape(16.dp))
+                                    .background(if (selected) LudikoLilacSurface else LudikoSurface, RoundedCornerShape(LudikoRadius.Input))
+                                    .border(if (selected) LudikoBorders.Tactile else LudikoBorders.Hairline,
+                                    if (selected) LudikoLilacPrimary else LudikoLilacBorder, RoundedCornerShape(LudikoRadius.Input))
                                     .selectable(selected, enabled = !busy, role = Role.RadioButton, onClick = { color = option.hex; error = null })
                                     .padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                                     Box(Modifier.size(24.dp).background(Color(android.graphics.Color.parseColor(option.hex)), CircleShape))

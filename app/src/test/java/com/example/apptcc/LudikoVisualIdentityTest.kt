@@ -5,6 +5,16 @@ import com.example.apptcc.ui.theme.AccountColors
 import com.example.apptcc.ui.theme.Baloo2FontFamily
 import com.example.apptcc.ui.theme.GameColors
 import com.example.apptcc.ui.theme.LudikoBackground
+import com.example.apptcc.ui.theme.LudikoCindyAccent
+import com.example.apptcc.ui.theme.LudikoCindyAccentDeep
+import com.example.apptcc.ui.theme.LudikoCindyBadgeBg
+import com.example.apptcc.ui.theme.LudikoCindyBadgeInk
+import com.example.apptcc.ui.theme.LudikoCindyInk
+import com.example.apptcc.ui.theme.LudikoCindySurface
+import com.example.apptcc.ui.theme.LudikoCindySurfaceEnd
+import com.example.apptcc.ui.theme.LudikoCindyTipBg
+import com.example.apptcc.ui.theme.LudikoCindyTipInk
+import com.example.apptcc.ui.theme.LudikoCindyTitle
 import com.example.apptcc.ui.theme.LudikoDisabledSurface
 import com.example.apptcc.ui.theme.LudikoError
 import com.example.apptcc.ui.theme.LudikoErrorBg
@@ -13,6 +23,8 @@ import com.example.apptcc.ui.theme.LudikoGreenDeep
 import com.example.apptcc.ui.theme.LudikoGreenSoft
 import com.example.apptcc.ui.theme.LudikoGreenStrong
 import com.example.apptcc.ui.theme.LudikoHeroRainbow
+import com.example.apptcc.ui.theme.LudikoInfoInk
+import com.example.apptcc.ui.theme.LudikoInfoSurface
 import com.example.apptcc.ui.theme.LudikoInkMuted
 import com.example.apptcc.ui.theme.LudikoInkPrimary
 import com.example.apptcc.ui.theme.LudikoInkSecondary
@@ -24,10 +36,18 @@ import com.example.apptcc.ui.theme.LudikoLilacSoft
 import com.example.apptcc.ui.theme.LudikoLilacSurface
 import com.example.apptcc.ui.theme.LudikoOrange
 import com.example.apptcc.ui.theme.LudikoOrangeDeep
+import com.example.apptcc.ui.theme.LudikoOrangeInk
 import com.example.apptcc.ui.theme.LudikoOrangeSoft
+import com.example.apptcc.ui.theme.LudikoPlumMuted
+import com.example.apptcc.ui.theme.LudikoRadius
+import com.example.apptcc.ui.theme.LudikoShapes
 import com.example.apptcc.ui.theme.LudikoStarBadge
 import com.example.apptcc.ui.theme.LudikoStarInk
 import com.example.apptcc.ui.theme.LudikoStarSurface
+import com.example.apptcc.ui.theme.LudikoStarTextDeep
+import com.example.apptcc.ui.theme.LudikoSuccessInk
+import com.example.apptcc.ui.theme.LudikoSuccessPrimary
+import com.example.apptcc.ui.theme.LudikoSuccessSurface
 import com.example.apptcc.ui.theme.LudikoSurface
 import com.example.apptcc.ui.theme.LudikoTeal
 import com.example.apptcc.ui.theme.LudikoTealDeep
@@ -35,6 +55,8 @@ import com.example.apptcc.ui.theme.LudikoTealInk
 import com.example.apptcc.ui.theme.LudikoTealPrimary
 import com.example.apptcc.ui.theme.LudikoTealSoft
 import com.example.apptcc.ui.theme.LudikoTealSurface
+import com.example.apptcc.ui.theme.LudikoWarningInk
+import com.example.apptcc.ui.theme.LudikoWarningSurface
 import com.example.apptcc.ui.theme.Typography
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -84,7 +106,23 @@ class LudikoVisualIdentityTest {
             "surface/lilacPrimary" to (LudikoSurface to LudikoLilacPrimary),
             "surface/tealPrimary" to (LudikoSurface to LudikoTealPrimary),
             "gameMuted/gameLilac" to (GameColors.Muted to GameColors.Lilac),
-            "gamePurpleDepth/gameLilac" to (GameColors.PurpleDepth to GameColors.Lilac)
+            "gamePurpleDepth/gameLilac" to (GameColors.PurpleDepth to GameColors.Lilac),
+            "cindyTitle/cindySurface" to (LudikoCindyTitle to LudikoCindySurface),
+            "cindyTitle/cindySurfaceEnd" to (LudikoCindyTitle to LudikoCindySurfaceEnd),
+            "cindyInk/cindySurface" to (LudikoCindyInk to LudikoCindySurface),
+            "surface/cindyAccent" to (LudikoSurface to LudikoCindyAccent),
+            "cindyAccentDeep/surface" to (LudikoCindyAccentDeep to LudikoSurface),
+            "cindyTipInk/cindyTipBg" to (LudikoCindyTipInk to LudikoCindyTipBg),
+            "cindyBadgeInk/cindyBadgeBg" to (LudikoCindyBadgeInk to LudikoCindyBadgeBg),
+            "plumMuted/surface" to (LudikoPlumMuted to LudikoSurface),
+            "plumMuted/background" to (LudikoPlumMuted to LudikoBackground),
+            "orangeInk/orangeSoft" to (LudikoOrangeInk to LudikoOrangeSoft),
+            "starTextDeep/starSurface" to (LudikoStarTextDeep to LudikoStarSurface),
+            "starTextDeep/starBadge" to (LudikoStarTextDeep to LudikoStarBadge),
+            "infoInk/infoSurface" to (LudikoInfoInk to LudikoInfoSurface),
+            "warningInk/warningSurface" to (LudikoWarningInk to LudikoWarningSurface),
+            "successInk/successSurface" to (LudikoSuccessInk to LudikoSuccessSurface),
+            "surface/successPrimary" to (LudikoSurface to LudikoSuccessPrimary)
         )
 
         pairs.forEach { (name, pair) ->
@@ -132,6 +170,21 @@ class LudikoVisualIdentityTest {
         assertTrue(Typography.bodyLarge.fontSize.value > Typography.bodyMedium.fontSize.value)
         assertTrue(Typography.bodyMedium.fontSize.value > Typography.bodySmall.fontSize.value)
         assertTrue(Typography.bodySmall.fontSize.value > Typography.labelSmall.fontSize.value)
+    }
+
+    @Test
+    fun unifiedShapeScaleMatchesWebRadii() {
+        assertEquals(LudikoBackground, AccountColors.background)
+        assertEquals(LudikoSurface, AccountColors.surface)
+        assertTrue(LudikoRadius.Chip < LudikoRadius.Input)
+        assertTrue(LudikoRadius.Input < LudikoRadius.Button)
+        assertTrue(LudikoRadius.Button < LudikoRadius.Card)
+        assertTrue(LudikoRadius.Card < LudikoRadius.CardLarge)
+        assertTrue(LudikoRadius.CardLarge < LudikoRadius.Modal)
+        assertTrue(LudikoRadius.Modal < LudikoRadius.Stage)
+        assertEquals(LudikoShapes.small, LudikoShapes.small)
+        assertEquals(LudikoShapes.medium, LudikoShapes.medium)
+        assertEquals(LudikoShapes.large, LudikoShapes.large)
     }
 
     private fun wcagContrastRatio(foreground: Color, background: Color): Double {

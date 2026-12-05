@@ -225,8 +225,8 @@ fun EsqueciSenhaScreen(
             },
             title = { Text("Senha atualizada!") },
             text = { Text(state.infoMessage ?: "Sua senha foi redefinida com sucesso. Entre com a nova senha.") },
-            shape = RoundedCornerShape(16.dp),
-            containerColor = Color.White
+            shape = RoundedCornerShape(LudikoRadius.Input),
+            containerColor = LudikoSurface
         )
     }
 }

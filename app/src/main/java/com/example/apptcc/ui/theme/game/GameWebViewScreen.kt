@@ -18,6 +18,7 @@ import com.example.apptcc.avatar.GameRewardManager
 import com.example.apptcc.avatar.PostMatchAchievementOverlay
 import com.example.apptcc.ui.theme.Baloo2FontFamily
 import com.example.apptcc.ui.theme.GameColors
+import com.example.apptcc.ui.theme.LudikoSurface
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
@@ -149,7 +150,7 @@ fun GameWebViewScreen(
                 Text(game.title, fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp)
                 Text("Jogando com ${child!!.name}", fontFamily = Baloo2FontFamily, fontSize = 13.sp, color = GameColors.Muted)
             }
-        }, colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White, titleContentColor = GameColors.Ink), navigationIcon = {
+        }, colors = TopAppBarDefaults.topAppBarColors(containerColor = LudikoSurface, titleContentColor = GameColors.Ink), navigationIcon = {
             GameHomeButton(onClick = { leave() }, enabled = !leaving)
         }, actions = {
             if (synchronized && !loading && submitted == null && !paused) IconButton(onClick = { playback.pause(); paused = true },

@@ -42,7 +42,7 @@ val AccountColors = lightColorScheme(
     onTertiary = LudikoSurface,
     tertiaryContainer = LudikoGreenSoft,
     onTertiaryContainer = LudikoGreenDeep,
-    background = LudikoSurface,
+    background = LudikoBackground,
     onBackground = LudikoInkPrimary,
     surface = LudikoSurface,
     onSurface = LudikoInkPrimary,
@@ -61,11 +61,11 @@ fun AccountLayout(title: String, subtitle: String, onBack: (() -> Unit)?, step: 
                   busy: Boolean = false, compactHeader: Boolean = false, banner: Int? = null,
                   panelColor: Color = LudikoSurface, headerColor: Color = LudikoSurface,
                   content: @Composable ColumnScope.() -> Unit) {
-    MaterialTheme(colorScheme = AccountColors, typography = Typography) {
+    MaterialTheme(colorScheme = AccountColors, typography = Typography, shapes = LudikoShapes) {
         Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)
             .safeDrawingPadding().imePadding().verticalScroll(rememberScrollState())
             .padding(horizontal = 24.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            Row(Modifier.fillMaxWidth().background(headerColor, RoundedCornerShape(18.dp)), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().background(headerColor, RoundedCornerShape(LudikoRadius.Button)), verticalAlignment = Alignment.CenterVertically) {
                 if (onBack != null) IconButton(onClick = onBack, enabled = !busy) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Voltar", tint = MaterialTheme.colorScheme.onSurface) }
                 if (compactHeader) {
                     Text(title, Modifier.weight(1f), textAlign = TextAlign.Center, fontFamily = Baloo2FontFamily, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
@@ -92,12 +92,12 @@ fun AccountLayout(title: String, subtitle: String, onBack: (() -> Unit)?, step: 
                     }
                 }
             }
-            if (banner != null) Image(painterResource(banner), null, Modifier.fillMaxWidth().heightIn(max = 140.dp).clip(RoundedCornerShape(24.dp)), contentScale = ContentScale.FillWidth)
+            if (banner != null) Image(painterResource(banner), null, Modifier.fillMaxWidth().heightIn(max = 140.dp).clip(MaterialTheme.shapes.large), contentScale = ContentScale.FillWidth)
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (!compactHeader) Text(title, fontFamily = Baloo2FontFamily, fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center)
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
             }
-            Surface(shape = RoundedCornerShape(if (panelColor == LudikoSurface) 0.dp else 24.dp), color = panelColor) {
+            Surface(shape = RoundedCornerShape(if (panelColor == LudikoSurface) 0.dp else LudikoRadius.CardLarge), color = panelColor) {
                 Column(Modifier.fillMaxWidth().padding(if (panelColor == LudikoSurface) 4.dp else 18.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
             }
             Text("Uma conta do responsável. Um espaço para cada criança.", style = MaterialTheme.typography.bodySmall,
@@ -115,7 +115,7 @@ fun AccountField(value: String, onChange: (String) -> Unit, label: String, error
     val focus = LocalFocusManager.current
     OutlinedTextField(value = value, onValueChange = onChange, label = { Text(label, fontFamily = Baloo2FontFamily) },
         modifier = Modifier.fillMaxWidth(), singleLine = true, enabled = enabled,
-        shape = RoundedCornerShape(16.dp), isError = error != null,
+        shape = MaterialTheme.shapes.small, isError = error != null,
         colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = LudikoInputSurface,
             unfocusedContainerColor = LudikoInputSurface,
@@ -138,10 +138,10 @@ fun AccountField(value: String, onChange: (String) -> Unit, label: String, error
 @Composable
 fun AccountAction(label: String, busy: Boolean = false, onClick: () -> Unit) {
     val focus = LocalFocusManager.current
-    Button(onClick = { focus.clearFocus(); onClick() }, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = RoundedCornerShape(24.dp),
+    Button(onClick = { focus.clearFocus(); onClick() }, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp), shape = MaterialTheme.shapes.large,
         colors = ButtonDefaults.buttonColors(containerColor = LudikoOrange, contentColor = LudikoInkPrimary,
             disabledContainerColor = LudikoDisabledSurface, disabledContentColor = LudikoInkSecondary),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp, pressedElevation = 1.dp)) {
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = LudikoElevation.Action, pressedElevation = LudikoElevation.Subtle)) {
         if (busy) CircularProgressIndicator(Modifier.size(20.dp), color = LudikoInkPrimary, strokeWidth = 2.dp)
         else Text(label, fontFamily = Baloo2FontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp)
     }
@@ -151,15 +151,15 @@ fun AccountAction(label: String, busy: Boolean = false, onClick: () -> Unit) {
 fun RoundedActionButton(onClick: () -> Unit, modifier: Modifier = Modifier.fillMaxWidth(),
                         enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
     Button(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = 48.dp),
-        shape = RoundedCornerShape(24.dp),
+        shape = MaterialTheme.shapes.large,
         colors = ButtonDefaults.buttonColors(containerColor = LudikoLilacSoft, contentColor = LudikoLilacDeep,
             disabledContainerColor = LudikoDisabledSurface, disabledContentColor = LudikoInkMuted),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp), content = content)
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = LudikoElevation.Subtle), content = content)
 }
 
 @Composable
 fun AccountError(message: String?) {
-    if (message != null) Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(16.dp)) {
+    if (message != null) Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.small) {
         Text(message, modifier = Modifier.fillMaxWidth().padding(14.dp), color = MaterialTheme.colorScheme.onErrorContainer, fontFamily = Baloo2FontFamily)
     }
 }

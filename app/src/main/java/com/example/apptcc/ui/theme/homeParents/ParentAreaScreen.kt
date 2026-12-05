@@ -163,8 +163,8 @@ fun ParentAreaScreen(onBack: () -> Unit, onChooseChild: () -> Unit, onLogout: ()
         else "Acompanhe as conquistas e cuide da experiência de aprendizado.", back, busy = state.busy || supportUi.busy,
         compactHeader = state.unlocked,
         banner = if (state.unlocked && state.page == "config") R.drawable.avisopais else null,
-        panelColor = if (state.unlocked && state.page == "config") AzulPricipal.copy(alpha = .85f) else Color.White,
-        headerColor = if (state.unlocked && state.page == "painel") AzulPricipal else Color.White) {
+        panelColor = if (state.unlocked && state.page == "config") AzulPricipal.copy(alpha = .85f) else LudikoSurface,
+        headerColor = if (state.unlocked && state.page == "painel") AzulPricipal else LudikoSurface) {
         if (!state.unlocked) {
             ParentPinGate(state, onLogout)
         } else {

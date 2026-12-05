@@ -55,6 +55,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.apptcc.ui.theme.Baloo2FontFamily
 import com.example.apptcc.ui.theme.LudikoBackground
+import com.example.apptcc.ui.theme.LudikoBorders
+import com.example.apptcc.ui.theme.LudikoElevation
 import com.example.apptcc.ui.theme.LudikoError
 import com.example.apptcc.ui.theme.LudikoErrorDeep
 import com.example.apptcc.ui.theme.LudikoGreenDeep
@@ -67,20 +69,27 @@ import com.example.apptcc.ui.theme.LudikoLilacDeep
 import com.example.apptcc.ui.theme.LudikoLilacPrimary
 import com.example.apptcc.ui.theme.LudikoLilacSoft
 import com.example.apptcc.ui.theme.LudikoLilacSurface
+import com.example.apptcc.ui.theme.LudikoNeutralBadge
 import com.example.apptcc.ui.theme.LudikoOrange
+import com.example.apptcc.ui.theme.LudikoOrangeInk
 import com.example.apptcc.ui.theme.LudikoOrangeShadow
 import com.example.apptcc.ui.theme.LudikoOrangeSoft
+import com.example.apptcc.ui.theme.LudikoPillShape
+import com.example.apptcc.ui.theme.LudikoPlumMuted
+import com.example.apptcc.ui.theme.LudikoRadius
 import com.example.apptcc.ui.theme.LudikoStarBadge
 import com.example.apptcc.ui.theme.LudikoStarBorder
 import com.example.apptcc.ui.theme.LudikoStarGold
 import com.example.apptcc.ui.theme.LudikoStarInk
 import com.example.apptcc.ui.theme.LudikoStarSurface
+import com.example.apptcc.ui.theme.LudikoStarTextDeep
 import com.example.apptcc.ui.theme.LudikoSurface
 import com.example.apptcc.ui.theme.LudikoTeal
 import com.example.apptcc.ui.theme.LudikoTealDeep
 import com.example.apptcc.ui.theme.LudikoTealHover
 import com.example.apptcc.ui.theme.LudikoTealInk
 import com.example.apptcc.ui.theme.LudikoTealPrimary
+import com.example.apptcc.ui.theme.LudikoTealSlate
 import com.example.apptcc.ui.theme.LudikoTealSoft
 import com.example.apptcc.ui.theme.LudikoTealSurface
 
@@ -91,7 +100,7 @@ object AvatarDesignTokens {
     val WarmParchment = LudikoTealSurface
     val CardCream = LudikoSurface
     val PlumInk = LudikoInkPrimary
-    val PlumInkMuted = Color(0xFF434D5E)
+    val PlumInkMuted = LudikoPlumMuted
     val PlumShadowSoft = LudikoLilacBorder
 
     val HoneyGold = LudikoStarBorder
@@ -106,7 +115,7 @@ object AvatarDesignTokens {
     val TangerineToy = LudikoOrange
     val TangerineShadow = LudikoOrangeShadow
     val TangerineTint = LudikoOrangeSoft
-    val TangerineInk = Color(0xFF7A3200)
+    val TangerineInk = LudikoOrangeInk
 
     val BerryPlum = LudikoLilacPrimary
     val BerryPlumShadow = LudikoLilacDeep
@@ -125,21 +134,21 @@ object AvatarDesignTokens {
     val LockAmberShadow = LudikoStarGold
     val LockAmberInk = LudikoStarInk
 
-    val StageCornerRadius = 32.dp
-    val CardCornerRadius = 22.dp
-    val ButtonCornerRadius = 18.dp
-    val PillCornerRadius = 50.dp
-    val ToyBorderWidth = 2.dp
-    val StageBorderWidth = 2.5.dp
-    val ToyBaseDepth = 4.dp
-    val ToyPressedDepth = 1.dp
-    val ToyPressOffset = 3.dp
+    val StageCornerRadius = LudikoRadius.StageLarge
+    val CardCornerRadius = LudikoRadius.CardComfort
+    val ButtonCornerRadius = LudikoRadius.Button
+    val PillCornerRadius = LudikoRadius.Pill
+    val ToyBorderWidth = LudikoBorders.Tactile
+    val StageBorderWidth = LudikoBorders.Emphasis
+    val ToyBaseDepth = LudikoElevation.ToyDepth
+    val ToyPressedDepth = LudikoElevation.Subtle
+    val ToyPressOffset = LudikoElevation.Action
     val MinTouchTarget = 52.dp
 
     val StageShape = RoundedCornerShape(StageCornerRadius)
     val CardShape = RoundedCornerShape(CardCornerRadius)
     val ButtonShape = RoundedCornerShape(ButtonCornerRadius)
-    val PillShape = RoundedCornerShape(PillCornerRadius)
+    val PillShape = LudikoPillShape
 }
 
 @Immutable
@@ -158,10 +167,10 @@ private val ComumStickerTokens = RarityStickerTokens(
     label = "Comum",
     backgroundColor = LudikoBackground,
     topBorderColor = LudikoTeal,
-    bottomShadowColor = Color(0xFF4B8AA8),
+    bottomShadowColor = LudikoTealSlate,
     textColor = LudikoInkPrimary,
-    badgeFillColor = Color(0xFFE6EFEF),
-    stitchColor = Color(0xFF4B8AA8),
+    badgeFillColor = LudikoNeutralBadge,
+    stitchColor = LudikoTealSlate,
     starAccentColor = LudikoTealPrimary
 )
 
@@ -192,7 +201,7 @@ private val LendarioStickerTokens = RarityStickerTokens(
     backgroundColor = LudikoStarSurface,
     topBorderColor = LudikoStarBorder,
     bottomShadowColor = LudikoStarGold,
-    textColor = Color(0xFF5C2800),
+    textColor = LudikoStarTextDeep,
     badgeFillColor = LudikoStarBadge,
     stitchColor = LudikoStarGold,
     starAccentColor = LudikoStarInk
@@ -219,7 +228,7 @@ fun TactileToySurface(
     containerColor: Color = AvatarDesignTokens.PaperCream,
     borderColor: Color = AvatarDesignTokens.PlumInk,
     shadowColor: Color = AvatarDesignTokens.PlumShadowSoft,
-    topHighlightColor: Color? = Color(0x66FFFFFF),
+    topHighlightColor: Color? = LudikoSurface.copy(alpha = 0.4f),
     borderWidth: Dp = AvatarDesignTokens.ToyBorderWidth,
     baseDepth: Dp = AvatarDesignTokens.ToyBaseDepth,
     pressedDepth: Dp = AvatarDesignTokens.ToyPressedDepth,
@@ -308,7 +317,7 @@ fun TactileToyButton(
     modifier: Modifier = Modifier,
     containerColor: Color = AvatarDesignTokens.MeadowGreen,
     shadowColor: Color = AvatarDesignTokens.MeadowGreenShadow,
-    contentColor: Color = Color.White,
+    contentColor: Color = LudikoSurface,
     borderColor: Color = AvatarDesignTokens.PlumInk,
     shape: Shape = AvatarDesignTokens.ButtonShape,
     enabled: Boolean = true,

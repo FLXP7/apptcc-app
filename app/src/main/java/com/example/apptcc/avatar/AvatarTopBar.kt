@@ -158,7 +158,7 @@ fun AvatarTopBar(
                 shape = AvatarDesignTokens.PillShape,
                 containerColor = AvatarDesignTokens.BerryPlum,
                 shadowColor = AvatarDesignTokens.BerryPlumShadow,
-                contentColor = Color.White,
+                contentColor = AvatarDesignTokens.PaperCream,
                 contentPadding = PaddingValues(horizontal = 15.dp, vertical = 8.dp),
                 modifier = Modifier
                     .testTag("avatar-achievements-button")
@@ -180,7 +180,7 @@ fun AvatarTopBar(
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = "Conquistas",
-                    color = Color.White,
+                    color = AvatarDesignTokens.PaperCream,
                     fontFamily = Baloo2FontFamily,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 16.sp
@@ -203,7 +203,7 @@ fun AvatarTopBar(
                 ) {
                     Text(
                         text = if (unclaimedCount > 9) "9+" else "$unclaimedCount",
-                        color = Color.White,
+                        color = AvatarDesignTokens.PaperCream,
                         fontFamily = Baloo2FontFamily,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 11.sp

@@ -36,8 +36,8 @@ fun SelectionButton(
             .fillMaxWidth(0.9f)
             .height(110.dp),
         colors = ButtonDefaults.buttonColors(containerColor = backgroundColor),
-        shape = RoundedCornerShape(24.dp),
-        elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp)
+        shape = RoundedCornerShape(LudikoRadius.CardLarge),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = LudikoElevation.Floating)
     ) {
         Row(
             modifier = Modifier.fillMaxSize(),

@@ -64,7 +64,11 @@ import com.example.apptcc.ui.theme.IdentidadeRoxoForte
 import com.example.apptcc.ui.theme.IdentidadeRoxoSuave
 import com.example.apptcc.ui.theme.IdentidadeVerdeForte
 import com.example.apptcc.ui.theme.IdentidadeVerdeSuave
+import com.example.apptcc.ui.theme.LudikoBorders
 import com.example.apptcc.ui.theme.LudikoLilacSurface
+import com.example.apptcc.ui.theme.LudikoPillShape
+import com.example.apptcc.ui.theme.LudikoRadius
+import com.example.apptcc.ui.theme.LudikoSurface
 import com.example.apptcc.ui.theme.LudikoTealBorderSoft
 import com.example.apptcc.ui.theme.RoundedActionButton
 import org.json.JSONObject
@@ -103,8 +107,8 @@ fun CindyParentInsightsSection(
 
     Surface(
         color = LudikoLilacSurface,
-        shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, IdentidadeRoxoSuave),
+        shape = RoundedCornerShape(LudikoRadius.CardLarge),
+        border = BorderStroke(LudikoBorders.Hairline, IdentidadeRoxoSuave),
         modifier = Modifier.fillMaxWidth()
     ) {
         AnimatedContent(
@@ -179,10 +183,10 @@ private fun CindyParentIdleCard(
             onClick = onGenerate,
             enabled = enabled,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(LudikoRadius.Button),
             colors = ButtonDefaults.buttonColors(
                 containerColor = IdentidadeRoxoForte,
-                contentColor = Color.White
+                contentColor = LudikoSurface
             )
         ) {
             Icon(Icons.Rounded.AutoAwesome, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -325,7 +329,7 @@ private fun CindyParentReportCard(
             OutlinedButton(
                 onClick = onRefresh,
                 enabled = enabled,
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(LudikoRadius.Input),
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
                 Icon(Icons.Rounded.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -335,8 +339,8 @@ private fun CindyParentReportCard(
         }
 
         Surface(
-            color = Color.White,
-            shape = RoundedCornerShape(18.dp),
+            color = LudikoSurface,
+            shape = RoundedCornerShape(LudikoRadius.Button),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
@@ -355,7 +359,7 @@ private fun CindyParentReportCard(
                     )
                     Surface(
                         color = IdentidadeRoxoSuave,
-                        shape = RoundedCornerShape(50)
+                        shape = LudikoPillShape
                     ) {
                         Text(
                             text = "$clampedScore%",
@@ -450,7 +454,7 @@ private fun InsightBulletSection(
 ) {
     Surface(
         color = containerColor,
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(LudikoRadius.Button),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -490,8 +494,8 @@ private fun SkillBreakdownItem(skill: SkillBreakdownDto) {
     val style = resolveTrendBadgeStyle(skill.trend)
 
     Surface(
-        color = Color.White,
-        shape = RoundedCornerShape(16.dp),
+        color = LudikoSurface,
+        shape = RoundedCornerShape(LudikoRadius.Input),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -513,7 +517,7 @@ private fun SkillBreakdownItem(skill: SkillBreakdownDto) {
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Surface(color = style.containerColor, shape = RoundedCornerShape(50)) {
+                    Surface(color = style.containerColor, shape = LudikoPillShape) {
                         Text(
                             text = style.label,
                             style = MaterialTheme.typography.labelSmall,
@@ -542,8 +546,8 @@ private fun SkillBreakdownItem(skill: SkillBreakdownDto) {
 @Composable
 private fun RecommendedActivityCard(activity: RecommendedActivityDto) {
     Surface(
-        color = Color.White,
-        shape = RoundedCornerShape(16.dp),
+        color = LudikoSurface,
+        shape = RoundedCornerShape(LudikoRadius.Input),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
@@ -562,7 +566,7 @@ private fun RecommendedActivityCard(activity: RecommendedActivityDto) {
                     modifier = Modifier.weight(1f).padding(end = 8.dp)
                 )
                 if (activity.targetSkill.isNotBlank()) {
-                    Surface(color = IdentidadeAzulSuave, shape = RoundedCornerShape(50)) {
+                    Surface(color = IdentidadeAzulSuave, shape = LudikoPillShape) {
                         Text(
                             text = activity.targetSkill,
                             style = MaterialTheme.typography.labelSmall,

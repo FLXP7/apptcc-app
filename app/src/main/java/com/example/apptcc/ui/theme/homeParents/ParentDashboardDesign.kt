@@ -16,6 +16,7 @@ import com.example.apptcc.ui.theme.LudikoChartPalette
 import com.example.apptcc.ui.theme.LudikoGreenDeep
 import com.example.apptcc.ui.theme.LudikoInkPrimary
 import com.example.apptcc.ui.theme.LudikoLilacSoft
+import com.example.apptcc.ui.theme.LudikoRadius
 import com.example.apptcc.ui.theme.LudikoTealBorderSoft
 import com.example.apptcc.ui.theme.LudikoTealSurface
 import org.json.JSONObject
@@ -29,7 +30,7 @@ fun ParentDashboardDesign(panel: JSONObject) {
     Text(if (panel.optBoolean("semana_atual")) "Esta semana · $start a $end" else "$start a $end",
         style = MaterialTheme.typography.titleMedium)
     if (panel.optBoolean("semana_atual")) Text("Semana em andamento", style = MaterialTheme.typography.bodySmall, color = LudikoGreenDeep)
-    Surface(color = LudikoLilacSoft, shape = RoundedCornerShape(20.dp)) {
+    Surface(color = LudikoLilacSoft, shape = RoundedCornerShape(LudikoRadius.Card)) {
         Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("${formatPlayTime(panel.optLong("segundos"))} de jogo", style = MaterialTheme.typography.headlineSmall, color = LudikoInkPrimary)
             Text("${panel.optInt("dias_ativos")} dias ativos · ${panel.optInt("concluidas")} atividades concluídas", color = LudikoInkPrimary)
@@ -101,7 +102,7 @@ fun ParentDashboardDesign(panel: JSONObject) {
     panel.optJSONObject("favorito")?.let {
         HorizontalDivider(color = LudikoTealBorderSoft)
         Text("Atividade mais acessada", style = MaterialTheme.typography.titleMedium)
-        Surface(color = LudikoTealSurface, shape = RoundedCornerShape(20.dp)) {
+        Surface(color = LudikoTealSurface, shape = RoundedCornerShape(LudikoRadius.Card)) {
             Text("Mais jogado: ${it.optString("nome")} (${it.optInt("acessos")} partidas)", Modifier.fillMaxWidth().padding(20.dp), color = LudikoInkPrimary)
         }
     }

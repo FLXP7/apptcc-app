@@ -350,7 +350,7 @@ private fun AchievementProgressCard(
                     onClick = onClaimReward,
                     containerColor = AvatarDesignTokens.MeadowGreen,
                     shadowColor = AvatarDesignTokens.MeadowGreenShadow,
-                    contentColor = Color.White,
+                    contentColor = AvatarDesignTokens.PaperCream,
                     hapticType = HapticFeedbackType.LongPress,
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                     modifier = Modifier
@@ -374,7 +374,7 @@ private fun AchievementProgressCard(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "Resgatar +${achievement.rewardPoints} Pontos!",
-                        color = Color.White,
+                        color = AvatarDesignTokens.PaperCream,
                         fontFamily = Baloo2FontFamily,
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 16.sp

@@ -26,6 +26,8 @@ import com.example.apptcc.R
 import com.example.apptcc.ui.theme.Baloo2FontFamily
 import com.example.apptcc.ui.theme.GameClayButton
 import com.example.apptcc.ui.theme.GameColors
+import com.example.apptcc.ui.theme.LudikoRadius
+import com.example.apptcc.ui.theme.LudikoSurface
 
 @Composable
 fun GameResultPanel(completed: Boolean, correct: Int, errors: Int, totalPoints: Int?, onBack: () -> Unit) {
@@ -36,7 +38,7 @@ fun GameResultPanel(completed: Boolean, correct: Int, errors: Int, totalPoints: 
             fontFamily = Baloo2FontFamily, fontSize = 32.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Text(if (completed) "Você fez novas descobertas. Vamos explorar mais?" else "Você pode voltar e descobrir mais no seu ritmo.",
             color = GameColors.Muted, fontFamily = Baloo2FontFamily, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, textAlign = TextAlign.Center)
-        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = Color.White) {
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(LudikoRadius.CardLarge), color = LudikoSurface) {
             Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(Icons.Rounded.CheckCircle, null, tint = GameColors.Green, modifier = Modifier.size(32.dp))

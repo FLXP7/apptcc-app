@@ -423,7 +423,7 @@ private fun StageDynamicPurchaseBar(
                 onClick = onBuy,
                 containerColor = AvatarDesignTokens.MeadowGreen,
                 shadowColor = AvatarDesignTokens.MeadowGreenShadow,
-                contentColor = Color.White,
+                contentColor = AvatarDesignTokens.PaperCream,
                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                 hapticType = HapticFeedbackType.LongPress,
                 modifier = Modifier
@@ -437,13 +437,13 @@ private fun StageDynamicPurchaseBar(
                 Icon(
                     imageVector = Icons.Rounded.ShoppingBag,
                     contentDescription = null,
-                    tint = Color.White,
+                    tint = AvatarDesignTokens.PaperCream,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = "Comprar por ${item.priceInPoints} pontos",
-                    color = Color.White,
+                    color = AvatarDesignTokens.PaperCream,
                     fontFamily = Baloo2FontFamily,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = 15.sp,

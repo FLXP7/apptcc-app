@@ -38,11 +38,12 @@ fun GameClayButton(text: String, onClick: () -> Unit, modifier: Modifier = Modif
                    enabled: Boolean = true, showPlay: Boolean = false) {
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    Box(modifier.padding(bottom = 5.dp).background(
-        if (enabled) GameColors.OrangeDepth else LudikoTealBorderSoft, RoundedCornerShape(20.dp))) {
+    val buttonShape = RoundedCornerShape(LudikoRadius.Card)
+    Box(modifier.padding(bottom = LudikoElevation.ToyDepthLarge).background(
+        if (enabled) GameColors.OrangeDepth else LudikoTealBorderSoft, buttonShape)) {
         Button(onClick = onClick, enabled = enabled, interactionSource = source,
-            modifier = Modifier.fillMaxWidth().offset(y = if (pressed) 4.dp else 0.dp).heightIn(min = 60.dp),
-            shape = RoundedCornerShape(20.dp),
+            modifier = Modifier.fillMaxWidth().offset(y = if (pressed) LudikoElevation.ToyDepth else LudikoElevation.None).heightIn(min = 60.dp),
+            shape = buttonShape,
             colors = ButtonDefaults.buttonColors(containerColor = GameColors.Orange,
                 contentColor = GameColors.Ink, disabledContainerColor = LudikoDisabledSurface, disabledContentColor = GameColors.Muted),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp)) {

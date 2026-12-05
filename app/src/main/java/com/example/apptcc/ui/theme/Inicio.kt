@@ -36,13 +36,13 @@ fun KidsScreen(onEntrarClick: () -> Unit, onComecarClick: () -> Unit) {
             Spacer(Modifier.height(24.dp))
             Button(onClick = onEntrarClick, modifier = Modifier.width(220.dp).heightIn(min = 56.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = LudikoOrange, contentColor = LudikoInkPrimary),
-                shape = RoundedCornerShape(28.dp), elevation = ButtonDefaults.buttonElevation(4.dp)) {
+                shape = RoundedCornerShape(LudikoRadius.Modal), elevation = ButtonDefaults.buttonElevation(LudikoElevation.Raised)) {
                 Text("Entrar", fontFamily = Baloo2FontFamily, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(16.dp))
             Button(onClick = onComecarClick, modifier = Modifier.width(220.dp).heightIn(min = 56.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = LudikoLilacPrimary, contentColor = LudikoSurface),
-                shape = RoundedCornerShape(28.dp), elevation = ButtonDefaults.buttonElevation(4.dp)) {
+                shape = RoundedCornerShape(LudikoRadius.Modal), elevation = ButtonDefaults.buttonElevation(LudikoElevation.Raised)) {
                 Text("Criar conta", fontFamily = Baloo2FontFamily, fontSize = 20.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(24.dp))

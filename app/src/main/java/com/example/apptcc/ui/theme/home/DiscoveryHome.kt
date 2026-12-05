@@ -40,6 +40,9 @@ import com.example.apptcc.ai.CindyVoiceState
 import com.example.apptcc.ui.theme.Baloo2FontFamily
 import com.example.apptcc.ui.theme.GameClayButton
 import com.example.apptcc.ui.theme.GameColors
+import com.example.apptcc.ui.theme.LudikoBackground
+import com.example.apptcc.ui.theme.LudikoBorders
+import com.example.apptcc.ui.theme.LudikoElevation
 import com.example.apptcc.ui.theme.LudikoErrorDeep
 import com.example.apptcc.ui.theme.LudikoGreenBorder
 import com.example.apptcc.ui.theme.LudikoGreenDeep
@@ -47,6 +50,8 @@ import com.example.apptcc.ui.theme.LudikoGreenSoft
 import com.example.apptcc.ui.theme.LudikoLilacBorder
 import com.example.apptcc.ui.theme.LudikoLilacDeep
 import com.example.apptcc.ui.theme.LudikoLilacSoft
+import com.example.apptcc.ui.theme.LudikoRadius
+import com.example.apptcc.ui.theme.LudikoSurface
 import com.example.apptcc.ui.theme.LudikoTealBorder
 import com.example.apptcc.ui.theme.LudikoTealDeep
 import com.example.apptcc.ui.theme.LudikoTealSoft
@@ -65,8 +70,8 @@ fun HomeScreen(uiState: HomeUiState, onConfigClick: () -> Unit,
     var showScore by rememberSaveable(uiState.childId) { mutableStateOf(false) }
     val savedPages = rememberSaveableStateHolder()
     BackHandler(tab == "jogos") { tab = "inicio" }
-    Scaffold(containerColor = Color.White, contentWindowInsets = WindowInsets(0), bottomBar = {
-        Column(Modifier.fillMaxWidth().background(Color.White)) {
+    Scaffold(containerColor = LudikoBackground, contentWindowInsets = WindowInsets(0), bottomBar = {
+        Column(Modifier.fillMaxWidth().background(LudikoSurface)) {
             HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = LudikoLilacBorder)
             Row(Modifier.fillMaxWidth().selectableGroup().padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -100,13 +105,13 @@ fun HomeScreen(uiState: HomeUiState, onConfigClick: () -> Unit,
 
 @Composable
 private fun AdventureNavItem(label: String, icon: ImageVector, selected: Boolean, modifier: Modifier, action: () -> Unit) {
-    Column(modifier.clip(RoundedCornerShape(20.dp))
+    Column(modifier.clip(RoundedCornerShape(LudikoRadius.Card))
         .background(if (selected) GameColors.LilacSurface else Color.Transparent)
         .selectable(selected, role = Role.Tab, onClick = action).padding(horizontal = 4.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Icon(icon, null, tint = if (selected) GameColors.Purple else GameColors.Muted, modifier = Modifier.size(24.dp))
         Text(label, color = if (selected) GameColors.PurpleDepth else GameColors.Muted,
-            fontFamily = Baloo2FontFamily, fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+            fontFamily = Baloo2FontFamily, fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     }
 }
 
@@ -187,19 +192,19 @@ private fun DiscoveryWelcome(
     val isLoading = voiceState is CindyVoiceState.Loading
     val isPlaying = voiceState is CindyVoiceState.Playing
 
-    Surface(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), color = GameColors.Lilac, shape = RoundedCornerShape(24.dp)) {
+    Surface(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), color = GameColors.Lilac, shape = RoundedCornerShape(LudikoRadius.CardLarge)) {
         Row(Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Surface(color = Color.White, shape = RoundedCornerShape(12.dp)) {
+                Surface(color = LudikoSurface, shape = RoundedCornerShape(LudikoRadius.Chip)) {
                     Text("VAMOS APRENDER!", Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                         color = GameColors.PurpleDepth, fontFamily = Baloo2FontFamily, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .7.sp)
                 }
                 Text("Mais uma\ndescoberta!", color = GameColors.Ink, fontFamily = Baloo2FontFamily,
-                    fontSize = 29.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
+                    fontSize = 29.sp, lineHeight = 32.sp, fontWeight = FontWeight.ExtraBold)
                 Button(
                     onClick = { onToggleVoice(welcomeText) },
-                    shape = RoundedCornerShape(18.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = GameColors.PurpleDepth),
+                    shape = RoundedCornerShape(LudikoRadius.Button),
+                    colors = ButtonDefaults.buttonColors(containerColor = LudikoSurface, contentColor = GameColors.PurpleDepth),
                     contentPadding = PaddingValues(horizontal = 15.dp, vertical = 12.dp)
                 ) {
                     when {
@@ -236,9 +241,9 @@ private fun DiscoveryWelcome(
 @Composable
 private fun DiscoveryScore(score: Int, onClick: () -> Unit) {
     Surface(onClick = onClick, modifier = Modifier.padding(horizontal = 20.dp).fillMaxWidth(),
-        color = LudikoGreenSoft, border = BorderStroke(1.dp, LudikoGreenBorder), shape = RoundedCornerShape(22.dp)) {
+        color = LudikoGreenSoft, border = BorderStroke(LudikoBorders.Hairline, LudikoGreenBorder), shape = RoundedCornerShape(LudikoRadius.CardComfort)) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Surface(color = Color.White, shape = RoundedCornerShape(15.dp)) {
+            Surface(color = LudikoSurface, shape = RoundedCornerShape(LudikoRadius.Input)) {
                 Icon(Icons.Rounded.AutoAwesome, null, Modifier.padding(10.dp).size(24.dp), tint = GameColors.GreenDepth)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -252,9 +257,9 @@ private fun DiscoveryScore(score: Int, onClick: () -> Unit) {
 
 @Composable
 private fun FeaturedDiscovery(category: CategoryItemUi, section: ActivitySectionUi, game: ActivityCardUi, play: () -> Unit) {
-    Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, LudikoTealBorder), elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)) {
+    Card(Modifier.padding(horizontal = 20.dp).fillMaxWidth(), shape = RoundedCornerShape(LudikoRadius.CardLarge),
+        border = BorderStroke(LudikoBorders.Hairline, LudikoTealBorder), elevation = CardDefaults.cardElevation(defaultElevation = LudikoElevation.Card),
+        colors = CardDefaults.cardColors(containerColor = LudikoSurface)) {
         AdventureScene(category.title, game.emoji, Modifier.fillMaxWidth().height(125.dp))
         Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(section.title.uppercase(), color = GameColors.BlueDepth, fontFamily = Baloo2FontFamily, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = .9.sp)
@@ -272,7 +277,7 @@ private fun FeaturedDiscovery(category: CategoryItemUi, section: ActivitySection
 
 @Composable
 private fun CategoryShortcut(item: CategoryItemUi, modifier: Modifier, explore: () -> Unit) {
-    Surface(onClick = explore, modifier = modifier, color = categoryTint(item.title), shape = RoundedCornerShape(22.dp)) {
+    Surface(onClick = explore, modifier = modifier, color = categoryTint(item.title), shape = RoundedCornerShape(LudikoRadius.CardComfort)) {
         Column(Modifier.padding(16.dp).heightIn(min = 78.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Icon(item.icon, null, tint = categoryInk(item.title), modifier = Modifier.size(28.dp))
             Text(item.title, color = GameColors.Ink, fontFamily = Baloo2FontFamily, fontSize = 13.sp, fontWeight = FontWeight.Bold)

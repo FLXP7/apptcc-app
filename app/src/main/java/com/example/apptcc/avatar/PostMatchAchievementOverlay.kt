@@ -262,7 +262,7 @@ fun PostMatchAchievementOverlay(
                                 fontFamily = Baloo2FontFamily,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = AvatarDesignTokens.PaperCream
                             )
                         }
 
@@ -286,7 +286,7 @@ fun PostMatchAchievementOverlay(
                                 fontFamily = Baloo2FontFamily,
                                 fontSize = 16.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color.White
+                                color = AvatarDesignTokens.PaperCream
                             )
                         }
 

@@ -1,5 +1,7 @@
 package com.example.apptcc.ai
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,12 +20,24 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.apptcc.ui.theme.Baloo2FontFamily
-import com.example.apptcc.ui.theme.GameColors
+import com.example.apptcc.ui.theme.LudikoBorders
+import com.example.apptcc.ui.theme.LudikoCindyAccent
+import com.example.apptcc.ui.theme.LudikoCindyBorder
+import com.example.apptcc.ui.theme.LudikoCindyInk
+import com.example.apptcc.ui.theme.LudikoCindySurface
+import com.example.apptcc.ui.theme.LudikoCindySurfaceEnd
+import com.example.apptcc.ui.theme.LudikoCindyTitle
+import com.example.apptcc.ui.theme.LudikoDisabledSurface
+import com.example.apptcc.ui.theme.LudikoElevation
+import com.example.apptcc.ui.theme.LudikoInkSecondary
+import com.example.apptcc.ui.theme.LudikoPlumMuted
+import com.example.apptcc.ui.theme.LudikoRadius
+import com.example.apptcc.ui.theme.LudikoSurface
 
 @Composable
 fun CindyCompanionCard(
@@ -34,11 +48,15 @@ fun CindyCompanionCard(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = GameColors.Lilac,
-        shape = RoundedCornerShape(24.dp)
+        color = LudikoCindySurface,
+        border = BorderStroke(LudikoBorders.Tactile, LudikoCindyBorder),
+        shadowElevation = LudikoElevation.Card,
+        shape = RoundedCornerShape(LudikoRadius.Hero)
     ) {
         Column(
-            modifier = Modifier.padding(18.dp),
+            modifier = Modifier
+                .background(Brush.linearGradient(listOf(LudikoCindySurface, LudikoCindySurfaceEnd)))
+                .padding(18.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Row(
@@ -53,14 +71,14 @@ fun CindyCompanionCard(
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
                         text = "Cindy",
-                        color = GameColors.PurpleDepth,
+                        color = LudikoCindyTitle,
                         fontFamily = Baloo2FontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 21.sp
                     )
                     Text(
                         text = "Sua amiga de aventuras",
-                        color = GameColors.Muted,
+                        color = LudikoPlumMuted,
                         fontFamily = Baloo2FontFamily,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 13.sp
@@ -70,7 +88,7 @@ fun CindyCompanionCard(
 
             Text(
                 text = "Quer uma dica para aprender brincando? A Cindy pensa junto com você!",
-                color = GameColors.Ink,
+                color = LudikoCindyInk,
                 fontFamily = Baloo2FontFamily,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 15.sp,
@@ -83,10 +101,12 @@ fun CindyCompanionCard(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(LudikoRadius.Input),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = GameColors.Purple,
-                    contentColor = Color.White
+                    containerColor = LudikoCindyAccent,
+                    contentColor = LudikoSurface,
+                    disabledContainerColor = LudikoDisabledSurface,
+                    disabledContentColor = LudikoInkSecondary
                 )
             ) {
                 Icon(
